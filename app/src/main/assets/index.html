@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Fixkosten</title>
-<meta name="claude:search" content="Eine Zahlungs-App für monatliche Fixkosten: zeigt, was diesen Monat schon bezahlt oder abgebucht wurde und was noch offen ist. Mit Monatsübersicht, Kalender, Liste aller Fixkosten nach Kategorien und Einstellungen. Schlichtes iOS-Design mit gruppierten Listen, ähnlich einem Haushaltsbuch oder Abo-Tracker.">
+<title>Organizer</title>
+<meta name="claude:search" content="Ein persönlicher Organizer fürs Alltagsleben: Termine mit Erinnerung, Einnahmen und Fixkosten pro Monat, Schulden in beide Richtungen und eine Heute-Übersicht. Schlichtes iOS-Design mit gruppierten Listen, Kalender und Monatsbilanz, ähnlich einem Haushaltsbuch mit Kalender.">
 <style>
 @font-face{font-family:"InterApp";src:url(fonts/Inter-Regular.woff) format("woff");font-weight:400}
 @font-face{font-family:"InterApp";src:url(fonts/Inter-Medium.woff) format("woff");font-weight:500}
@@ -224,18 +224,46 @@ html.dark #toast{background:rgba(60,60,64,.92)}
 .wrap{max-width:720px;margin:0 auto}
 </style>
 
+<style>
+/* Organizer-Erweiterungen */
+.qa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 16px 0}
+.qa button{background:var(--card);border-radius:14px;padding:12px 2px 10px;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:13px;font-weight:500;min-height:44px}
+.qa button:active{opacity:.6}
+.qa .ic{width:38px;height:38px;border-radius:19px;display:flex;align-items:center;justify-content:center;color:#fff}
+.qa .ic svg{width:20px;height:20px}
+.avatar{width:36px;height:36px;border-radius:50%;color:#fff;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none;font-size:14px;letter-spacing:.01em}
+.avatar.big{width:72px;height:72px;font-size:28px;margin:0 auto;font-family:"InterDisplayApp","InterApp",sans-serif}
+.row.ind2+.row.ind2::before{left:64px}
+.tm{width:48px;flex:none;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;color:var(--blue)}
+.tm.ad{font-size:13px;font-weight:500;color:var(--sub);line-height:1.15}
+.segtop{padding:14px 16px 0}
+.plus{color:var(--green)}
+.minus{color:var(--red)}
+.link{color:var(--blue);font-size:15px;font-weight:500;text-transform:none;letter-spacing:-.01em;min-height:30px;display:inline-flex;align-items:center;gap:3px;margin-bottom:-6px}
+.sumrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.mini2{height:6px;border-radius:3px;background:var(--fill);overflow:hidden;margin-top:14px}
+.mini2 i{display:block;height:100%;border-radius:3px;background:var(--green)}
+.wdchips{display:flex;gap:6px;padding:0 16px}
+.wdchips button{flex:1;height:36px;border-radius:10px;background:var(--card);font-size:14px;font-weight:600}
+.wdchips button.on{background:var(--blue);color:#fff}
+.xbtn{width:30px;height:30px;border-radius:15px;background:var(--fill);color:var(--sub);display:flex;align-items:center;justify-content:center;flex:none;font-size:15px;font-weight:600}
+.inp:focus-visible,.ta:focus-visible,.amtbox input:focus-visible{outline:none}
+.note{font-size:15px;line-height:1.4;white-space:pre-wrap;-webkit-user-select:text;user-select:text}
+</style>
+
 <nav class="tabbar" id="tabbar">
-  <button data-tab="monat" class="on"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="20" height="16" rx="3.5"/><path d="M4 11h20M9 16h4"/></svg>Monat</button>
+  <button data-tab="heute" class="on"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 14 4.5l9.5 8"/><path d="M7 10.5V23h14V10.5"/><path d="M12 23v-6h4v6"/></svg>Heute</button>
   <button data-tab="kalender"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="20" height="18" rx="3.5"/><path d="M4 11h20M9.5 3.5v4M18.5 3.5v4"/><circle cx="10" cy="16" r=".6" fill="currentColor"/><circle cx="14" cy="16" r=".6" fill="currentColor"/><circle cx="18" cy="16" r=".6" fill="currentColor"/><circle cx="10" cy="19.5" r=".6" fill="currentColor"/><circle cx="14" cy="19.5" r=".6" fill="currentColor"/></svg>Kalender</button>
-  <button data-tab="fixkosten"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h13M10 14h13M10 20h13"/><circle cx="5.5" cy="8" r="1.2" fill="currentColor"/><circle cx="5.5" cy="14" r="1.2" fill="currentColor"/><circle cx="5.5" cy="20" r="1.2" fill="currentColor"/></svg>Fixkosten</button>
-  <button data-tab="einstellungen"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="14" r="3.4"/><path d="M14 3.5v2.6M14 21.9v2.6M24.5 14h-2.6M6.1 14H3.5M21.4 6.6l-1.8 1.8M8.4 19.6l-1.8 1.8M21.4 21.4l-1.8-1.8M8.4 8.4L6.6 6.6"/></svg>Einstellungen</button>
+  <button data-tab="geld"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="20" height="16" rx="3.5"/><path d="M4 11h20M9 16h4"/></svg>Geld</button>
+  <button data-tab="schulden"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.5h17M18 5.5l4 4-4 4"/><path d="M23 18.5H6M10 14.5l-4 4 4 4"/></svg>Schulden</button>
+  <button data-tab="einstellungen"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="14" r="3.4"/><path d="M14 3.5v2.6M14 21.9v2.6M24.5 14h-2.6M6.1 14H3.5M21.4 6.6l-1.8 1.8M8.4 19.6l-1.8 1.8M21.4 21.4l-1.8-1.8M8.4 8.4L6.6 6.6"/></svg>Mehr</button>
 </nav>
 <div id="sheet"><div class="sheet-bd"></div><div class="sheet"><div class="grab"></div><div class="shead"><button id="shL">Abbrechen</button><div class="tt" id="shT"></div><button class="r" id="shR"></button></div><div class="sbody" id="shB"></div></div></div>
 <div id="toast"></div>
 
 <script>
 {
-/* ---------- Grunddaten ---------- */
+/* ================= Grunddaten ================= */
 const CATS = [
   {id:'wohnen', n:'Wohnen', c:'#007AFF', i:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-5.5h4V20"/>'},
   {id:'energie', n:'Energie', c:'#FF9500', i:'<path d="M13 2 4.5 13.5H12L11 22l8.5-11.5H12z"/>'},
@@ -248,6 +276,8 @@ const CATS = [
 ];
 const CAT = Object.fromEntries(CATS.map(c=>[c.id,c]));
 const INTERVALS = [{v:1,n:'Monatlich',s:'monatlich'},{v:3,n:'Quartal',s:'vierteljährlich'},{v:6,n:'Halbjahr',s:'halbjährlich'},{v:12,n:'Jährlich',s:'jährlich'}];
+const INCKINDS = [{v:'once',n:'Einmalig'},{v:'week',n:'Wöchentlich'},{v:'2week',n:'2 Wochen'},{v:'month',n:'Monatlich'}];
+const REPEATS = [{v:'none',n:'Nie'},{v:'week',n:'Woche'},{v:'month',n:'Monat'},{v:'year',n:'Jahr'}];
 const MON = ['Jänner','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const MONS = ['Jän','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
 const WD = ['So','Mo','Di','Mi','Do','Fr','Sa'];
@@ -256,6 +286,14 @@ const KEY = 'fixkosten.v1';
 const IS_APP = !!(window.Android&&window.Android.load);
 const ICK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"/></svg>';
 const CHEV = '<svg class="chev" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m1 1 6 6-6 6"/></svg>';
+const SV = p => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
+const IC = {
+  ev: SV('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+  inc: SV('<path d="M12 5v14M5 12h14"/>'),
+  cost: SV('<path d="M9 7h11M9 12h11M9 17h11"/><circle cx="4.5" cy="7" r=".9" fill="currentColor"/><circle cx="4.5" cy="12" r=".9" fill="currentColor"/><circle cx="4.5" cy="17" r=".9" fill="currentColor"/>'),
+  debt: SV('<path d="M4 8h14M15 4.5 18.5 8 15 11.5"/><path d="M20 16H6M9 12.5 5.5 16 9 19.5"/>'),
+  down: SV('<path d="M12 4v13M6.5 11.5 12 17l5.5-5.5"/><path d="M5 20.5h14"/>')
+};
 const esc = s => String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad = n => String(n).padStart(2,'0');
 const ymOf = d => d.getFullYear()+'-'+pad(d.getMonth()+1);
@@ -263,47 +301,77 @@ const ymdOf = d => ymOf(d)+'-'+pad(d.getDate());
 const ymIdx = ym => { const [y,m]=ym.split('-').map(Number); return y*12+(m-1); };
 const idxYm = i => Math.floor(i/12)+'-'+pad(i%12+1);
 const dim = ym => { const [y,m]=ym.split('-').map(Number); return new Date(y,m,0).getDate(); };
+const parseYmd = s => { const [y,m,d]=String(s).split('-').map(Number); return new Date(y,(m||1)-1,d||1); };
+const addDays = (d,n) => new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const diffDays = (a,b) => Math.round((b-a)/864e5);
 const fmtE = new Intl.NumberFormat('de-AT',{style:'currency',currency:'EUR'});
-const eur = v => fmtE.format(Math.round((+v||0)*100)/100);
+const eur = v => { const r=Math.round((+v||0)*100)/100; return (r<0?'−':'')+fmtE.format(Math.abs(r)); };
+const sgn = v => (v>0.004?'+':'')+eur(v);
 const parseAmt = s => { s=String(s||'').trim().replace(/\s|€/g,''); if(/,/.test(s)) s=s.replace(/\./g,'').replace(',','.'); const v=parseFloat(s); return isFinite(v)?Math.round(v*100)/100:NaN; };
 const amtStr = v => (v==null||isNaN(v))?'':String(v.toFixed(2)).replace('.',',').replace(/,00$/,'');
 const uid = () => Math.random().toString(36).slice(2,9);
 const today = () => { const d=new Date(); d.setHours(0,0,0,0); return d; };
+const hash = s => { let h=0; for(let i=0;i<s.length;i++) h=(Math.imul(31,h)+s.charCodeAt(i))|0; return (h&0x7fffffff)||1; };
+function dateStr(d, long){ const y=d.getFullYear()!==today().getFullYear()?' '+d.getFullYear():''; return long? WDL[d.getDay()]+', '+d.getDate()+'. '+MON[d.getMonth()]+y : WD[d.getDay()]+', '+d.getDate()+'. '+MONS[d.getMonth()]+y; }
+function rel(d){ const n=diffDays(today(),d); if(n===0) return 'heute'; if(n===1) return 'morgen'; if(n===-1) return 'gestern'; if(n>1) return n<=6?'in '+n+' Tagen':'am '+d.getDate()+'. '+MONS[d.getMonth()]; return 'vor '+(-n)+' Tagen'; }
 
-/* ---------- Speicher ---------- */
+/* ================= Speicher ================= */
 function sampleData(){
   const t=today(), cur=ymOf(t), y=t.getFullYear();
   const C=(name,amount,cat,day,mode,interval=1,start=y+'-01',account='Girokonto')=>({id:uid(),name,amount,cat,day,mode,interval,start,end:'',account,note:''});
-  const costs=[
-    C('Miete',780,'wohnen',1,'auto'),
-    C('Haushaltsversicherung',18.4,'versich',1,'auto'),
-    C('Fitnessstudio',29.9,'sonst',3,'auto'),
-    C('Strom & Gas',92,'energie',5,'auto'),
-    C('Garagenplatz',45,'mobil',10,'manual'),
-    C('Handyvertrag',25,'komm',12,'auto'),
-    C('Internet',34.9,'komm',15,'auto'),
-    C('Kfz-Versicherung',194.7,'versich',1,'auto',3),
-    C('Streaming',13.99,'abo',18,'auto',1,y+'-01','Kreditkarte'),
-    C('Musik-Abo',11.99,'abo',22,'auto',1,y+'-01','Kreditkarte'),
-    C('Autobahnvignette',103.8,'mobil',t.getDate(),'manual',12,cur),
-    C('Kreditrate',210,'kredit',28,'manual')
-  ];
-  return {v:1,costs,pays:{},settings:{income:2400,autoPaid:true,theme:'auto'},sample:true};
+  const fri=addDays(t,((5-t.getDay())+7)%7-7);
+  const pays={}, ci=ymIdx(cur);
+  const out={v:2,sample:true,pays,incPays:{},
+    costs:[
+      C('Miete',780,'wohnen',1,'auto'), C('Haushaltsversicherung',18.4,'versich',1,'auto'), C('Fitnessstudio',29.9,'sonst',3,'auto'),
+      C('Strom & Gas',92,'energie',5,'auto'), C('Garagenplatz',45,'mobil',10,'manual'), C('Handyvertrag',25,'komm',12,'auto'),
+      C('Internet',34.9,'komm',15,'auto'), C('Kfz-Versicherung',194.7,'versich',1,'auto',3), C('Streaming',13.99,'abo',18,'auto',1,y+'-01','Kreditkarte'),
+      C('Musik-Abo',11.99,'abo',22,'auto',1,y+'-01','Kreditkarte'), C('Autobahnvignette',103.8,'mobil',t.getDate(),'manual',12,cur), C('Kreditrate',210,'kredit',28,'manual')
+    ],
+    incomes:[
+      {id:uid(),name:'Lohn',amount:1650,kind:'month',day:1,start:y+'-01',date:'',end:'',note:''},
+      {id:uid(),name:'Nebenjob',amount:120,kind:'week',day:1,start:ymdOf(addDays(fri,-28)),date:'',end:'',note:''},
+      {id:uid(),name:'Verkauf Fahrrad',amount:80,kind:'once',day:1,start:'',date:ymdOf(addDays(t,-6)),end:'',note:''}
+    ],
+    events:[
+      {id:uid(),title:'Zahnarzt',date:ymdOf(addDays(t,2)),time:'10:30',allDay:false,place:'Praxis Mariahilf',repeat:'none',remind:60,note:''},
+      {id:uid(),title:'Auto-Service',date:ymdOf(addDays(t,6)),time:'08:00',allDay:false,place:'',repeat:'none',remind:1440,note:''},
+      {id:uid(),title:'Training',date:ymdOf(addDays(t,1)),time:'18:00',allDay:false,place:'',repeat:'week',remind:60,note:''},
+      {id:uid(),title:'Müll rausstellen',date:ymdOf(t),time:'',allDay:true,place:'',repeat:'week',remind:0,note:''}
+    ],
+    debts:[
+      {id:uid(),dir:'owed',person:'Markus',title:'Konzertkarte',amount:65,date:ymdOf(addDays(t,-12)),due:ymdOf(addDays(t,3)),note:'',payments:[],done:false},
+      {id:uid(),dir:'owe',person:'Sandra',title:'Umzug geliehen',amount:300,date:ymdOf(addDays(t,-40)),due:'',note:'',payments:[{id:uid(),date:ymdOf(addDays(t,-10)),amount:100}],done:false}
+    ],
+    settings:{autoPaid:true,theme:'auto',notif:false,payRemind:'1',remindTime:'09:00',debtRemind:true}};
+  out.costs.forEach(c=>{ for(let k=ymIdx(c.start);k<ci;k++){ const ym=idxYm(k); if(occursIn(c,ym)) pays[c.id+'|'+ym]={s:'paid',d:ym+'-'+pad(Math.min(c.day,28))}; } });
+  return out;
+}
+function migrate(d){
+  d.pays=d.pays||{}; d.incPays=d.incPays||{}; d.costs=d.costs||[]; d.events=d.events||[]; d.debts=d.debts||[];
+  d.settings=Object.assign({autoPaid:true,theme:'auto',notif:false,payRemind:'1',remindTime:'09:00',debtRemind:true}, d.settings||{});
+  if(!Array.isArray(d.incomes)){
+    d.incomes=[];
+    const inc=+d.settings.income||0;
+    if(inc>0) d.incomes.push({id:uid(),name:'Einkommen',amount:inc,kind:'month',day:1,start:ymOf(today()),date:'',end:'',note:''});
+  }
+  delete d.settings.income; d.v=2;
+  return d;
 }
 function load(){
   let raw=null;
-  try{ raw = window.Android&&Android.load ? Android.load() : localStorage.getItem(KEY); }catch(e){}
-  try{ if(raw){ const d=JSON.parse(raw); if(d&&Array.isArray(d.costs)) return Object.assign({pays:{},settings:{}},d); } }catch(e){}
+  try{ raw = IS_APP ? Android.load() : localStorage.getItem(KEY); }catch(e){}
+  try{ if(raw){ const d=JSON.parse(raw); if(d&&Array.isArray(d.costs)) return migrate(d); } }catch(e){}
   return sampleData();
 }
 let S = load();
-S.settings = Object.assign({income:0,autoPaid:true,theme:'auto'}, S.settings||{});
 function save(){
   const j=JSON.stringify(S);
-  try{ if(window.Android&&Android.save) Android.save(j); else localStorage.setItem(KEY,j); }catch(e){}
+  try{ if(IS_APP) Android.save(j); else localStorage.setItem(KEY,j); }catch(e){}
+  scheduleSoon();
 }
 
-/* ---------- Logik ---------- */
+/* ================= Fixkosten ================= */
 function occursIn(c, ym){
   const i=ymIdx(ym), s=ymIdx(c.start||ym);
   if(i<s) return false;
@@ -316,7 +384,7 @@ function occ(c, ym){
   const day=Math.min(c.day||1, dim(ym));
   const due=new Date(y,m-1,day);
   const amount = rec.a!=null ? rec.a : c.amount;
-  const t=today(), diff=Math.round((due-t)/864e5);
+  const diff=diffDays(today(),due);
   let st;
   if(rec.s==='paid') st='paid';
   else if(rec.s!=='open' && c.mode==='auto' && S.settings.autoPaid && diff<=0) st='auto';
@@ -325,43 +393,143 @@ function occ(c, ym){
   else st='open';
   return {c,k,ym,due,day,amount,st,diff,rec,done:st==='paid'||st==='auto'};
 }
-function monthList(ym){
-  return S.costs.filter(c=>occursIn(c,ym)).map(c=>occ(c,ym)).sort((a,b)=>a.day-b.day||a.c.name.localeCompare(b.c.name));
-}
+function monthList(ym){ return S.costs.filter(c=>occursIn(c,ym)).map(c=>occ(c,ym)).sort((a,b)=>a.day-b.day||a.c.name.localeCompare(b.c.name)); }
 const monthly = c => c.amount/(c.interval||1);
-function relDay(o){
-  if(o.done){ if(o.st==='paid'&&o.rec.d){ const d=new Date(o.rec.d+'T00:00'); return 'bezahlt am '+d.getDate()+'. '+MONS[d.getMonth()]; } return o.st==='auto'?'abgebucht':'bezahlt'; }
+function relPay(o){
+  if(o.done){ if(o.st==='paid'&&o.rec.d){ const d=parseYmd(o.rec.d); return 'bezahlt am '+d.getDate()+'. '+MONS[d.getMonth()]; } return o.st==='auto'?'abgebucht':'bezahlt'; }
   if(o.diff<0) return o.diff===-1?'seit gestern':'seit '+(-o.diff)+' Tagen';
-  if(o.diff===0) return 'heute';
-  if(o.diff===1) return 'morgen';
-  if(o.diff<=14) return 'in '+o.diff+' Tagen';
-  return 'am '+o.day+'.';
+  return rel(o.due);
 }
-const dueStr = o => WD[o.due.getDay()]+', '+o.day+'. '+MONS[o.due.getMonth()];
 const modeStr = c => c.mode==='auto'?'Abbuchung':'Überweisung';
 const intStr = c => (INTERVALS.find(x=>x.v===(c.interval||1))||INTERVALS[0]).s;
-const cicon = (id,sz) => { const k=CAT[id]||CAT.sonst; return '<span class="cicon" style="background:'+k.c+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+k.i+'</svg></span>'; };
+const cicon = id => { const k=CAT[id]||CAT.sonst; return '<span class="cicon" style="background:'+k.c+'">'+SV(k.i)+'</span>'; };
+function payWindow(){ // überfällig (dieser + letzter Monat) und die nächsten 7 Tage
+  const t=today(), ci=ymIdx(ymOf(t)); let L=[];
+  [ci-1,ci,ci+1].forEach(i=>{ L=L.concat(monthList(idxYm(i))); });
+  return L.filter(o=>!o.done && o.diff<=7).sort((a,b)=>a.due-b.due);
+}
 
-/* ---------- Zustand UI ---------- */
-const UI = {tab:'monat', ym:ymOf(today()), sel:today().getDate()};
+/* ================= Einnahmen ================= */
+const incKindStr = i => i.kind==='once'?'einmalig':i.kind==='week'?'jeden '+WDL[parseYmd(i.start).getDay()]:i.kind==='2week'?'alle 2 Wochen ('+WD[parseYmd(i.start).getDay()]+')':'monatlich am '+i.day+'.';
+const incKindShort = i => ({once:'einmalig',week:'wöchentlich','2week':'alle 2 Wochen',month:'monatlich'})[i.kind]||'';
+const incMonthly = i => i.kind==='month'?i.amount:i.kind==='week'?i.amount*52/12:i.kind==='2week'?i.amount*26/12:0;
+function incDates(i, a, b){
+  const out=[];
+  if(i.kind==='once'){ if(i.date){ const d=parseYmd(i.date); if(d>=a&&d<=b) out.push(d); } return out; }
+  const end = i.end ? parseYmd(i.end) : null;
+  if(i.kind==='month'){
+    let k=ymIdx(ymOf(a)); const kb=ymIdx(ymOf(b)), ks=ymIdx(i.start||ymOf(a));
+    for(;k<=kb;k++){ if(k<ks) continue; const ym=idxYm(k); const [y,m]=ym.split('-').map(Number); const d=new Date(y,m-1,Math.min(i.day||1,dim(ym))); if(d>=a&&d<=b&&(!end||d<=end)) out.push(d); }
+    return out;
+  }
+  const step=i.kind==='2week'?14:7, s=parseYmd(i.start);
+  let d = s>=a ? s : addDays(s, Math.ceil(diffDays(s,a)/step)*step);
+  for(let n=0;d<=b&&n<80;n++,d=addDays(d,step)){ if(end&&d>end) break; out.push(d); }
+  return out;
+}
+function incOccs(a,b){
+  const L=[];
+  S.incomes.forEach(i=>incDates(i,a,b).forEach(d=>{ const k=i.id+'|'+ymdOf(d), r=S.incPays[k]||{}; L.push({i,k,d,amount:r.a!=null?r.a:i.amount,diff:diffDays(today(),d),changed:r.a!=null}); }));
+  return L.sort((x,y)=>x.d-y.d);
+}
+const monthRange = ym => { const [y,m]=ym.split('-').map(Number); return [new Date(y,m-1,1), new Date(y,m-1,dim(ym))]; };
+
+/* ================= Termine ================= */
+function evDates(ev, a, b){
+  const out=[], s=parseYmd(ev.date);
+  if(!ev.repeat||ev.repeat==='none'){ if(s>=a&&s<=b) out.push(s); return out; }
+  if(ev.repeat==='week'){
+    let d = s>=a ? s : addDays(s, Math.ceil(diffDays(s,a)/7)*7);
+    for(let n=0;d<=b&&n<120;n++,d=addDays(d,7)) out.push(d);
+    return out;
+  }
+  const stepM = ev.repeat==='year'?12:1;
+  let k0 = Math.max(0, Math.floor(((a.getFullYear()-s.getFullYear())*12 + a.getMonth()-s.getMonth())/stepM)-1);
+  for(let k=k0,n=0;n<60;k++,n++){
+    const mi=s.getMonth()+k*stepM, y=s.getFullYear()+Math.floor(mi/12), m=((mi%12)+12)%12;
+    const d=new Date(y,m,Math.min(s.getDate(), new Date(y,m+1,0).getDate()));
+    if(d>b) break;
+    if(d>=a && d>=s) out.push(d);
+  }
+  return out;
+}
+function evOccs(a,b){
+  const L=[];
+  S.events.forEach(ev=>evDates(ev,a,b).forEach(d=>L.push({ev,d,k:ev.id+'|'+ymdOf(d)})));
+  return L.sort((x,y)=>x.d-y.d || (x.ev.allDay?-1:y.ev.allDay?1:(x.ev.time||'').localeCompare(y.ev.time||'')));
+}
+const repStr = ev => ({week:'wöchentlich',month:'monatlich',year:'jährlich'})[ev.repeat]||'';
+function remOpts(allDay){ return allDay?[{v:-1,n:'Keine'},{v:0,n:'Am Tag'},{v:1440,n:'1 Tag vorher'}]:[{v:-1,n:'Keine'},{v:0,n:'Zur Zeit'},{v:15,n:'15 Min.'},{v:60,n:'1 Std.'},{v:1440,n:'1 Tag'}]; }
+
+/* ================= Schulden ================= */
+function dInfo(d){
+  const paid=(d.payments||[]).reduce((s,p)=>s+p.amount,0);
+  const rest=Math.max(0,Math.round((d.amount-paid)*100)/100);
+  const done=!!d.done||rest<=0;
+  const due=d.due?parseYmd(d.due):null;
+  const diff=due?diffDays(today(),due):null;
+  return {paid,rest,done,due,diff,over:!done&&due!=null&&diff<0};
+}
+const AVC=['#FF9500','#34C759','#007AFF','#5856D6','#FF2D55','#30B0C7','#A2845E','#FF3B30'];
+function avatar(name, big){ const n=String(name||'?').trim(); const ini=n.split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?'; return '<span class="avatar'+(big?' big':'')+'" style="background:'+AVC[hash(n.toLowerCase())%AVC.length]+'">'+esc(ini)+'</span>'; }
+function debtSums(){ let owe=0, owed=0; S.debts.forEach(d=>{ const i=dInfo(d); if(i.done) return; if(d.dir==='owe') owe+=i.rest; else owed+=i.rest; }); return {owe,owed}; }
+
+/* ================= Erinnerungen (Android) ================= */
+let schT=null;
+function buildReminders(){
+  const out=[], now=Date.now(), until=now+45*864e5, t=today();
+  const [hh,mm]=(S.settings.remindTime||'09:00').split(':').map(Number);
+  const at=(d,h,m)=>new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,m).getTime();
+  const push=(key,when,title,text)=>{ if(when>now&&when<until) out.push({id:hash(key),at:when,title:String(title||'Erinnerung'),text:String(text||'')}); };
+  evOccs(addDays(t,-1), addDays(t,46)).forEach(o=>{
+    const ev=o.ev; if(ev.remind==null||ev.remind<0) return;
+    let when, text;
+    if(ev.allDay){ when=at(addDays(o.d, ev.remind>=1440?-1:0),hh,mm); text=(ev.remind>=1440?'Morgen':'Heute')+' · ganztägig'; }
+    else { const [h,m]=(ev.time||'09:00').split(':').map(Number); when=at(o.d,h,m)-ev.remind*60000; const sameDay=new Date(when).getDate()===o.d.getDate(); text=(sameDay?'Heute':'Morgen')+' um '+ev.time+' Uhr'; }
+    if(ev.place) text+=' · '+ev.place;
+    push('e|'+o.k,when,ev.title,text);
+  });
+  const pr=S.settings.payRemind;
+  if(pr!=='off'){
+    const ci=ymIdx(ymOf(t));
+    [ci,ci+1].forEach(i=>monthList(idxYm(i)).forEach(o=>{
+      if(o.st==='paid') return;
+      const w=pr==='1'?'morgen':'heute';
+      push('p|'+o.k, at(addDays(o.due,-(+pr)),hh,mm), o.c.name, o.c.mode==='auto'? eur(o.amount)+' wird '+w+' abgebucht' : eur(o.amount)+' überweisen – '+w+' fällig');
+    }));
+  }
+  if(S.settings.debtRemind) S.debts.forEach(d=>{
+    const i=dInfo(d); if(i.done||!i.due) return;
+    push('d|'+d.id+'|'+d.due, at(i.due,hh,mm), d.title||'Schulden', d.dir==='owe'?'Du schuldest '+d.person+' noch '+eur(i.rest)+' – heute fällig':d.person+' schuldet dir noch '+eur(i.rest)+' – heute fällig');
+  });
+  return out.sort((a,b)=>a.at-b.at).slice(0,400);
+}
+function scheduleSoon(){
+  if(!IS_APP||!Android.schedule) return;
+  clearTimeout(schT);
+  schT=setTimeout(()=>{ try{ Android.schedule(JSON.stringify(S.settings.notif?buildReminders():[])); }catch(e){} },600);
+}
+
+/* ================= UI-Zustand & Theme ================= */
+const UI = {tab:'heute', ym:ymOf(today()), sel:today().getDate(), geld:'monat', dseg:'open'};
 try{ const h=window.claude?.hot?.data; if(h&&h.tab) Object.assign(UI,h); }catch(e){}
-try{ window.claude?.hot?.snapshot?.(()=>({tab:UI.tab,ym:UI.ym,sel:UI.sel})); }catch(e){}
+try{ window.claude?.hot?.snapshot?.(()=>({tab:UI.tab,ym:UI.ym,sel:UI.sel,geld:UI.geld,dseg:UI.dseg})); }catch(e){}
 const app=document.getElementById('app');
-
-let sysDark=null; // vom Android-System gemeldet
+let sysDark=null;
 function applyTheme(){
   const t=S.settings.theme, root=document.documentElement;
   const vt=root.getAttribute('data-theme');
   const auto = sysDark!=null ? sysDark : (vt? vt==='dark' : matchMedia('(prefers-color-scheme: dark)').matches);
   const dark = t==='dark' || (t==='auto' && auto);
   root.classList.toggle('dark', dark);
-  try{ if(window.Android&&Android.setTheme) Android.setTheme(dark); }catch(e){}
+  try{ if(IS_APP&&Android.setTheme) Android.setTheme(dark); }catch(e){}
 }
 window.setDark=d=>{ sysDark=!!d; applyTheme(); };
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyTheme);
 new MutationObserver(applyTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 
-/* ---------- Bausteine ---------- */
+/* ================= Bausteine ================= */
+function ymTitle(ym){ const [y,m]=ym.split('-').map(Number); return MON[m-1]+(y!==today().getFullYear()?' '+y:''); }
 function monthHead(title){
   const isCur = UI.ym===ymOf(today());
   return '<div class="mnav"><div class="lt">'+title+'</div><div class="arr">'+
@@ -369,142 +537,210 @@ function monthHead(title){
     '<button data-act="prevm" aria-label="Vorheriger Monat"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8"/></svg></button>'+
     '<button data-act="nextm" aria-label="Nächster Monat"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m2 2 8 8-8 8"/></svg></button></div></div>';
 }
-function ymTitle(ym){ const [y,m]=ym.split('-').map(Number); return MON[m-1]+(y!==today().getFullYear()?' '+y:''); }
-function nav(title, act){ return '<div class="nav" id="nav"><span></span><div class="ntitle">'+title+'</div>'+(act||'<span></span>')+'</div>'; }
-const addBtn = '<button class="act" data-act="add" aria-label="Fixkosten hinzufügen"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M11 3v16M3 11h16"/></svg></button>';
+function nav(title, add){ return '<div class="nav" id="nav"><span></span><div class="ntitle">'+title+'</div>'+(add?'<button class="act" data-act="new" data-w="'+add+'" aria-label="Hinzufügen"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M11 3v16M3 11h16"/></svg></button>':'<span></span>')+'</div>'; }
+const sec = (title, body, right) => '<div class="sec"><div class="sh"><span>'+title+'</span>'+(right?'<span class="r">'+right+'</span>':'')+'</div><div class="card">'+body+'</div></div>';
+const emptyRow = t => '<div class="row"><div class="main"><div class="t subc" style="font-size:16px;white-space:normal">'+t+'</div></div></div>';
 function occRow(o, showDate=true){
   const ckc = o.st==='paid'?'paid':o.st==='auto'?'auto':o.st==='over'?'over':o.st==='today'?'today':'';
   const stCol = o.st==='over'?'red':o.st==='today'?'orange':o.done?'green':'subc';
   const changed = o.rec.a!=null && o.rec.a!==o.c.amount;
   return '<div class="row'+(o.done?' done':'')+'">'+
     '<button class="ck '+ckc+'" data-act="toggle" data-k="'+o.k+'" aria-label="'+(o.done?'Als offen markieren':'Als bezahlt markieren')+'">'+ICK+'</button>'+
-    '<button class="main tap" data-act="occ" data-k="'+o.k+'" style="text-align:left;padding:0;background:none"><div class="t">'+esc(o.c.name)+'</div>'+
-    '<div class="s">'+(showDate?dueStr(o):modeStr(o.c))+'<span class="dot"></span>'+(showDate?modeStr(o.c):esc(o.c.account||intStr(o.c)))+'</div></button>'+
-    '<button class="right" data-act="occ" data-k="'+o.k+'"><div class="t">'+eur(o.amount)+(changed?'*':'')+'</div><div class="s '+stCol+'">'+relDay(o)+'</div></button>'+
+    '<button class="main" data-act="occ" data-k="'+o.k+'" style="text-align:left"><div class="t">'+esc(o.c.name)+'</div>'+
+    '<div class="s">'+(showDate?WD[o.due.getDay()]+', '+o.day+'. '+MONS[o.due.getMonth()]:modeStr(o.c))+'<span class="dot"></span>'+(showDate?modeStr(o.c):esc(o.c.account||intStr(o.c)))+'</div></button>'+
+    '<button class="right" data-act="occ" data-k="'+o.k+'"><div class="t">'+eur(o.amount)+(changed?'*':'')+'</div><div class="s '+stCol+'">'+relPay(o)+'</div></button>'+
   '</div>';
 }
+function incRow(o, showDate=true){
+  return '<button class="row ind tap" data-act="incocc" data-k="'+o.k+'"><span class="cicon" style="background:var(--green)">'+IC.down+'</span>'+
+    '<div class="main"><div class="t">'+esc(o.i.name)+'</div><div class="s">'+(showDate?WD[o.d.getDay()]+', '+o.d.getDate()+'. '+MONS[o.d.getMonth()]+'<span class="dot"></span>'+incKindShort(o.i):incKindStr(o.i))+'</div></div>'+
+    '<div class="right"><div class="t plus">+'+eur(o.amount)+(o.changed?'*':'')+'</div><div class="s subc">'+(o.diff<=0?'erhalten':rel(o.d))+'</div></div></button>';
+}
+function evRow(o, tile=true){
+  const ev=o.ev, n=diffDays(today(),o.d);
+  const left = tile ? '<div class="dtile"><span>'+WD[o.d.getDay()]+'</span><b>'+o.d.getDate()+'</b></div>' : (ev.allDay?'<div class="tm ad">ganz-<br>tägig</div>':'<div class="tm">'+esc(ev.time)+'</div>');
+  const sub = (tile?(ev.allDay?'Ganztägig':esc(ev.time)):'')+(ev.place?(tile?' · ':'')+esc(ev.place):'')+(ev.repeat&&ev.repeat!=='none'?((tile||ev.place)?' · ':'')+repStr(ev):'');
+  return '<button class="row tap" data-act="ev" data-id="'+ev.id+'">'+left+'<div class="main"><div class="t">'+esc(ev.title)+'</div>'+(sub?'<div class="s">'+sub+'</div>':'')+'</div>'+
+    (tile?'<div class="val'+(n===0?' blue':'')+'" style="font-size:15px">'+rel(o.d)+'</div>':'')+CHEV+'</button>';
+}
+function debtRow(d){
+  const i=dInfo(d), owe=d.dir==='owe';
+  const sub=d.title?esc(d.title):(owe?'du schuldest':'schuldet dir');
+  return '<button class="row ind2 tap" data-act="debt" data-id="'+d.id+'">'+avatar(d.person)+'<div class="main"><div class="t">'+esc(d.person)+'</div>'+(sub?'<div class="s">'+sub+'</div>':'')+'</div>'+
+    '<div class="right"><div class="t '+(i.done?'subc':owe?'minus':'plus')+'">'+eur(i.done?d.amount:i.rest)+'</div><div class="s '+(i.over?'red':'subc')+'">'+(i.done?'beglichen':i.over?'überfällig':i.paid>0?'von '+eur(d.amount):i.due?'fällig '+rel(i.due):'')+'</div></div>'+CHEV+'</button>';
+}
 
-/* ---------- Bildschirm: Monat ---------- */
-function vMonat(){
-  const L=monthList(UI.ym);
-  const total=L.reduce((s,o)=>s+o.amount,0);
-  const done=L.filter(o=>o.done), open=L.filter(o=>!o.done);
-  const sDone=done.reduce((s,o)=>s+o.amount,0), sOpen=total-sDone;
-  const over=open.filter(o=>o.st==='over');
-  const sOver=over.reduce((s,o)=>s+o.amount,0);
-  const pD = total? sDone/total*100:0, pO = total? sOver/total*100:0;
-  const inc=+S.settings.income||0;
-  const next=open.find(o=>o.st!=='over');
-  let h=nav(ymTitle(UI.ym), addBtn)+monthHead(ymTitle(UI.ym));
+/* ================= Bildschirm: Heute ================= */
+function vHeute(){
+  const t=today();
+  let h=nav('Heute','all')+'<div class="lt">Heute</div><div class="lsub">'+dateStr(t,true)+'</div>';
   if(S.sample) h+='<div class="sample"><span>Das sind Beispieldaten zum Ausprobieren.</span><button data-act="clearsample">Entfernen</button></div>';
-  if(!L.length){
-    h+='<div class="empty"><b>Keine Zahlungen</b>'+(S.costs.length?'In diesem Monat ist nichts fällig.':'Füge deine erste Fixkosten-Position hinzu – Miete, Strom, Handy …')+'</div>';
-    if(!S.costs.length) h+='<div class="btnrow"><button class="btn primary" data-act="add">Fixkosten hinzufügen</button></div>';
-    return h;
-  }
-  h+='<div class="hero"><div class="l">'+(sOpen>0?'Noch offen':'Alles erledigt')+'</div>'+
-    '<div class="big">'+eur(sOpen)+'</div>'+
-    '<div class="of">von '+eur(total)+' diesen Monat</div>'+
-    '<div class="pbar">'+(pD?'<i style="width:'+pD+'%;background:var(--green)"></i>':'')+(pO?'<i style="width:'+pO+'%;background:var(--red)"></i>':'')+'</div>'+
-    '<div class="legend"><span><i style="background:var(--green)"></i>Erledigt '+eur(sDone)+'</span>'+(sOver?'<span><i style="background:var(--red)"></i>Überfällig '+eur(sOver)+'</span>':'')+'<span><i style="background:var(--fill)"></i>'+done.length+' von '+L.length+'</span></div>'+
-    (inc?'<div class="cmp2"><div><span class="l2">Einkommen</span><span class="v">'+eur(inc)+'</span></div><div><span class="l2">Bleibt übrig</span><span class="v '+(inc-total<0?'red':'')+'">'+eur(inc-total)+'</span></div></div>':'')+
-  '</div>';
-  if(next && UI.ym===ymOf(today())){
-    h+='<button class="next" data-act="occ" data-k="'+next.k+'"><div class="dtile"><span>'+WD[next.due.getDay()]+'</span><b>'+next.day+'</b></div>'+
-      '<div class="main"><div class="k">Als Nächstes · '+relDay(next)+'</div><div class="t">'+esc(next.c.name)+'</div><div class="s">'+modeStr(next.c)+(next.c.account?' · '+esc(next.c.account):'')+'</div></div><div class="amt">'+eur(next.amount)+'</div></button>';
-  }
-  const grp=(title,arr,right)=> arr.length?'<div class="sec"><div class="sh"><span>'+title+'</span><span class="r">'+right+'</span></div><div class="card">'+arr.map(o=>occRow(o)).join('')+'</div></div>':'';
-  h+=grp('Überfällig',over,eur(sOver));
-  const up=open.filter(o=>o.st!=='over');
-  h+=grp('Offen',up,eur(up.reduce((s,o)=>s+o.amount,0)));
-  h+=grp('Erledigt',done,eur(sDone));
-  if(L.some(o=>o.rec.a!=null&&o.rec.a!==o.c.amount)) h+='<div class="sf">* Betrag nur für diesen Monat angepasst.</div>';
-  if(S.settings.autoPaid && L.some(o=>o.c.mode==='auto')) h+='<div class="sf">Abbuchungen gelten am Fälligkeitstag automatisch als erledigt. Tippe auf den Kreis, wenn eine Abbuchung nicht durchgegangen ist.</div>';
+  h+='<div class="qa">'+[['ev','Termin','#007AFF'],['inc','Einnahme','#34C759'],['cost','Fixkosten','#FF9500'],['debt','Schulden','#5856D6']].map(([w,n,c])=>'<button data-act="new" data-w="'+w+'"><span class="ic" style="background:'+c+'">'+IC[w]+'</span>'+n+'</button>').join('')+'</div>';
+  const evs=evOccs(t,addDays(t,7)).slice(0,6);
+  h+='<div class="sec"><div class="sh"><span>Termine · 7 Tage</span><button class="link" data-act="tab" data-t="kalender">Kalender</button></div><div class="card">'+(evs.length?evs.map(o=>evRow(o)).join(''):emptyRow('Keine Termine in den nächsten 7 Tagen'))+'</div></div>';
+  const pw=payWindow();
+  h+=sec('Zahlungen · 7 Tage', pw.length?pw.map(o=>occRow(o)).join(''):emptyRow('Nichts fällig – alles erledigt'), pw.length?eur(pw.reduce((s,o)=>s+o.amount,0)):'');
+  const ym=ymOf(t), [a,b]=monthRange(ym);
+  const inc=incOccs(a,b).reduce((s,o)=>s+o.amount,0), L=monthList(ym), exp=L.reduce((s,o)=>s+o.amount,0), open=L.filter(o=>!o.done).reduce((s,o)=>s+o.amount,0);
+  h+='<div class="sec"><div class="sh"><span>Geld im '+MON[t.getMonth()]+'</span><button class="link" data-act="tab" data-t="geld">Details</button></div><div class="card">'+
+    '<div class="row"><div class="main"><div class="t">Einnahmen</div></div><div class="val plus" style="font-weight:500">+'+eur(inc)+'</div></div>'+
+    '<div class="row"><div class="main"><div class="t">Fixkosten</div><div class="s">davon noch offen '+eur(open)+'</div></div><div class="val" style="color:var(--text);font-weight:500">−'+eur(exp)+'</div></div>'+
+    '<div class="row"><div class="main"><div class="t" style="font-weight:600">Bleibt übrig</div></div><div class="val '+(inc-exp<0?'red':'')+'" style="color:'+(inc-exp<0?'':'var(--text)')+';font-weight:700;font-size:19px">'+eur(inc-exp)+'</div></div></div></div>';
+  const ds=debtSums(), od=S.debts.filter(d=>dInfo(d).over);
+  h+='<div class="sec"><div class="sh"><span>Schulden</span><button class="link" data-act="tab" data-t="schulden">Alle</button></div><div class="card">'+
+    '<div class="row"><div class="main"><div class="t">Du schuldest</div></div><div class="val minus" style="font-weight:500">'+eur(ds.owe)+'</div></div>'+
+    '<div class="row"><div class="main"><div class="t">Dir schuldet man</div></div><div class="val plus" style="font-weight:500">'+eur(ds.owed)+'</div></div>'+
+    od.map(debtRow).join('')+'</div></div>';
   return h;
 }
 
-/* ---------- Bildschirm: Kalender ---------- */
+/* ================= Bildschirm: Kalender ================= */
 function vKalender(){
-  const L=monthList(UI.ym);
   const [y,m]=UI.ym.split('-').map(Number);
-  const n=dim(UI.ym), first=(new Date(y,m-1,1).getDay()+6)%7;
-  const t=today(), isCur=UI.ym===ymOf(t);
+  const n=dim(UI.ym), first=(new Date(y,m-1,1).getDay()+6)%7, t=today(), isCur=UI.ym===ymOf(t);
   if(UI.sel>n) UI.sel=n;
-  const byDay={}; L.forEach(o=>{(byDay[o.day]=byDay[o.day]||[]).push(o);});
-  let h=nav(ymTitle(UI.ym), addBtn)+monthHead(ymTitle(UI.ym));
+  const [a,b]=monthRange(UI.ym);
+  const P=monthList(UI.ym), I=incOccs(a,b), E=evOccs(a,b), D=S.debts.filter(d=>{ const i=dInfo(d); return i.due&&!i.done&&i.due>=a&&i.due<=b; });
+  const by={}; const put=(day,col)=>{ (by[day]=by[day]||[]).push(col); };
+  E.forEach(o=>put(o.d.getDate(),'var(--blue)'));
+  P.forEach(o=>put(o.day,o.done?'var(--ter)':o.st==='over'?'var(--red)':'var(--orange)'));
+  I.forEach(o=>put(o.d.getDate(),'var(--green)'));
+  D.forEach(d=>put(dInfo(d).due.getDate(),'#AF52DE'));
+  let h=nav(ymTitle(UI.ym),'ev')+monthHead(ymTitle(UI.ym));
   h+='<div class="cal"><div class="wd"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div><div class="gr">';
   for(let i=0;i<first;i++) h+='<div class="d x"></div>';
   for(let d=1;d<=n;d++){
-    const wd=(first+d-1)%7, os=byDay[d]||[];
-    const dots=os.slice(0,3).map(o=>'<i style="background:'+(o.done?'var(--green)':o.st==='over'?'var(--red)':'var(--orange)')+'"></i>').join('');
-    h+='<button class="d'+(wd>4?' we':'')+(isCur&&d===t.getDate()?' td':'')+(d===UI.sel?' sel':'')+'" data-act="selday" data-d="'+d+'" aria-label="'+d+'. '+MON[m-1]+(os.length?', '+os.length+' Zahlungen':'')+'"><span class="n">'+d+'</span><span class="ds">'+dots+'</span></button>';
+    const wd=(first+d-1)%7, cs=by[d]||[];
+    h+='<button class="d'+(wd>4?' we':'')+(isCur&&d===t.getDate()?' td':'')+(d===UI.sel?' sel':'')+'" data-act="selday" data-d="'+d+'" aria-label="'+d+'. '+MON[m-1]+(cs.length?', '+cs.length+' Einträge':'')+'"><span class="n">'+d+'</span><span class="ds">'+cs.slice(0,4).map(c=>'<i style="background:'+c+'"></i>').join('')+'</span></button>';
   }
   h+='</div></div>';
-  const os=byDay[UI.sel]||[];
+  h+='<div class="legend" style="padding:0 20px;margin-top:12px"><span><i style="background:var(--blue)"></i>Termin</span><span><i style="background:var(--orange)"></i>Zahlung</span><span><i style="background:var(--green)"></i>Einnahme</span><span><i style="background:#AF52DE"></i>Schulden</span></div>';
   const sd=new Date(y,m-1,UI.sel);
-  h+='<div class="sec"><div class="sh"><span>'+WDL[sd.getDay()]+', '+UI.sel+'. '+MON[m-1]+'</span><span class="r">'+(os.length?eur(os.reduce((s,o)=>s+o.amount,0)):'')+'</span></div>';
-  h+= os.length?'<div class="card">'+os.map(o=>occRow(o,false)).join('')+'</div>':'<div class="card"><div class="row"><div class="main"><div class="t subc">Keine Zahlungen an diesem Tag</div></div></div></div>';
-  h+='</div>';
-  // Wochenübersicht
-  const weeks=[];
-  for(let d=1;d<=n;d++){ const w=Math.floor((first+d-1)/7); (weeks[w]=weeks[w]||{from:d,to:d,sum:0,c:0}); weeks[w].to=d; (byDay[d]||[]).forEach(o=>{weeks[w].sum+=o.amount;weeks[w].c++;}); }
-  const mx=Math.max(1,...weeks.map(w=>w.sum));
-  h+='<div class="sec"><div class="sh"><span>Nach Wochen</span></div><div class="card">'+weeks.map(w=>'<div class="row"><div class="main"><div class="t" style="font-size:15px">'+w.from+'.–'+w.to+'. '+MONS[m-1]+'</div><div class="mini"><i style="width:'+(w.sum/mx*100)+'%;background:var(--blue)"></i></div></div><div class="val" style="min-width:86px"><div style="color:var(--text);font-weight:500">'+eur(w.sum)+'</div><div style="font-size:13px">'+w.c+' Zahlung'+(w.c===1?'':'en')+'</div></div></div>').join('')+'</div></div>';
+  const dE=E.filter(o=>o.d.getDate()===UI.sel), dP=P.filter(o=>o.day===UI.sel), dI=I.filter(o=>o.d.getDate()===UI.sel), dD=D.filter(d=>dInfo(d).due.getDate()===UI.sel);
+  const any=dE.length+dP.length+dI.length+dD.length;
+  h+='<div class="sec"><div class="sh"><span>'+dateStr(sd,true)+'</span><button class="link" data-act="new" data-w="ev">+ Termin</button></div><div class="card">'+
+    (any? dE.map(o=>evRow(o,false)).join('')+dP.map(o=>occRow(o,false)).join('')+dI.map(o=>incRow(o,false)).join('')+dD.map(debtRow).join('') : emptyRow('Nichts geplant'))+'</div></div>';
+  const up=evOccs(addDays(t,1),addDays(t,120)).filter(o=>!(o.d.getFullYear()===y&&o.d.getMonth()===m-1&&o.d.getDate()===UI.sel)).slice(0,6);
+  if(up.length) h+=sec('Demnächst', up.map(o=>evRow(o)).join(''));
   return h;
 }
 
-/* ---------- Bildschirm: Fixkosten ---------- */
-function vFixkosten(){
+/* ================= Bildschirm: Geld ================= */
+function vGeld(){
+  const segs=[['monat','Monat'],['fix','Fixkosten'],['ein','Einnahmen']];
+  const add = UI.geld==='fix'?'cost':UI.geld==='ein'?'inc':'money';
+  let h = UI.geld==='monat' ? nav(ymTitle(UI.ym),add)+monthHead(ymTitle(UI.ym)) : nav(UI.geld==='fix'?'Fixkosten':'Einnahmen',add)+'<div class="lt">Geld</div>';
+  h+='<div class="segtop"><div class="segc">'+segs.map(([v,n])=>'<button data-act="geldseg" data-v="'+v+'" class="'+(UI.geld===v?'on':'')+'">'+n+'</button>').join('')+'</div></div>';
+  if(UI.geld==='fix') return h+vFix();
+  if(UI.geld==='ein') return h+vEin();
+  const [a,b]=monthRange(UI.ym);
+  const L=monthList(UI.ym), I=incOccs(a,b);
+  const exp=L.reduce((s,o)=>s+o.amount,0), inc=I.reduce((s,o)=>s+o.amount,0);
+  const done=L.filter(o=>o.done), open=L.filter(o=>!o.done), over=open.filter(o=>o.st==='over'), up=open.filter(o=>o.st!=='over');
+  const sDone=done.reduce((s,o)=>s+o.amount,0), sOver=over.reduce((s,o)=>s+o.amount,0), sOpen=exp-sDone;
+  const pD=exp?sDone/exp*100:0, pO=exp?sOver/exp*100:0;
+  h+='<div class="hero"><div class="l">Bleibt übrig</div><div class="big'+(inc-exp<0?' red':'')+'">'+eur(inc-exp)+'</div>'+
+    '<div class="cmp2"><div><span class="l2">Einnahmen</span><span class="v plus">+'+eur(inc)+'</span></div><div><span class="l2">Fixkosten</span><span class="v">−'+eur(exp)+'</span></div></div></div>';
+  if(L.length) h+='<div class="hero"><div class="l">'+(sOpen>0?'Fixkosten noch offen':'Fixkosten erledigt')+'</div><div class="big" style="font-size:34px">'+eur(sOpen)+'</div>'+
+    '<div class="pbar">'+(pD?'<i style="width:'+pD+'%;background:var(--green)"></i>':'')+(pO?'<i style="width:'+pO+'%;background:var(--red)"></i>':'')+'</div>'+
+    '<div class="legend"><span><i style="background:var(--green)"></i>Erledigt '+eur(sDone)+'</span>'+(sOver?'<span><i style="background:var(--red)"></i>Überfällig '+eur(sOver)+'</span>':'')+'<span><i style="background:var(--fill)"></i>'+done.length+' von '+L.length+'</span></div></div>';
+  if(over.length) h+=sec('Überfällig',over.map(o=>occRow(o)).join(''),eur(sOver));
+  if(up.length) h+=sec('Offen',up.map(o=>occRow(o)).join(''),eur(up.reduce((s,o)=>s+o.amount,0)));
+  if(done.length) h+=sec('Erledigt',done.map(o=>occRow(o)).join(''),eur(sDone));
+  h+='<div class="sec"><div class="sh"><span>Einnahmen</span><button class="link" data-act="new" data-w="inc">+ Einnahme</button></div><div class="card">'+(I.length?I.map(o=>incRow(o)).join(''):emptyRow('Noch keine Einnahmen in diesem Monat'))+'</div></div>';
+  if(L.some(o=>o.rec.a!=null&&o.rec.a!==o.c.amount)||I.some(o=>o.changed)) h+='<div class="sf">* Betrag nur für diesen Termin angepasst.</div>';
+  if(S.settings.autoPaid && L.some(o=>o.c.mode==='auto')) h+='<div class="sf">Abbuchungen gelten am Fälligkeitstag automatisch als erledigt. Tippe auf den Kreis, wenn eine Abbuchung nicht durchgegangen ist.</div>';
+  return h;
+}
+function vFix(){
   const act=S.costs.filter(c=>!c.end||ymIdx(c.end)>=ymIdx(ymOf(today())));
   const ended=S.costs.filter(c=>!act.includes(c));
   const pm=act.reduce((s,c)=>s+monthly(c),0);
-  let h=nav('Fixkosten', addBtn)+'<div class="lt">Fixkosten</div><div class="lsub">'+act.length+' laufende Posten</div>';
-  if(!S.costs.length){ return h+'<div class="empty"><b>Noch nichts erfasst</b>Lege Miete, Strom, Handy, Versicherungen und Abos an – die App sagt dir dann jeden Monat, was fällig ist.</div><div class="btnrow"><button class="btn primary" data-act="add">Fixkosten hinzufügen</button></div>'; }
+  if(!S.costs.length) return '<div class="empty"><b>Noch keine Fixkosten</b>Lege Miete, Strom, Handy, Versicherungen und Abos an – die App sagt dir jeden Monat, was fällig ist.</div><div class="btnrow"><button class="btn primary" data-act="new" data-w="cost">Fixkosten hinzufügen</button></div>';
   const byCat=CATS.map(k=>({k,items:act.filter(c=>c.cat===k.id).sort((a,b)=>monthly(b)-monthly(a))})).filter(g=>g.items.length).map(g=>Object.assign(g,{sum:g.items.reduce((s,c)=>s+monthly(c),0)})).sort((a,b)=>b.sum-a.sum);
-  h+='<div class="hero"><div class="l">Pro Monat im Schnitt</div><div class="big">'+eur(pm)+'</div>'+
-    '<div class="catbar">'+byCat.map(g=>'<i style="width:'+(g.sum/pm*100)+'%;background:'+g.k.c+'"></i>').join('')+'</div>'+
-    '<div class="cmp2"><div><span class="l2">Pro Jahr</span><span class="v">'+eur(pm*12)+'</span></div><div><span class="l2">Pro Tag</span><span class="v">'+eur(pm*12/365)+'</span></div></div></div>';
-  h+='<div class="sec"><div class="sh"><span>Nach Kategorie</span></div><div class="card">'+byCat.map(g=>'<div class="row ind">'+cicon(g.k.id)+'<div class="main"><div class="t">'+g.k.n+'</div><div class="mini"><i style="width:'+(g.sum/pm*100)+'%;background:'+g.k.c+'"></i></div></div><div class="val" style="color:var(--text);font-weight:500">'+eur(g.sum)+'</div><div class="pct">'+Math.round(g.sum/pm*100)+' %</div></div>').join('')+'</div></div>';
-  const item=c=>'<button class="row ind tap" data-act="edit" data-id="'+c.id+'">'+cicon(c.cat)+'<div class="main"><div class="t">'+esc(c.name)+'</div><div class="s">'+intStr(c)+' · am '+c.day+'.'+'<span class="dot"></span>'+modeStr(c)+'</div></div><div class="right"><div class="t">'+eur(c.amount)+'</div>'+((c.interval||1)>1?'<div class="s subc">'+eur(monthly(c))+'/Mon.</div>':'')+'</div>'+CHEV+'</button>';
-  byCat.forEach(g=>{ h+='<div class="sec"><div class="sh"><span>'+g.k.n+'</span><span class="r">'+eur(g.sum)+'/Mon.</span></div><div class="card">'+g.items.map(item).join('')+'</div></div>'; });
-  if(ended.length) h+='<div class="sec"><div class="sh"><span>Beendet</span></div><div class="card">'+ended.map(item).join('')+'</div></div>';
+  let h='<div class="hero"><div class="l">Pro Monat im Schnitt</div><div class="big">'+eur(pm)+'</div>'+
+    '<div class="catbar">'+byCat.map(g=>'<i style="width:'+(pm?g.sum/pm*100:0)+'%;background:'+g.k.c+'"></i>').join('')+'</div>'+
+    '<div class="cmp2"><div><span class="l2">Pro Jahr</span><span class="v">'+eur(pm*12)+'</span></div><div><span class="l2">Posten</span><span class="v">'+act.length+'</span></div></div></div>';
+  if(byCat.length) h+=sec('Nach Kategorie', byCat.map(g=>'<div class="row ind">'+cicon(g.k.id)+'<div class="main"><div class="t">'+g.k.n+'</div><div class="mini"><i style="width:'+(g.sum/pm*100)+'%;background:'+g.k.c+'"></i></div></div><div class="val" style="color:var(--text);font-weight:500">'+eur(g.sum)+'</div><div class="pct">'+Math.round(g.sum/pm*100)+' %</div></div>').join(''));
+  const item=c=>'<button class="row ind tap" data-act="edit" data-id="'+c.id+'">'+cicon(c.cat)+'<div class="main"><div class="t">'+esc(c.name)+'</div><div class="s">'+intStr(c)+' · am '+c.day+'.<span class="dot"></span>'+modeStr(c)+'</div></div><div class="right"><div class="t">'+eur(c.amount)+'</div>'+((c.interval||1)>1?'<div class="s subc">'+eur(monthly(c))+'/Mon.</div>':'')+'</div>'+CHEV+'</button>';
+  byCat.forEach(g=>{ h+=sec(g.k.n, g.items.map(item).join(''), eur(g.sum)+'/Mon.'); });
+  if(ended.length) h+=sec('Beendet', ended.map(item).join(''));
+  return h;
+}
+function vEin(){
+  const rec=S.incomes.filter(i=>i.kind!=='once'), once=S.incomes.filter(i=>i.kind==='once').sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const pm=rec.filter(i=>!i.end||parseYmd(i.end)>=today()).reduce((s,i)=>s+incMonthly(i),0);
+  const [a,b]=monthRange(ymOf(today())); const cur=incOccs(a,b).reduce((s,o)=>s+o.amount,0);
+  if(!S.incomes.length) return '<div class="empty"><b>Noch keine Einnahmen</b>Trag Lohn, Nebenjob, Trinkgeld oder einen Verkauf ein – einmalig oder regelmäßig pro Woche oder Monat.</div><div class="btnrow"><button class="btn primary" data-act="new" data-w="inc">Einnahme hinzufügen</button></div>';
+  let h='<div class="hero"><div class="l">Regelmäßig pro Monat</div><div class="big plus">'+eur(pm)+'</div>'+
+    '<div class="cmp2"><div><span class="l2">Diesen Monat</span><span class="v">'+eur(cur)+'</span></div><div><span class="l2">Pro Jahr</span><span class="v">'+eur(pm*12)+'</span></div></div></div>';
+  const item=i=>'<button class="row ind tap" data-act="inc" data-id="'+i.id+'"><span class="cicon" style="background:var(--green)">'+IC.down+'</span><div class="main"><div class="t">'+esc(i.name)+'</div><div class="s">'+(i.kind==='once'?(i.date?dateStr(parseYmd(i.date)):''):incKindStr(i))+'</div></div><div class="right"><div class="t plus">+'+eur(i.amount)+'</div>'+(i.kind==='week'||i.kind==='2week'?'<div class="s subc">≈ '+eur(incMonthly(i))+'/Mon.</div>':'')+'</div>'+CHEV+'</button>';
+  if(rec.length) h+=sec('Regelmäßig', rec.map(item).join(''));
+  h+='<div class="sec"><div class="sh"><span>Einmalig</span><button class="link" data-act="new" data-w="inc">+ Einnahme</button></div><div class="card">'+(once.length?once.slice(0,30).map(item).join(''):emptyRow('Noch keine einmaligen Einnahmen'))+'</div></div>';
   return h;
 }
 
-/* ---------- Bildschirm: Einstellungen ---------- */
+/* ================= Bildschirm: Schulden ================= */
+function vSchulden(){
+  const ds=debtSums();
+  let h=nav('Schulden','debt')+'<div class="lt">Schulden</div>';
+  h+='<div class="hero"><div class="sumrow"><div><div class="l">Saldo</div><div class="big'+(ds.owed-ds.owe<0?' red':'')+'">'+sgn(ds.owed-ds.owe)+'</div></div></div>'+
+    '<div class="cmp2"><div><span class="l2">Du schuldest</span><span class="v minus">'+eur(ds.owe)+'</span></div><div><span class="l2">Dir schuldet man</span><span class="v plus">'+eur(ds.owed)+'</span></div></div></div>';
+  h+='<div class="segtop"><div class="segc"><button data-act="dseg" data-v="open" class="'+(UI.dseg==='open'?'on':'')+'">Offen</button><button data-act="dseg" data-v="done" class="'+(UI.dseg==='done'?'on':'')+'">Beglichen</button></div></div>';
+  const L=S.debts.filter(d=>dInfo(d).done===(UI.dseg==='done')).sort((a,b)=>{ const x=dInfo(a),y=dInfo(b); return (x.due?x.due:9e15)-(y.due?y.due:9e15) || (b.date||'').localeCompare(a.date||''); });
+  if(!S.debts.length) return h+'<div class="empty"><b>Keine Schulden</b>Trag ein, wenn du jemandem etwas schuldest oder dir jemand etwas schuldet – mit Fälligkeit und Teilzahlungen.</div><div class="btnrow"><button class="btn primary" data-act="new" data-w="debt">Eintrag hinzufügen</button></div>';
+  const owe=L.filter(d=>d.dir==='owe'), owed=L.filter(d=>d.dir!=='owe');
+  if(!L.length) return h+'<div class="empty" style="padding-top:48px"><b>'+(UI.dseg==='open'?'Alles beglichen':'Noch nichts beglichen')+'</b></div>';
+  if(owed.length) h+=sec('Schuldet dir', owed.map(debtRow).join(''), UI.dseg==='open'?eur(owed.reduce((s,d)=>s+dInfo(d).rest,0)):'');
+  if(owe.length) h+=sec('Du schuldest', owe.map(debtRow).join(''), UI.dseg==='open'?eur(owe.reduce((s,d)=>s+dInfo(d).rest,0)):'');
+  return h;
+}
+
+/* ================= Bildschirm: Einstellungen ================= */
 function vEinstellungen(){
   const s=S.settings;
-  let h=nav('Einstellungen')+'<div class="lt">Einstellungen</div>';
-  h+='<div class="sec"><div class="sh"><span>Einkommen</span></div><div class="card"><label class="row"><div class="main"><div class="t">Netto pro Monat</div></div><input id="inc" class="inp r num" inputmode="decimal" placeholder="0" value="'+amtStr(s.income||null)+'" style="width:120px"><span class="subc">€</span></label></div><div class="sf">Wird in der Monatsübersicht gegen die Fixkosten gerechnet, damit du siehst, was übrig bleibt.</div></div>';
-  h+='<div class="sec"><div class="sh"><span>Abbuchungen</span></div><div class="card"><button class="row" data-act="autopaid"><div class="main"><div class="t">Automatisch als erledigt</div></div><span class="sw'+(s.autoPaid?' on':'')+'"></span></button></div><div class="sf">Posten mit Zahlungsart „Abbuchung“ (Lastschrift, Dauerauftrag) werden am Fälligkeitstag als abgebucht abgehakt. Überweisungen musst du selbst abhaken.</div></div>';
+  let h=nav('Mehr')+'<div class="lt">Einstellungen</div>';
+  if(IS_APP){
+    h+='<div class="sec"><div class="sh"><span>Erinnerungen</span></div><div class="card"><button class="row" data-act="notif"><div class="main"><div class="t">Mitteilungen</div></div><span class="sw'+(s.notif?' on':'')+'"></span></button>';
+    if(s.notif){
+      h+='<div class="row"><div class="main"><div class="t">Zahlungen</div></div></div><div style="padding:0 16px 12px;background:var(--card)"><div class="segc">'+[['off','Aus'],['0','Am Tag'],['1','Am Vortag']].map(([v,n])=>'<button data-act="payrem" data-v="'+v+'" class="'+(s.payRemind===v?'on':'')+'">'+n+'</button>').join('')+'</div></div>'+
+        '<button class="row" data-act="debtrem"><div class="main"><div class="t">Fällige Schulden</div></div><span class="sw'+(s.debtRemind?' on':'')+'"></span></button>'+
+        '<label class="row tap" style="position:relative"><div class="main"><div class="t">Uhrzeit</div><div class="s">für Zahlungen, Schulden, ganztägige Termine</div></div><div class="val">'+esc(s.remindTime)+' Uhr</div>'+CHEV+'<input type="time" class="dpick" id="remT" value="'+esc(s.remindTime)+'"></label>'+
+        '<button class="row tap" data-act="testnotif"><div class="main"><div class="t blue">Test-Mitteilung in 5 Sekunden</div></div></button>';
+    }
+    h+='</div><div class="sf">Termine erinnern dich so, wie du es beim Termin einstellst. Zahlungen und fällige Schulden zur gewählten Uhrzeit.</div></div>';
+  } else {
+    h+='<div class="sec"><div class="sh"><span>Erinnerungen</span></div><div class="card">'+emptyRow('Mitteilungen gibt es in der Android-App.')+'</div></div>';
+  }
+  h+='<div class="sec"><div class="sh"><span>Abbuchungen</span></div><div class="card"><button class="row" data-act="autopaid"><div class="main"><div class="t">Automatisch als erledigt</div></div><span class="sw'+(s.autoPaid?' on':'')+'"></span></button></div><div class="sf">Fixkosten mit Zahlungsart „Abbuchung“ werden am Fälligkeitstag abgehakt. Überweisungen hakst du selbst ab.</div></div>';
   h+='<div class="sec"><div class="sh"><span>Darstellung</span></div><div class="segwrap"><div class="segc">'+[['auto','Automatisch'],['light','Hell'],['dark','Dunkel']].map(([v,n])=>'<button data-act="theme" data-v="'+v+'" class="'+(s.theme===v?'on':'')+'">'+n+'</button>').join('')+'</div></div></div>';
   h+='<div class="sec"><div class="sh"><span>Daten</span></div><div class="card">'+
     '<button class="row tap" data-act="export"><div class="main"><div class="t blue">Sicherung kopieren</div></div></button>'+
     '<button class="row tap" data-act="import"><div class="main"><div class="t blue">Sicherung einfügen</div></div></button>'+
     (S.sample?'<button class="row tap" data-act="clearsample"><div class="main"><div class="t blue">Beispieldaten entfernen</div></div></button>':'')+
     '<button class="row tap" data-act="wipe"><div class="main"><div class="t red">Alle Daten löschen</div></div></button>'+
-  '</div><div class="sf">Alles bleibt nur auf diesem Gerät gespeichert. Mit „Sicherung kopieren“ kannst du deine Daten als Text sichern oder auf ein anderes Handy übertragen.</div></div>';
-  if(IS_APP) h+='<div class="sec"><div class="sh"><span>App</span></div><div class="card"><button class="row tap" data-act="update"><div class="main"><div class="t blue">Nach Updates suchen</div></div><div class="val">'+esc(appVersion())+'</div></button></div></div>';
-  else h+='<div class="sf" style="text-align:center;padding-top:28px">Fixkosten · Version 1.0</div>';
+  '</div><div class="sf">Alles bleibt nur auf diesem Gerät. Mit „Sicherung kopieren“ kannst du deine Daten als Text sichern oder aufs neue Handy übertragen.</div></div>';
+  if(IS_APP) h+=sec('App','<button class="row tap" data-act="update"><div class="main"><div class="t blue">Nach Updates suchen</div></div><div class="val">'+esc(appVersion())+'</div></button>');
+  else h+='<div class="sf" style="text-align:center;padding-top:28px">Organizer · Vorschau</div>';
   return h;
 }
 
-/* ---------- Rendern ---------- */
+/* ================= Rendern ================= */
 function render(){
   applyTheme();
-  const v={monat:vMonat,kalender:vKalender,fixkosten:vFixkosten,einstellungen:vEinstellungen}[UI.tab];
+  const v={heute:vHeute,kalender:vKalender,geld:vGeld,schulden:vSchulden,einstellungen:vEinstellungen}[UI.tab]||vHeute;
   app.innerHTML='<div class="screen wrap">'+v()+'<div style="height:24px"></div></div>';
   document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===UI.tab));
   onScroll();
-  const inc=document.getElementById('inc');
-  if(inc) inc.addEventListener('change',()=>{ const v=parseAmt(inc.value); S.settings.income=isNaN(v)?0:v; save(); toast('Einkommen gespeichert'); });
+  const rt=document.getElementById('remT');
+  if(rt) rt.addEventListener('change',()=>{ if(rt.value){ S.settings.remindTime=rt.value; save(); render(); } });
 }
 function onScroll(){ const n=document.getElementById('nav'); if(n) n.classList.toggle('scrolled', scrollY>30); }
 addEventListener('scroll',onScroll,{passive:true});
-let tt; function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),1700); }
+let tt; function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),1800); }
 function vib(){ try{ navigator.vibrate&&navigator.vibrate(8); }catch(e){} }
 
-/* ---------- Sheet ---------- */
+/* ================= Sheet ================= */
 const sh=document.getElementById('sheet'), shL=document.getElementById('shL'), shR=document.getElementById('shR'), shT=document.getElementById('shT'), shB=document.getElementById('shB');
 let shRight=null, shLeftFn=null;
 function openSheet(o){
@@ -517,7 +753,46 @@ function closeSheet(){ sh.classList.remove('show'); setTimeout(()=>{ if(!sh.clas
 shL.onclick=()=>{ shLeftFn?shLeftFn():closeSheet(); };
 shR.onclick=()=>{ if(shRight) shRight(); };
 sh.querySelector('.sheet-bd').onclick=closeSheet;
+function confirmSheet(title,text,btn,fn){
+  openSheet({title:'',body:'<div class="shero"><div class="sh-t">'+esc(title)+'</div><div class="sh-s">'+esc(text)+'</div></div><div class="btnrow" style="margin-top:24px"><button class="btn" id="cY" style="background:var(--red);color:#fff">'+esc(btn)+'</button></div><div class="btnrow"><button class="btn plain" id="cN">Abbrechen</button></div>',init:()=>{
+    document.getElementById('cY').onclick=()=>{ closeSheet(); fn(); };
+    document.getElementById('cN').onclick=closeSheet;
+  }});
+}
 
+/* --- Bausteine für Formulare --- */
+const amtHTML = (v) => '<label class="amtbox" id="fAb"><span class="av" id="fAv"></span><span class="caret"></span><span class="cur">€</span><input id="fA" inputmode="decimal" autocomplete="off" value="'+amtStr(v==null||isNaN(v)?null:v)+'" aria-label="Betrag"></label>';
+function bindAmt(onInput){
+  const fA=document.getElementById('fA'), fAv=document.getElementById('fAv'), fAb=document.getElementById('fAb');
+  if(!fA) return;
+  const show=()=>{
+    let v=fA.value.replace(/\./g,',').replace(/[^0-9,]/g,''); const i=v.indexOf(',');
+    if(i>=0) v=v.slice(0,i+1)+v.slice(i+1).replace(/,/g,'').slice(0,2);
+    v=v.replace(/^0+(?=\d)/,''); { const p=v.split(','); p[0]=p[0].slice(0,7); v=p.join(','); }
+    if(v!==fA.value) fA.value=v;
+    fAv.textContent=v||'0'; fAv.classList.toggle('ph',!v);
+    const n=v.length; fAv.style.fontSize=n>8?'36px':n>6?'44px':'';
+  };
+  show();
+  fA.addEventListener('input',()=>{ show(); onInput&&onInput(); });
+  fA.addEventListener('focus',()=>{ fAb.classList.add('foc'); const l=fA.value.length; try{ fA.setSelectionRange(l,l); }catch(e){} });
+  fA.addEventListener('blur',()=>fAb.classList.remove('foc'));
+}
+const getAmt = () => { const e=document.getElementById('fA'); return e?parseAmt(e.value):NaN; };
+const segHTML = (key, opts, cur) => '<div class="segc">'+opts.map(o=>'<button data-f="'+key+'" data-v="'+o.v+'" class="'+(String(cur)===String(o.v)?'on':'')+'">'+o.n+'</button>').join('')+'</div>';
+function dateRowHTML(id,label,val,sub,type){ type=type||'date'; const disp = !val ? 'Kein Datum' : type==='date' ? dateStr(parseYmd(val)) : type==='month' ? (()=>{ const [y,m]=val.split('-').map(Number); return MON[m-1]+' '+y; })() : esc(val)+' Uhr';
+  return '<label class="row tap" style="position:relative"><div class="main"><div class="t">'+label+'</div>'+(sub?'<div class="s">'+sub+'</div>':'')+'</div><div class="val">'+disp+'</div>'+CHEV+'<input type="'+type+'" class="dpick" id="'+id+'" value="'+esc(val||'')+'"></label>'; }
+
+/* --- Auswahl „Neu“ --- */
+function chooser(which){
+  const opts=[['ev','Termin','Mit Erinnerung','#007AFF'],['inc','Einnahme','Einmalig oder regelmäßig','#34C759'],['cost','Fixkosten','Miete, Strom, Abos …','#FF9500'],['debt','Schulden','Wer wem was schuldet','#5856D6']]
+    .filter(o=>which==='all'||(which==='money'&&(o[0]==='inc'||o[0]==='cost')));
+  openSheet({title:'Neu',left:'Abbrechen',body:'<div class="sec" style="margin-top:10px"><div class="card">'+opts.map(([w,n,s,c])=>'<button class="row ind tap" data-pick="'+w+'"><span class="cicon" style="background:'+c+'">'+IC[w]+'</span><div class="main"><div class="t">'+n+'</div><div class="s">'+s+'</div></div>'+CHEV+'</button>').join('')+'</div></div>',
+    init:()=>shB.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>newItem(b.dataset.pick))});
+}
+function newItem(w){ if(w==='ev') evSheet(null); else if(w==='inc') incSheet(null); else if(w==='cost') editSheet(null); else if(w==='debt') debtSheet(null); else chooser(w); }
+
+/* --- Fixkosten --- */
 function findOcc(k){ const [id,ym]=k.split('|'); const c=S.costs.find(x=>x.id===id); return c?occ(c,ym):null; }
 function setPaid(k,paid){
   const o=findOcc(k); if(!o) return;
@@ -529,26 +804,24 @@ function setPaid(k,paid){
 }
 function toggle(k){
   const o=findOcc(k); if(!o) return;
-  if(o.done){
-    setPaid(k,false); toast(o.c.name+' wieder offen');
-  } else { setPaid(k,true); toast(o.c.name+' bezahlt'); }
+  if(o.done){ setPaid(k,false); toast(o.c.name+' wieder offen'); }
+  else { setPaid(k,true); toast(o.c.name+' bezahlt'); }
   vib(); render();
 }
-
 function occSheet(k){
   const o=findOcc(k); if(!o) return;
   const c=o.c, k2=CAT[c.cat]||CAT.sonst;
-  const pill = o.st==='paid'?'<span class="pill g">'+relDay(o).replace(/^b/,'B')+'</span>':o.st==='auto'?'<span class="pill g">Abgebucht</span>':o.st==='over'?'<span class="pill r">Überfällig · '+relDay(o)+'</span>':o.st==='today'?'<span class="pill o">Heute fällig</span>':'<span class="pill b">Fällig '+relDay(o)+'</span>';
+  const pill = o.st==='paid'?'<span class="pill g">'+relPay(o).replace(/^b/,'B')+'</span>':o.st==='auto'?'<span class="pill g">Abgebucht</span>':o.st==='over'?'<span class="pill r">Überfällig · '+relPay(o)+'</span>':o.st==='today'?'<span class="pill o">Heute fällig</span>':'<span class="pill b">Fällig '+rel(o.due)+'</span>';
   const changed=o.rec.a!=null;
   let b='<div class="shero"><div class="bigtile"><span>'+MONS[o.due.getMonth()]+'</span><b>'+o.day+'</b></div><div class="sh-t">'+esc(c.name)+'</div><div class="sh-s">'+k2.n+' · '+intStr(c)+'</div><div class="sh-a">'+eur(o.amount)+'</div>'+pill+'</div>';
   b+='<div class="sec" style="margin-top:22px"><div class="card">'+
-    '<div class="row"><div class="main"><div class="t">Fällig am</div></div><div class="val">'+WDL[o.due.getDay()]+', '+o.day+'. '+MON[o.due.getMonth()]+'</div></div>'+
+    '<div class="row"><div class="main"><div class="t">Fällig am</div></div><div class="val">'+dateStr(o.due,true)+'</div></div>'+
     '<div class="row"><div class="main"><div class="t">Zahlungsart</div></div><div class="val">'+modeStr(c)+'</div></div>'+
     (c.account?'<div class="row"><div class="main"><div class="t">Konto</div></div><div class="val">'+esc(c.account)+'</div></div>':'')+
     ((o.due.getDay()===0||o.due.getDay()===6)&&c.mode==='auto'?'<div class="row"><div class="main"><div class="s" style="white-space:normal;margin:0">Fällt aufs Wochenende – die Bank bucht meist erst am nächsten Werktag ab.</div></div></div>':'')+
   '</div></div>';
   b+='<div class="sec"><div class="sh"><span>Nur für '+MON[o.due.getMonth()]+'</span></div><div class="card"><label class="row"><div class="main"><div class="t">Betrag diesen Monat</div></div><input id="ovr" class="inp r num" inputmode="decimal" placeholder="'+amtStr(c.amount)+'" value="'+(changed?amtStr(o.rec.a):'')+'" style="width:110px"><span class="subc">€</span></label></div><div class="sf">Z. B. wenn die Stromrechnung diesmal anders ist. Leer lassen = '+eur(c.amount)+'.</div></div>';
-  if(c.note) b+='<div class="sec"><div class="sh"><span>Notiz</span></div><div class="card"><div class="row"><div class="main"><div class="t" style="white-space:normal;font-size:16px">'+esc(c.note)+'</div></div></div></div></div>';
+  if(c.note) b+=sec('Notiz','<div class="row"><div class="main"><div class="note">'+esc(c.note)+'</div></div></div>');
   b+='<div class="btnrow" style="margin-top:24px">'+(o.done?'<button class="btn plain" data-sh="unpay">'+(o.st==='auto'?'Nicht abgebucht – offen':'Wieder offen')+'</button>':'<button class="btn good" data-sh="pay">Als bezahlt markieren</button>')+'</div>';
   b+='<div class="btnrow"><button class="btn plain" data-sh="edit">Fixkosten bearbeiten</button></div>';
   const saveOvr=()=>{ const inp=document.getElementById('ovr'); if(!inp) return; const v=parseAmt(inp.value); const rec=Object.assign({},S.pays[k]||{}); if(isNaN(v)||v===c.amount) delete rec.a; else rec.a=v; if(Object.keys(rec).length) S.pays[k]=rec; else delete S.pays[k]; save(); };
@@ -561,45 +834,33 @@ function occSheet(k){
     });
   }});
 }
-
 function editSheet(id){
   const ex=id?S.costs.find(c=>c.id===id):null;
   const t=today();
   const f=ex?JSON.parse(JSON.stringify(ex)):{id:uid(),name:'',amount:NaN,cat:'wohnen',day:t.getDate(),mode:'auto',interval:1,start:ymOf(t),end:'',account:'',note:''};
-  const monLabel=ym=>{ if(!ym) return 'Kein Ende'; const [y,m]=ym.split('-').map(Number); return MON[m-1]+' '+y; };
   const body=()=>{
-    let b='<label class="amtbox" id="fAb"><span class="av" id="fAv"></span><span class="caret"></span><span class="cur">€</span><input id="fA" inputmode="decimal" autocomplete="off" value="'+amtStr(isNaN(f.amount)?null:f.amount)+'" aria-label="Betrag"></label>';
+    let b=amtHTML(f.amount);
     b+='<div class="sec" style="margin-top:14px"><div class="card"><label class="row"><input id="fN" class="inp" placeholder="Name, z. B. Miete" value="'+esc(f.name)+'" maxlength="60"></label><label class="row"><input id="fK" class="inp" placeholder="Konto oder Karte (optional)" value="'+esc(f.account)+'" maxlength="40"></label></div></div>';
     b+='<div class="sec"><div class="sh"><span>Kategorie</span></div><div class="qchips">'+CATS.map(k=>'<button class="qchip'+(f.cat===k.id?' on':'')+'" data-f="cat" data-v="'+k.id+'">'+cicon(k.id)+k.n+'</button>').join('')+'</div></div>';
-    b+='<div class="sec"><div class="sh"><span>Wie oft</span></div><div class="segwrap"><div class="segc">'+INTERVALS.map(x=>'<button data-f="interval" data-v="'+x.v+'" class="'+(f.interval===x.v?'on':'')+'">'+x.n+'</button>').join('')+'</div></div></div>';
-    b+='<div class="sec"><div class="sh"><span>Zahlungsart</span></div><div class="segwrap"><div class="segc"><button data-f="mode" data-v="auto" class="'+(f.mode==='auto'?'on':'')+'">Abbuchung</button><button data-f="mode" data-v="manual" class="'+(f.mode==='manual'?'on':'')+'">Überweisung</button></div></div><div class="sf">'+(f.mode==='auto'?'Wird automatisch vom Konto abgebucht (Lastschrift, Dauerauftrag, Karte).':'Du zahlst selbst – die App erinnert dich mit „überfällig“, bis du abhakst.')+'</div></div>';
+    b+='<div class="sec"><div class="sh"><span>Wie oft</span></div><div class="segwrap">'+segHTML('interval',INTERVALS,f.interval)+'</div></div>';
+    b+='<div class="sec"><div class="sh"><span>Zahlungsart</span></div><div class="segwrap">'+segHTML('mode',[{v:'auto',n:'Abbuchung'},{v:'manual',n:'Überweisung'}],f.mode)+'</div><div class="sf">'+(f.mode==='auto'?'Wird automatisch vom Konto abgebucht (Lastschrift, Dauerauftrag, Karte).':'Du zahlst selbst – die App zeigt „überfällig“, bis du abhakst.')+'</div></div>';
     b+='<div class="sec"><div class="sh"><span>Zeitraum</span></div><div class="card">'+
       '<div class="row"><div class="main"><div class="t">Tag im Monat</div><div class="s">'+(f.day>28?'Kürzere Monate: letzter Tag':'jeden '+f.day+'.')+'</div></div><div class="stepper"><button data-f="dayM" aria-label="Tag verringern">−</button><b>'+f.day+'.</b><button data-f="dayP" aria-label="Tag erhöhen">+</button></div></div>'+
-      '<label class="row tap" style="position:relative"><div class="main"><div class="t">'+(f.interval>1?'Erste Zahlung':'Ab')+'</div></div><div class="val">'+monLabel(f.start)+'</div>'+CHEV+'<input type="month" class="dpick" id="fS" value="'+f.start+'"></label>'+
-      '<label class="row tap" style="position:relative"><div class="main"><div class="t">Läuft bis</div></div><div class="val">'+monLabel(f.end)+'</div>'+CHEV+'<input type="month" class="dpick" id="fE" value="'+(f.end||'')+'"></label>'+
+      dateRowHTML('fS',f.interval>1?'Erste Zahlung':'Ab',f.start,'','month')+
+      dateRowHTML('fE','Läuft bis',f.end,'','month').replace('Kein Datum','Kein Ende')+
+      (f.end?'<button class="row tap" data-f="noend"><div class="main"><div class="t red">Ende entfernen</div></div></button>':'')+
     '</div>'+(f.interval>1?'<div class="sf">Fällig '+intStr(f)+': '+(()=>{const s=ymIdx(f.start);const a=[];for(let i=0;i<12/f.interval;i++)a.push(MONS[(s+i*f.interval)%12]);return a.join(', ');})()+'.</div>':'')+'</div>';
-    b+='<div class="sec"><div class="sh"><span>Notiz</span></div><div class="card"><textarea id="fT" class="ta" placeholder="Vertragsnummer, Kündigungsfrist …" maxlength="300">'+esc(f.note)+'</textarea></div></div>';
+    b+=sec('Notiz','<textarea id="fT" class="ta" placeholder="Vertragsnummer, Kündigungsfrist …" maxlength="300">'+esc(f.note)+'</textarea>');
     if(ex) b+='<div class="btnrow" style="margin-top:24px"><button class="btn danger" data-f="del">Fixkosten löschen</button></div>';
     return b;
   };
-  const grab=()=>{ const g=i=>document.getElementById(i); if(!g('fA')) return; f.amount=parseAmt(g('fA').value); f.name=g('fN').value.trim(); f.account=g('fK').value.trim(); f.note=g('fT').value.trim(); };
+  const grab=()=>{ const g=i=>document.getElementById(i); if(!g('fN')) return; f.amount=getAmt(); f.name=g('fN').value.trim(); f.account=g('fK').value.trim(); f.note=g('fT').value.trim(); };
   const valid=()=>f.name && !isNaN(f.amount) && f.amount>0;
   const upd=()=>{ shR.disabled=!valid(); };
   const rerender=()=>{ grab(); const st=shB.scrollTop; shB.innerHTML=body(); shB.scrollTop=st; bind(); upd(); };
   const bind=()=>{
-    const fA=document.getElementById('fA'), fAv=document.getElementById('fAv'), fAb=document.getElementById('fAb');
-    const show=()=>{
-      // nur Ziffern und ein Komma, max. 2 Nachkommastellen
-      let v=fA.value.replace(/\./g,',').replace(/[^0-9,]/g,''); const i=v.indexOf(',');
-      if(i>=0) v=v.slice(0,i+1)+v.slice(i+1).replace(/,/g,'').slice(0,2);
-      v=v.replace(/^0+(?=\d)/,''); { const p=v.split(','); p[0]=p[0].slice(0,7); v=p.join(','); } if(v!==fA.value) fA.value=v;
-      fAv.textContent=v||'0'; fAv.classList.toggle('ph',!v);
-      const n=v.length; fAv.style.fontSize=n>8?'36px':n>6?'44px':'';
-    };
-    show(); fA.addEventListener('input',show);
-    fA.addEventListener('focus',()=>{ fAb.classList.add('foc'); const l=fA.value.length; try{ fA.setSelectionRange(l,l); }catch(e){} });
-    fA.addEventListener('blur',()=>fAb.classList.remove('foc'));
-    ['fA','fN'].forEach(i=>document.getElementById(i).addEventListener('input',()=>{grab();upd();}));
+    bindAmt(()=>{grab();upd();});
+    document.getElementById('fN').addEventListener('input',()=>{grab();upd();});
     shB.querySelectorAll('[data-f]').forEach(btn=>btn.onclick=e=>{
       e.preventDefault(); const a=btn.dataset.f, v=btn.dataset.v;
       if(a==='cat') f.cat=v;
@@ -607,61 +868,258 @@ function editSheet(id){
       if(a==='mode') f.mode=v;
       if(a==='dayM') f.day=f.day<=1?31:f.day-1;
       if(a==='dayP') f.day=f.day>=31?1:f.day+1;
+      if(a==='noend') f.end='';
       if(a==='del'){ confirmSheet('„'+(f.name||'Posten')+'“ löschen?','Alle Einträge dazu werden entfernt.','Löschen',()=>{ S.costs=S.costs.filter(c=>c.id!==f.id); Object.keys(S.pays).forEach(k=>{ if(k.startsWith(f.id+'|')) delete S.pays[k]; }); save(); toast('Gelöscht'); render(); }); return; }
       rerender();
     });
     document.getElementById('fS').addEventListener('change',e=>{ if(e.target.value){ f.start=e.target.value; rerender(); } });
     document.getElementById('fE').addEventListener('change',e=>{ f.end=e.target.value||''; if(f.end&&ymIdx(f.end)<ymIdx(f.start)) f.end=f.start; rerender(); });
   };
-  openSheet({title:ex?'Bearbeiten':'Neue Fixkosten',right:ex?'Sichern':'Hinzufügen',body:body(),onRight:()=>{
+  openSheet({title:ex?'Fixkosten':'Neue Fixkosten',right:ex?'Sichern':'Hinzufügen',body:body(),onRight:()=>{
     grab(); if(!valid()){ toast(!f.name?'Bitte einen Namen eingeben':'Bitte einen Betrag eingeben'); return; }
-    if(ex) Object.assign(ex,f); else { S.costs.push(f); if(S.sample){} }
+    if(ex) Object.assign(ex,f); else S.costs.push(f);
     save(); closeSheet(); toast(ex?'Gespeichert':'Hinzugefügt'); render();
   },init:()=>{ bind(); upd(); if(!ex) setTimeout(()=>{ const a=document.getElementById('fA'); a&&a.focus(); },400); }});
 }
 
-function confirmSheet(title,text,btn,fn){
-  openSheet({title:'',body:'<div class="shero"><div class="sh-t">'+esc(title)+'</div><div class="sh-s">'+esc(text)+'</div></div><div class="btnrow" style="margin-top:24px"><button class="btn danger" id="cY" style="background:var(--red);color:#fff">'+esc(btn)+'</button></div><div class="btnrow"><button class="btn plain" id="cN">Abbrechen</button></div>',init:()=>{
-    document.getElementById('cY').onclick=()=>{ closeSheet(); fn(); };
-    document.getElementById('cN').onclick=closeSheet;
+/* --- Einnahmen --- */
+function incSheet(id){
+  const ex=id?S.incomes.find(i=>i.id===id):null, t=today();
+  const f=ex?JSON.parse(JSON.stringify(ex)):{id:uid(),name:'',amount:NaN,kind:'once',day:t.getDate(),start:ymdOf(t),date:ymdOf(t),end:'',note:''};
+  if(f.kind==='month'&&!/^\d{4}-\d{2}$/.test(f.start||'')) f.start=ymOf(t);
+  if((f.kind==='week'||f.kind==='2week')&&!/^\d{4}-\d{2}-\d{2}$/.test(f.start||'')) f.start=ymdOf(t);
+  const body=()=>{
+    let b=amtHTML(f.amount);
+    b+='<div class="sec" style="margin-top:14px"><div class="card"><label class="row"><input id="fN" class="inp" placeholder="Wofür, z. B. Lohn, Trinkgeld, Verkauf" value="'+esc(f.name)+'" maxlength="60"></label></div></div>';
+    b+='<div class="sec"><div class="sh"><span>Wie oft</span></div><div class="segwrap">'+segHTML('kind',INCKINDS,f.kind)+'</div></div>';
+    b+='<div class="sec"><div class="card">';
+    if(f.kind==='once') b+=dateRowHTML('fD','Datum',f.date);
+    else if(f.kind==='month') b+='<div class="row"><div class="main"><div class="t">Tag im Monat</div><div class="s">'+(f.day>28?'Kürzere Monate: letzter Tag':'jeden '+f.day+'.')+'</div></div><div class="stepper"><button data-f="dayM" aria-label="Tag verringern">−</button><b>'+f.day+'.</b><button data-f="dayP" aria-label="Tag erhöhen">+</button></div></div>'+dateRowHTML('fS','Ab',f.start,'','month');
+    else b+=dateRowHTML('fS','Erste Zahlung',f.start,'danach '+(f.kind==='week'?'jeden ':'jeden zweiten ')+WDL[parseYmd(f.start).getDay()]);
+    if(f.kind!=='once'){ b+=dateRowHTML('fE','Läuft bis',f.end).replace('Kein Datum','Kein Ende'); if(f.end) b+='<button class="row tap" data-f="noend"><div class="main"><div class="t red">Ende entfernen</div></div></button>'; }
+    b+='</div>'+(f.kind==='week'||f.kind==='2week'?(isNaN(f.amount)?'':'<div class="sf">Im Schnitt ≈ '+(isNaN(f.amount)?'–':eur(incMonthly(f)))+' pro Monat.</div>'):'')+'</div>';
+    b+=sec('Notiz','<textarea id="fT" class="ta" placeholder="Optional" maxlength="300">'+esc(f.note)+'</textarea>');
+    if(ex) b+='<div class="btnrow" style="margin-top:24px"><button class="btn danger" data-f="del">Einnahme löschen</button></div>';
+    return b;
+  };
+  const grab=()=>{ const g=i=>document.getElementById(i); if(!g('fN')) return; f.amount=getAmt(); f.name=g('fN').value.trim(); f.note=g('fT').value.trim(); };
+  const valid=()=>f.name && !isNaN(f.amount) && f.amount>0;
+  const upd=()=>{ shR.disabled=!valid(); };
+  const rerender=()=>{ grab(); const st=shB.scrollTop; shB.innerHTML=body(); shB.scrollTop=st; bind(); upd(); };
+  const bind=()=>{
+    bindAmt(()=>{grab();upd();});
+    document.getElementById('fN').addEventListener('input',()=>{grab();upd();});
+    shB.querySelectorAll('[data-f]').forEach(btn=>btn.onclick=e=>{
+      e.preventDefault(); const a=btn.dataset.f, v=btn.dataset.v;
+      if(a==='kind'){ f.kind=v; if(v==='month') f.start=/^\d{4}-\d{2}$/.test(f.start)?f.start:ymOf(t); else if(v!=='once') f.start=/^\d{4}-\d{2}-\d{2}$/.test(f.start)?f.start:ymdOf(t); }
+      if(a==='dayM') f.day=f.day<=1?31:f.day-1;
+      if(a==='dayP') f.day=f.day>=31?1:f.day+1;
+      if(a==='noend') f.end='';
+      if(a==='del'){ confirmSheet('„'+(f.name||'Einnahme')+'“ löschen?','Die Einnahme wird entfernt.','Löschen',()=>{ S.incomes=S.incomes.filter(i=>i.id!==f.id); Object.keys(S.incPays).forEach(k=>{ if(k.startsWith(f.id+'|')) delete S.incPays[k]; }); save(); toast('Gelöscht'); render(); }); return; }
+      rerender();
+    });
+    [['fD','date'],['fS','start'],['fE','end']].forEach(([i,key])=>{ const el=document.getElementById(i); if(el) el.addEventListener('change',e=>{ if(e.target.value||key==='end'){ f[key]=e.target.value||''; rerender(); } }); });
+  };
+  openSheet({title:ex?'Einnahme':'Neue Einnahme',right:ex?'Sichern':'Hinzufügen',body:body(),onRight:()=>{
+    grab(); if(!valid()){ toast(!f.name?'Bitte angeben, wofür':'Bitte einen Betrag eingeben'); return; }
+    if(f.kind!=='once') f.date='';
+    if(ex) Object.assign(ex,f); else S.incomes.push(f);
+    save(); closeSheet(); toast(ex?'Gespeichert':'Einnahme hinzugefügt'); render();
+  },init:()=>{ bind(); upd(); if(!ex) setTimeout(()=>{ const a=document.getElementById('fA'); a&&a.focus(); },400); }});
+}
+function incOccSheet(k){
+  const [id,ds]=k.split('|'); const inc=S.incomes.find(i=>i.id===id); if(!inc) return;
+  if(inc.kind==='once'){ incSheet(id); return; }
+  const d=parseYmd(ds), r=S.incPays[k]||{}, amount=r.a!=null?r.a:inc.amount, diff=diffDays(today(),d);
+  let b='<div class="shero"><div class="bigtile"><span>'+MONS[d.getMonth()]+'</span><b>'+d.getDate()+'</b></div><div class="sh-t">'+esc(inc.name)+'</div><div class="sh-s">'+incKindStr(inc)+'</div><div class="sh-a plus">+'+eur(amount)+'</div><span class="pill '+(diff<=0?'g':'b')+'">'+(diff<=0?'Erhalten':'Erwartet '+rel(d))+'</span></div>';
+  b+='<div class="sec" style="margin-top:22px"><div class="sh"><span>Nur für '+dateStr(d)+'</span></div><div class="card"><label class="row"><div class="main"><div class="t">Betrag diesmal</div></div><input id="ovr" class="inp r num" inputmode="decimal" placeholder="'+amtStr(inc.amount)+'" value="'+(r.a!=null?amtStr(r.a):'')+'" style="width:110px"><span class="subc">€</span></label></div><div class="sf">Z. B. wenn diese Woche mehr oder weniger reinkam. Leer lassen = '+eur(inc.amount)+'.</div></div>';
+  b+='<div class="btnrow" style="margin-top:24px"><button class="btn plain" id="iE">Einnahme bearbeiten</button></div>';
+  const saveOvr=()=>{ const inp=document.getElementById('ovr'); if(!inp) return; const v=parseAmt(inp.value); if(isNaN(v)||v===inc.amount) delete S.incPays[k]; else S.incPays[k]={a:v}; save(); };
+  openSheet({title:'',left:'Schließen',onLeft:()=>{saveOvr();closeSheet();render();},right:'Fertig',onRight:()=>{saveOvr();closeSheet();render();},body:b,init:()=>{ document.getElementById('iE').onclick=()=>{ saveOvr(); incSheet(id); }; }});
+}
+
+/* --- Termine --- */
+function evSheet(id){
+  const ex=id?S.events.find(e=>e.id===id):null, t=today();
+  const baseDate = UI.tab==='kalender' ? (()=>{ const [y,m]=UI.ym.split('-').map(Number); return new Date(y,m-1,UI.sel); })() : t;
+  const nh=new Date(); const nextHour=pad(Math.min(23,nh.getHours()+1))+':00';
+  const f=ex?JSON.parse(JSON.stringify(ex)):{id:uid(),title:'',date:ymdOf(baseDate<t?t:baseDate),time:nextHour,allDay:false,place:'',repeat:'none',remind:60,note:''};
+  const body=()=>{
+    let b='<div class="sec" style="margin-top:10px"><div class="card"><label class="row"><input id="fN" class="inp" placeholder="Titel, z. B. Zahnarzt" value="'+esc(f.title)+'" maxlength="80"></label><label class="row"><input id="fP" class="inp" placeholder="Ort (optional)" value="'+esc(f.place)+'" maxlength="80"></label></div></div>';
+    b+='<div class="sec"><div class="card">'+
+      '<button class="row" data-f="allday"><div class="main"><div class="t">Ganztägig</div></div><span class="sw'+(f.allDay?' on':'')+'"></span></button>'+
+      dateRowHTML('fD','Datum',f.date)+
+      (f.allDay?'':dateRowHTML('fH','Uhrzeit',f.time,'','time'))+
+    '</div></div>';
+    b+='<div class="sec"><div class="sh"><span>Wiederholen</span></div><div class="segwrap">'+segHTML('repeat',REPEATS,f.repeat||'none')+'</div></div>';
+    b+='<div class="sec"><div class="sh"><span>Erinnerung</span></div><div class="segwrap">'+segHTML('remind',remOpts(f.allDay),f.remind)+'</div>'+
+      (f.remind>=0&&f.allDay?'<div class="sf">Um '+esc(S.settings.remindTime)+' Uhr (änderbar unter Mehr).</div>':'')+(IS_APP&&!S.settings.notif&&f.remind>=0?'<div class="sf orange">Mitteilungen sind noch aus – unter „Mehr“ einschalten.</div>':'')+'</div>';
+    b+=sec('Notiz','<textarea id="fT" class="ta" placeholder="Optional" maxlength="500">'+esc(f.note)+'</textarea>');
+    if(ex) b+='<div class="btnrow" style="margin-top:24px"><button class="btn danger" data-f="del">Termin löschen</button></div>';
+    return b;
+  };
+  const grab=()=>{ const g=i=>document.getElementById(i); if(!g('fN')) return; f.title=g('fN').value.trim(); f.place=g('fP').value.trim(); f.note=g('fT').value.trim(); };
+  const valid=()=>!!f.title && !!f.date;
+  const upd=()=>{ shR.disabled=!valid(); };
+  const rerender=()=>{ grab(); const st=shB.scrollTop; shB.innerHTML=body(); shB.scrollTop=st; bind(); upd(); };
+  const bind=()=>{
+    document.getElementById('fN').addEventListener('input',()=>{grab();upd();});
+    shB.querySelectorAll('[data-f]').forEach(btn=>btn.onclick=e=>{
+      e.preventDefault(); const a=btn.dataset.f, v=btn.dataset.v;
+      if(a==='allday'){ f.allDay=!f.allDay; if(!remOpts(f.allDay).some(o=>o.v===f.remind)) f.remind=f.allDay?0:60; }
+      if(a==='repeat') f.repeat=v;
+      if(a==='remind') f.remind=+v;
+      if(a==='del'){ confirmSheet('„'+(f.title||'Termin')+'“ löschen?',f.repeat&&f.repeat!=='none'?'Alle Wiederholungen werden entfernt.':'Der Termin wird entfernt.','Löschen',()=>{ S.events=S.events.filter(x=>x.id!==f.id); save(); toast('Gelöscht'); render(); }); return; }
+      rerender();
+    });
+    const d=document.getElementById('fD'); d.addEventListener('change',e=>{ if(e.target.value){ f.date=e.target.value; rerender(); } });
+    const hh=document.getElementById('fH'); if(hh) hh.addEventListener('change',e=>{ if(e.target.value){ f.time=e.target.value; rerender(); } });
+  };
+  openSheet({title:ex?'Termin':'Neuer Termin',right:ex?'Sichern':'Hinzufügen',body:body(),onRight:()=>{
+    grab(); if(!valid()){ toast('Bitte einen Titel eingeben'); return; }
+    if(f.allDay) f.time=''; else if(!f.time) f.time='09:00';
+    if(ex) Object.assign(ex,f); else S.events.push(f);
+    save(); closeSheet(); toast(ex?'Gespeichert':'Termin hinzugefügt'); render();
+  },init:()=>{ bind(); upd(); if(!ex) setTimeout(()=>{ const a=document.getElementById('fN'); a&&a.focus(); },400); }});
+}
+
+/* --- Schulden --- */
+function debtSheet(id){
+  const ex=id?S.debts.find(d=>d.id===id):null, t=today();
+  const f=ex?JSON.parse(JSON.stringify(ex)):{id:uid(),dir:'owed',person:'',title:'',amount:NaN,date:ymdOf(t),due:'',note:'',payments:[],done:false};
+  const people=[...new Set(S.debts.map(d=>d.person).filter(Boolean))].slice(0,8);
+  const body=()=>{
+    let b='<div class="segtop" style="padding-top:8px">'+segHTML('dir',[{v:'owed',n:'Schuldet mir'},{v:'owe',n:'Ich schulde'}],f.dir)+'</div>';
+    b+=amtHTML(f.amount);
+    b+='<div class="sec" style="margin-top:14px"><div class="card"><label class="row"><input id="fN" class="inp" placeholder="'+(f.dir==='owe'?'Wem schuldest du?':'Wer schuldet dir?')+'" value="'+esc(f.person)+'" maxlength="40"></label><label class="row"><input id="fW" class="inp" placeholder="Wofür (optional)" value="'+esc(f.title)+'" maxlength="60"></label></div></div>';
+    if(!ex&&people.length) b+='<div class="qchips" style="margin-top:10px">'+people.map(p=>'<button class="qchip" data-f="pp" data-v="'+esc(p)+'" style="padding-left:4px">'+avatar(p).replace('class="avatar"','class="avatar" style="width:28px;height:28px;font-size:11px;background:'+AVC[hash(p.toLowerCase())%AVC.length]+'"')+esc(p)+'</button>').join('')+'</div>';
+    b+='<div class="sec"><div class="card">'+dateRowHTML('fD','Seit',f.date)+dateRowHTML('fF','Fällig am',f.due,'optional')+(f.due?'<button class="row tap" data-f="nodue"><div class="main"><div class="t red">Fälligkeit entfernen</div></div></button>':'')+'</div></div>';
+    b+=sec('Notiz','<textarea id="fT" class="ta" placeholder="Optional" maxlength="300">'+esc(f.note)+'</textarea>');
+    if(ex) b+='<div class="btnrow" style="margin-top:24px"><button class="btn danger" data-f="del">Eintrag löschen</button></div>';
+    return b;
+  };
+  const grab=()=>{ const g=i=>document.getElementById(i); if(!g('fN')) return; f.amount=getAmt(); f.person=g('fN').value.trim(); f.title=g('fW').value.trim(); f.note=g('fT').value.trim(); };
+  const valid=()=>f.person && !isNaN(f.amount) && f.amount>0;
+  const upd=()=>{ shR.disabled=!valid(); };
+  const rerender=()=>{ grab(); const st=shB.scrollTop; shB.innerHTML=body(); shB.scrollTop=st; bind(); upd(); };
+  const bind=()=>{
+    bindAmt(()=>{grab();upd();});
+    document.getElementById('fN').addEventListener('input',()=>{grab();upd();});
+    shB.querySelectorAll('[data-f]').forEach(btn=>btn.onclick=e=>{
+      e.preventDefault(); const a=btn.dataset.f, v=btn.dataset.v;
+      if(a==='dir') f.dir=v;
+      if(a==='pp'){ grab(); f.person=v; }
+      if(a==='nodue') f.due='';
+      if(a==='del'){ confirmSheet('Eintrag löschen?','„'+(f.person||'')+(f.title?' – '+f.title:'')+'“ wird mit allen Zahlungen entfernt.','Löschen',()=>{ S.debts=S.debts.filter(d=>d.id!==f.id); save(); toast('Gelöscht'); render(); }); return; }
+      if(a==='pp'){ const st=shB.scrollTop; shB.innerHTML=body(); shB.scrollTop=st; bind(); upd(); return; }
+      rerender();
+    });
+    document.getElementById('fD').addEventListener('change',e=>{ if(e.target.value){ f.date=e.target.value; rerender(); } });
+    document.getElementById('fF').addEventListener('change',e=>{ f.due=e.target.value||''; rerender(); });
+  };
+  openSheet({title:ex?'Schulden':'Neuer Eintrag',right:ex?'Sichern':'Hinzufügen',body:body(),onRight:()=>{
+    grab(); if(!valid()){ toast(!f.person?'Bitte einen Namen eingeben':'Bitte einen Betrag eingeben'); return; }
+    if(ex){ Object.assign(ex,f); if(dInfo(ex).rest>0&&!ex.payments.some(p=>p.full)) ex.done=false; } else S.debts.push(f);
+    save(); closeSheet(); toast(ex?'Gespeichert':'Eingetragen'); render();
+  },init:()=>{ bind(); upd(); if(!ex) setTimeout(()=>{ const a=document.getElementById('fA'); a&&a.focus(); },400); }});
+}
+function debtDetail(id){
+  const d=S.debts.find(x=>x.id===id); if(!d) return;
+  const i=dInfo(d), owe=d.dir==='owe';
+  const pill=i.done?'<span class="pill g">Beglichen</span>':i.over?'<span class="pill r">Überfällig seit '+(-i.diff)+' Tag'+(i.diff===-1?'':'en')+'</span>':i.due?'<span class="pill b">Fällig '+rel(i.due)+'</span>':'';
+  let b='<div class="shero">'+avatar(d.person,true)+'<div class="sh-t">'+esc(d.person)+'</div><div class="sh-s">'+(owe?'Du schuldest':'Schuldet dir')+(d.title?' · '+esc(d.title):'')+'</div><div class="sh-a '+(i.done?'':owe?'minus':'plus')+'">'+eur(i.done?d.amount:i.rest)+'</div>'+pill+'</div>';
+  if(i.paid>0&&!i.done) b+='<div style="margin:16px 32px 0"><div class="mini2"><i style="width:'+Math.min(100,i.paid/d.amount*100)+'%"></i></div><div class="sf" style="padding:6px 0 0;text-align:center">'+eur(i.paid)+' von '+eur(d.amount)+' bezahlt</div></div>';
+  b+='<div class="sec" style="margin-top:22px"><div class="card">'+
+    '<div class="row"><div class="main"><div class="t">Betrag</div></div><div class="val">'+eur(d.amount)+'</div></div>'+
+    (d.date?'<div class="row"><div class="main"><div class="t">Seit</div></div><div class="val">'+dateStr(parseYmd(d.date))+'</div></div>':'')+
+    (d.due?'<div class="row"><div class="main"><div class="t">Fällig am</div></div><div class="val'+(i.over?' red':'')+'">'+dateStr(parseYmd(d.due))+'</div></div>':'')+
+  '</div></div>';
+  if((d.payments||[]).length) b+=sec('Zahlungen', d.payments.slice().sort((a,b2)=>(b2.date||'').localeCompare(a.date||'')).map(p=>'<div class="row"><div class="main"><div class="t">'+eur(p.amount)+'</div><div class="s">'+dateStr(parseYmd(p.date))+(p.full?' · Rest beglichen':'')+'</div></div><button class="xbtn" data-pay="'+p.id+'" aria-label="Zahlung entfernen">✕</button></div>').join(''));
+  if(d.note) b+=sec('Notiz','<div class="row"><div class="main"><div class="note">'+esc(d.note)+'</div></div></div>');
+  b+= i.done ? '<div class="btnrow" style="margin-top:24px"><button class="btn plain" data-sh="reopen">Wieder öffnen</button></div>'
+             : '<div class="btnrow" style="margin-top:24px"><button class="btn good" data-sh="settle">Alles beglichen</button></div><div class="btnrow"><button class="btn plain" data-sh="part">Teilzahlung erfassen</button></div>';
+  b+='<div class="btnrow"><button class="btn plain" data-sh="edit">Bearbeiten</button></div>';
+  openSheet({title:'',left:'Schließen',body:b,init:()=>{
+    shB.querySelectorAll('[data-sh]').forEach(btn=>btn.onclick=()=>{
+      const a=btn.dataset.sh;
+      if(a==='settle'){ d.payments=d.payments||[]; d.payments.push({id:uid(),date:ymdOf(today()),amount:i.rest,full:true}); d.done=true; save(); vib(); toast('Beglichen'); closeSheet(); render(); }
+      if(a==='reopen'){ d.payments=(d.payments||[]).filter(p=>!p.full); d.done=false; save(); toast('Wieder offen'); closeSheet(); render(); }
+      if(a==='part') partSheet(d.id);
+      if(a==='edit') debtSheet(d.id);
+    });
+    shB.querySelectorAll('[data-pay]').forEach(btn=>btn.onclick=()=>{ d.payments=d.payments.filter(p=>p.id!==btn.dataset.pay); if(dInfo(d).rest>0) d.done=false; save(); render(); debtDetail(d.id); });
+  }});
+}
+function partSheet(id){
+  const d=S.debts.find(x=>x.id===id); if(!d) return;
+  const i=dInfo(d); let date=ymdOf(today());
+  const body=()=>amtHTML(NaN)+'<div class="sf" style="text-align:center;padding-top:2px">offen: '+eur(i.rest)+'</div><div class="sec"><div class="card">'+dateRowHTML('pD','Datum',date)+'</div></div>';
+  openSheet({title:'Teilzahlung',right:'Sichern',body:body(),onRight:()=>{
+    const v=getAmt(); if(isNaN(v)||v<=0){ toast('Bitte einen Betrag eingeben'); return; }
+    d.payments=d.payments||[]; d.payments.push({id:uid(),date,amount:Math.min(v,i.rest)});
+    if(dInfo(d).rest<=0) d.done=true;
+    save(); vib(); toast(dInfo(d).done?'Beglichen':'Zahlung erfasst'); closeSheet(); render();
+  },init:()=>{
+    const bind=()=>{ bindAmt(()=>{ shR.disabled=!(getAmt()>0); }); shR.disabled=!(getAmt()>0); document.getElementById('pD').addEventListener('change',e=>{ if(e.target.value){ const v=document.getElementById('fA').value; date=e.target.value; shB.innerHTML=body(); document.getElementById('fA').value=v; bind(); } }); };
+    bind(); setTimeout(()=>{ const a=document.getElementById('fA'); a&&a.focus(); },400);
   }});
 }
 
-async function copyText(t){
-  try{ if(window.Android&&Android.copy){ Android.copy(t); return true; } await navigator.clipboard.writeText(t); return true; }catch(e){ return false; }
-}
+async function copyText(t){ try{ if(IS_APP&&Android.copy){ Android.copy(t); return true; } await navigator.clipboard.writeText(t); return true; }catch(e){ return false; } }
 
-/* ---------- Ereignisse ---------- */
-document.getElementById('tabbar').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; UI.tab=b.dataset.tab; scrollTo(0,0); render(); });
+/* ================= Ereignisse ================= */
+document.getElementById('tabbar').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; UI.tab=b.dataset.tab; if(UI.tab==='kalender'||UI.tab==='geld'){ /* Monat bleibt */ } scrollTo(0,0); render(); });
 app.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]'); if(!b) return;
   const a=b.dataset.act;
   if(a==='prevm'||a==='nextm'){ UI.ym=idxYm(ymIdx(UI.ym)+(a==='prevm'?-1:1)); UI.sel=UI.ym===ymOf(today())?today().getDate():1; render(); }
   else if(a==='thism'){ UI.ym=ymOf(today()); UI.sel=today().getDate(); render(); }
+  else if(a==='tab'){ UI.tab=b.dataset.t; if(UI.tab==='geld') UI.geld='monat'; UI.ym=ymOf(today()); UI.sel=today().getDate(); scrollTo(0,0); render(); }
   else if(a==='toggle') toggle(b.dataset.k);
   else if(a==='occ') occSheet(b.dataset.k);
-  else if(a==='add') editSheet(null);
+  else if(a==='incocc') incOccSheet(b.dataset.k);
+  else if(a==='inc') incSheet(b.dataset.id);
+  else if(a==='ev') evSheet(b.dataset.id);
+  else if(a==='debt') debtDetail(b.dataset.id);
+  else if(a==='new') newItem(b.dataset.w);
   else if(a==='edit') editSheet(b.dataset.id);
   else if(a==='selday'){ UI.sel=+b.dataset.d; render(); }
+  else if(a==='geldseg'){ UI.geld=b.dataset.v; render(); }
+  else if(a==='dseg'){ UI.dseg=b.dataset.v; render(); }
   else if(a==='autopaid'){ S.settings.autoPaid=!S.settings.autoPaid; save(); render(); }
   else if(a==='theme'){ S.settings.theme=b.dataset.v; save(); render(); }
-  else if(a==='clearsample') confirmSheet('Beispieldaten entfernen?','Danach kannst du deine eigenen Fixkosten eintragen.','Entfernen',()=>{ S={v:1,costs:[],pays:{},settings:Object.assign({},S.settings,{income:0}),sample:false}; save(); toast('Beispieldaten entfernt'); render(); });
-  else if(a==='wipe') confirmSheet('Alle Daten löschen?','Alle Fixkosten und Zahlungen werden unwiderruflich gelöscht.','Alles löschen',()=>{ S={v:1,costs:[],pays:{},settings:{income:0,autoPaid:true,theme:S.settings.theme},sample:false}; save(); toast('Alles gelöscht'); render(); });
+  else if(a==='payrem'){ S.settings.payRemind=b.dataset.v; save(); render(); }
+  else if(a==='debtrem'){ S.settings.debtRemind=!S.settings.debtRemind; save(); render(); }
+  else if(a==='notif'){
+    if(S.settings.notif){ S.settings.notif=false; save(); render(); }
+    else { let st='granted'; try{ st=Android.notifState(); }catch(err){} if(st==='granted'){ S.settings.notif=true; save(); render(); toast('Erinnerungen an'); } else Android.requestNotif(); }
+  }
+  else if(a==='testnotif'){ try{ Android.testNotif(); toast('Kommt in 5 Sekunden'); }catch(err){} }
   else if(a==='update'){ toast('Suche nach Updates …'); Android.checkUpdate(true); }
+  else if(a==='clearsample') confirmSheet('Beispieldaten entfernen?','Danach kannst du deine eigenen Termine, Einnahmen, Fixkosten und Schulden eintragen.','Entfernen',()=>{ S=migrate({v:2,costs:[],pays:{},incomes:[],incPays:{},events:[],debts:[],settings:S.settings,sample:false}); save(); toast('Beispieldaten entfernt'); render(); });
+  else if(a==='wipe') confirmSheet('Alle Daten löschen?','Alle Termine, Einnahmen, Fixkosten und Schulden werden unwiderruflich gelöscht.','Alles löschen',()=>{ S=migrate({v:2,costs:[],pays:{},incomes:[],incPays:{},events:[],debts:[],settings:S.settings,sample:false}); save(); toast('Alles gelöscht'); render(); });
   else if(a==='export'){ const ok=await copyText(JSON.stringify(S)); toast(ok?'Sicherung kopiert':'Kopieren nicht möglich'); }
   else if(a==='import'){
     openSheet({title:'Sicherung einfügen',right:'Laden',body:'<div class="sec" style="margin-top:12px"><div class="card"><textarea id="imp" class="ta" style="min-height:180px;font-size:14px" placeholder="Hier den kopierten Sicherungstext einfügen"></textarea></div><div class="sf">Ersetzt alle aktuellen Daten.</div></div>',onRight:()=>{
-      try{ const d=JSON.parse(document.getElementById('imp').value); if(!d||!Array.isArray(d.costs)) throw 0; S=Object.assign({pays:{},settings:{}},d); S.settings=Object.assign({income:0,autoPaid:true,theme:'auto'},S.settings); save(); closeSheet(); toast('Sicherung geladen'); render(); }
+      try{ const d=JSON.parse(document.getElementById('imp').value); if(!d||!Array.isArray(d.costs)) throw 0; S=migrate(d); save(); closeSheet(); toast('Sicherung geladen'); render(); }
       catch(err){ toast('Das ist keine gültige Sicherung'); }
     }});
   }
 });
-// Wenn die App über Mitternacht offen bleibt
+window.onNotifPerm=g=>{
+  if(g){ S.settings.notif=true; save(); render(); toast('Erinnerungen an'); }
+  else openSheet({title:'',left:'Schließen',body:'<div class="shero"><div class="sh-t">Mitteilungen sind blockiert</div><div class="sh-s" style="padding:0 12px">Erlaube Mitteilungen für die App in den Systemeinstellungen, dann kann sie dich an Termine und Zahlungen erinnern.</div></div><div class="btnrow" style="margin-top:24px"><button class="btn primary" id="nS">Einstellungen öffnen</button></div>',init:()=>{ document.getElementById('nS').onclick=()=>{ closeSheet(); try{ Android.openNotifSettings(); }catch(e){} }; }});
+};
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&!sh.classList.contains('open')) render(); });
-window.onResume=()=>{ if(!sh.classList.contains('open')) render(); };
-window.appBack=()=>{ if(sh.classList.contains('open')){ closeSheet(); return true; } if(UI.tab!=='monat'){ UI.tab='monat'; render(); return true; } return false; };
+window.onResume=()=>{
+  if(IS_APP&&!S.settings.notif){ /* nichts */ }
+  else if(IS_APP){ try{ if(Android.notifState()!=='granted'){ S.settings.notif=false; save(); } }catch(e){} }
+  if(!sh.classList.contains('open')) render();
+  scheduleSoon();
+};
+window.appBack=()=>{ if(sh.classList.contains('open')){ closeSheet(); return true; } if(UI.tab!=='heute'){ UI.tab='heute'; scrollTo(0,0); render(); return true; } return false; };
 
-/* ---------- In-App-Update (nur in der Android-App) ---------- */
+/* ================= In-App-Update ================= */
 function appVersion(){ try{ return 'Version '+Android.version(); }catch(e){ return ''; } }
 let upd=null;
 window.onUpdateInfo=(latest,url,notes,current,manual)=>{
@@ -669,16 +1127,17 @@ window.onUpdateInfo=(latest,url,notes,current,manual)=>{
   if(!(latest>current) || !url){ if(manual) toast('Du hast die neueste Version'); return; }
   upd={url};
   openSheet({title:'Update',left:'Später',body:'<div class="shero"><div class="sh-t">Neue Version verfügbar</div><div class="sh-s">Build '+latest+' · installiert ist Build '+current+'</div></div>'+
-    (notes?'<div class="sec" style="margin-top:20px"><div class="sh"><span>Neu</span></div><div class="card"><div class="row"><div class="main"><div class="t" style="white-space:pre-wrap;font-size:16px">'+esc(notes)+'</div></div></div></div></div>':'')+
+    (notes?sec('Neu','<div class="row"><div class="main"><div class="note">'+esc(notes)+'</div></div></div>'):'')+
     '<div class="btnrow" style="margin-top:24px"><button class="btn primary" id="uGo">Jetzt aktualisieren</button></div><div class="sf" id="uSt" style="text-align:center"></div>',
     init:()=>{ document.getElementById('uGo').onclick=()=>{ const b=document.getElementById('uGo'); b.disabled=true; b.textContent='Wird geladen …'; Android.installUpdate(upd.url); }; }});
 };
 window.onUpdateProgress=p=>{ const b=document.getElementById('uGo'); if(b) b.textContent=p>=100?'Wird installiert …':'Wird geladen … '+p+' %'; };
 window.onUpdateInstalling=()=>{ const s=document.getElementById('uSt'); if(s) s.textContent='Bitte die Installation bestätigen.'; };
-window.onUpdateNeedsPermission=()=>{ const s=document.getElementById('uSt'); if(s) s.textContent='Erlaube „Unbekannte Apps installieren“ für Fixkosten und tippe dann erneut.'; const b=document.getElementById('uGo'); if(b){ b.disabled=false; b.textContent='Jetzt aktualisieren'; } };
+window.onUpdateNeedsPermission=()=>{ const s=document.getElementById('uSt'); if(s) s.textContent='Erlaube „Unbekannte Apps installieren“ und tippe dann erneut.'; const b=document.getElementById('uGo'); if(b){ b.disabled=false; b.textContent='Jetzt aktualisieren'; } };
 window.onUpdateError=m=>{ toast(m||'Update fehlgeschlagen'); const b=document.getElementById('uGo'); if(b){ b.disabled=false; b.textContent='Erneut versuchen'; } };
 
 render();
+scheduleSoon();
 if(IS_APP) setTimeout(()=>{ try{ Android.checkUpdate(false); }catch(e){} },1500);
 }
 </script>

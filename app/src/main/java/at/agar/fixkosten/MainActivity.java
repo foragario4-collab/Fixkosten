@@ -1,6 +1,7 @@
 package at.agar.fixkosten;
 
 import android.app.Activity;
+import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
@@ -8,6 +9,7 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInstaller;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Insets;
@@ -50,6 +52,7 @@ public class MainActivity extends Activity {
     private boolean pageReady = false;
     private static MainActivity instance;
     private volatile boolean downloading = false;
+    private static final int REQ_NOTIF = 5150;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -229,6 +232,48 @@ public class MainActivity extends Activity {
 
     private void js(final String code) {
         runOnUiThread(() -> { if (web != null && pageReady) web.evaluateJavascript(code, null); });
+    }
+
+    /* ---------- Mitteilungen ---------- */
+
+    private String notifState() {
+        NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm != null && nm.areNotificationsEnabled()) return "granted";
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) return "ask";
+        return "denied";
+    }
+
+    private void requestNotif() {
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, REQ_NOTIF);
+        } else {
+            js("window.onNotifPerm&&window.onNotifPerm(" + "granted".equals(notifState()) + ")");
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_NOTIF) {
+            boolean ok = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            js("window.onNotifPerm&&window.onNotifPerm(" + ok + ")");
+        }
+    }
+
+    private void showNotifSettings() {
+        try {
+            Intent i = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+            i.putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+            startActivity(i);
+        } catch (Exception e) {
+            try {
+                startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
+            } catch (Exception ignored) {
+                Toast.makeText(this, "Einstellungen konnten nicht geöffnet werden", Toast.LENGTH_SHORT).show();
+            }
+        }
     }
 
     @SuppressWarnings("deprecation")
@@ -472,6 +517,24 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void openUrl(String url) { runOnUiThread(() -> openExternal(url)); }
+
+        @JavascriptInterface
+        public void schedule(String json) { ReminderScheduler.schedule(getApplicationContext(), json); }
+
+        @JavascriptInterface
+        public String notifState() { return MainActivity.this.notifState(); }
+
+        @JavascriptInterface
+        public void requestNotif() { runOnUiThread(() -> MainActivity.this.requestNotif()); }
+
+        @JavascriptInterface
+        public void openNotifSettings() { runOnUiThread(() -> showNotifSettings()); }
+
+        @JavascriptInterface
+        public void testNotif() {
+            ReminderScheduler.set(getApplicationContext(), 7, System.currentTimeMillis() + 5000,
+                    "Test-Erinnerung", "So sehen deine Erinnerungen aus.");
+        }
 
         @JavascriptInterface
         public void checkUpdate(boolean manual) { MainActivity.this.checkUpdate(manual); }

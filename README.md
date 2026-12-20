@@ -1,6 +1,11 @@
-# Fixkosten
+# Organizer
 
-Android-App (APK) für monatliche Fixkosten: was wann abgebucht wird und ob es diesen Monat schon bezahlt ist.
+Android-App (APK) als Organizer fürs Leben: Termine mit Erinnerung, Einnahmen, Fixkosten und Schulden.
+
+- **Heute:** nächste Termine, fällige Zahlungen, Geld im Monat, Schulden auf einen Blick
+- **Termine:** ganztägig oder mit Uhrzeit, wiederholend, Erinnerung als Mitteilung (auch nach Neustart)
+- **Einnahmen:** einmalig, wöchentlich, alle 2 Wochen oder monatlich – Betrag pro Termin anpassbar
+- **Schulden:** wer wem was schuldet, Fälligkeit, Teilzahlungen, beglichen
 
 - **Monat:** noch offener Betrag, Fortschritt, nächste Zahlung, Posten nach Überfällig / Offen / Erledigt – abhaken mit einem Tipp
 - **Kalender:** Monatsansicht mit Punkten an den Abbuchungstagen, Summen pro Woche
