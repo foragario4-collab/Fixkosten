@@ -1,0 +1,45 @@
+name: APK bauen
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: APK bauen
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: APK umbenennen
+        run: cp app/build/outputs/apk/release/app-release.apk Fixkosten.apk
+
+      - name: APK als Artefakt
+        uses: actions/upload-artifact@v4
+        with:
+          name: Fixkosten-APK
+          path: Fixkosten.apk
+
+      - name: Release mit APK (direkter Download am Handy)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Fixkosten Build ${{ github.run_number }}
+          files: Fixkosten.apk
+          make_latest: true
+          body: ${{ github.event.head_commit.message }}
