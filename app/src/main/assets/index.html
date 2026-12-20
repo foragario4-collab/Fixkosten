@@ -248,6 +248,8 @@ html.dark #toast{background:rgba(60,60,64,.92)}
 .wdchips button.on{background:var(--blue);color:#fff}
 .xbtn{width:30px;height:30px;border-radius:15px;background:var(--fill);color:var(--sub);display:flex;align-items:center;justify-content:center;flex:none;font-size:15px;font-weight:600}
 .inp:focus-visible,.ta:focus-visible,.amtbox input:focus-visible{outline:none}
+.dl .row+.row::before{left:72px}.dl .ck{margin:0 7px}.dl .cicon{margin:0 7px}.dl .avatar{margin:0 4px}.dl .tm{width:44px;text-align:center}
+.tm.ic{display:flex;justify-content:center;color:var(--blue)}.tm.ic svg{width:22px;height:22px}
 .note{font-size:15px;line-height:1.4;white-space:pre-wrap;-webkit-user-select:text;user-select:text}
 </style>
 
@@ -558,8 +560,8 @@ function incRow(o, showDate=true){
 }
 function evRow(o, tile=true){
   const ev=o.ev, n=diffDays(today(),o.d);
-  const left = tile ? '<div class="dtile"><span>'+WD[o.d.getDay()]+'</span><b>'+o.d.getDate()+'</b></div>' : (ev.allDay?'<div class="tm ad">ganz-<br>tägig</div>':'<div class="tm">'+esc(ev.time)+'</div>');
-  const sub = (tile?(ev.allDay?'Ganztägig':esc(ev.time)):'')+(ev.place?(tile?' · ':'')+esc(ev.place):'')+(ev.repeat&&ev.repeat!=='none'?((tile||ev.place)?' · ':'')+repStr(ev):'');
+  const left = tile ? '<div class="dtile"><span>'+WD[o.d.getDay()]+'</span><b>'+o.d.getDate()+'</b></div>' : (ev.allDay?'<div class="tm ic" aria-label="ganztägig">'+IC.ev+'</div>':'<div class="tm">'+esc(ev.time)+'</div>');
+  const sub = (tile?(ev.allDay?'Ganztägig':esc(ev.time)):(ev.allDay?'Ganztägig':''))+(ev.place?((tile||ev.allDay)?' · ':'')+esc(ev.place):'')+(ev.repeat&&ev.repeat!=='none'?((tile||ev.place||ev.allDay)?' · ':'')+repStr(ev):'');
   return '<button class="row tap" data-act="ev" data-id="'+ev.id+'">'+left+'<div class="main"><div class="t">'+esc(ev.title)+'</div>'+(sub?'<div class="s">'+sub+'</div>':'')+'</div>'+
     (tile?'<div class="val'+(n===0?' blue':'')+'" style="font-size:15px">'+rel(o.d)+'</div>':'')+CHEV+'</button>';
 }
@@ -571,26 +573,25 @@ function debtRow(d){
 }
 
 /* ================= Bildschirm: Heute ================= */
+function dayItems(d){
+  const P=monthList(ymOf(d)).filter(o=>o.day===d.getDate());
+  return {E:evOccs(d,d), P, I:incOccs(d,d), D:S.debts.filter(x=>{ const i=dInfo(x); return !i.done&&i.due&&diffDays(i.due,d)===0; })};
+}
+function dayCard(label, d){
+  const x=dayItems(d), n=x.E.length+x.P.length+x.I.length+x.D.length;
+  const body = n ? x.E.map(o=>evRow(o,false)).join('')+x.P.map(o=>occRow(o,false)).join('')+x.I.map(o=>incRow(o,false)).join('')+x.D.map(debtRow).join('')
+                 : emptyRow(label==='Heute'?'Heute steht nichts an':'Morgen steht nichts an');
+  return '<div class="sec"><div class="sh"><span>'+label+'</span><span class="r">'+dateStr(d)+'</span></div><div class="card dl">'+body+'</div></div>';
+}
 function vHeute(){
   const t=today();
   let h=nav('Heute','all')+'<div class="lt">Heute</div><div class="lsub">'+dateStr(t,true)+'</div>';
   if(S.sample) h+='<div class="sample"><span>Das sind Beispieldaten zum Ausprobieren.</span><button data-act="clearsample">Entfernen</button></div>';
-  h+='<div class="qa">'+[['ev','Termin','#007AFF'],['inc','Einnahme','#34C759'],['cost','Fixkosten','#FF9500'],['debt','Schulden','#5856D6']].map(([w,n,c])=>'<button data-act="new" data-w="'+w+'"><span class="ic" style="background:'+c+'">'+IC[w]+'</span>'+n+'</button>').join('')+'</div>';
-  const evs=evOccs(t,addDays(t,7)).slice(0,6);
-  h+='<div class="sec"><div class="sh"><span>Termine · 7 Tage</span><button class="link" data-act="tab" data-t="kalender">Kalender</button></div><div class="card">'+(evs.length?evs.map(o=>evRow(o)).join(''):emptyRow('Keine Termine in den nächsten 7 Tagen'))+'</div></div>';
-  const pw=payWindow();
-  h+=sec('Zahlungen · 7 Tage', pw.length?pw.map(o=>occRow(o)).join(''):emptyRow('Nichts fällig – alles erledigt'), pw.length?eur(pw.reduce((s,o)=>s+o.amount,0)):'');
-  const ym=ymOf(t), [a,b]=monthRange(ym);
-  const inc=incOccs(a,b).reduce((s,o)=>s+o.amount,0), L=monthList(ym), exp=L.reduce((s,o)=>s+o.amount,0), open=L.filter(o=>!o.done).reduce((s,o)=>s+o.amount,0);
-  h+='<div class="sec"><div class="sh"><span>Geld im '+MON[t.getMonth()]+'</span><button class="link" data-act="tab" data-t="geld">Details</button></div><div class="card">'+
-    '<div class="row"><div class="main"><div class="t">Einnahmen</div></div><div class="val plus" style="font-weight:500">+'+eur(inc)+'</div></div>'+
-    '<div class="row"><div class="main"><div class="t">Fixkosten</div><div class="s">davon noch offen '+eur(open)+'</div></div><div class="val" style="color:var(--text);font-weight:500">−'+eur(exp)+'</div></div>'+
-    '<div class="row"><div class="main"><div class="t" style="font-weight:600">Bleibt übrig</div></div><div class="val '+(inc-exp<0?'red':'')+'" style="color:'+(inc-exp<0?'':'var(--text)')+';font-weight:700;font-size:19px">'+eur(inc-exp)+'</div></div></div></div>';
-  const ds=debtSums(), od=S.debts.filter(d=>dInfo(d).over);
-  h+='<div class="sec"><div class="sh"><span>Schulden</span><button class="link" data-act="tab" data-t="schulden">Alle</button></div><div class="card">'+
-    '<div class="row"><div class="main"><div class="t">Du schuldest</div></div><div class="val minus" style="font-weight:500">'+eur(ds.owe)+'</div></div>'+
-    '<div class="row"><div class="main"><div class="t">Dir schuldet man</div></div><div class="val plus" style="font-weight:500">'+eur(ds.owed)+'</div></div>'+
-    od.map(debtRow).join('')+'</div></div>';
+  const over=payWindow().filter(o=>o.st==='over'), od=S.debts.filter(d=>dInfo(d).over);
+  if(over.length||od.length) h+='<div class="sec"><div class="sh"><span>Überfällig</span><span class="r">'+(over.length?eur(over.reduce((s,o)=>s+o.amount,0)):'')+'</span></div><div class="card dl">'+over.map(o=>occRow(o)).join('')+od.map(debtRow).join('')+'</div></div>';
+  h+=dayCard('Heute', t);
+  h+=dayCard('Morgen', addDays(t,1));
+  h+='<div class="sf" style="text-align:center;padding-top:14px">Neues eintragen mit <span class="blue" style="font-weight:600">+</span> oben rechts</div>';
   return h;
 }
 
