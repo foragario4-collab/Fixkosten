@@ -176,17 +176,21 @@ html.dark .dtile{background:var(--card2);box-shadow:none}
 .qchip .cicon{width:26px;height:26px;border-radius:13px}
 .qchip .cicon svg{width:15px;height:15px}
 .qchip.on{background:var(--text);color:var(--bg);box-shadow:none}
-.amtbox{display:flex;align-items:baseline;justify-content:center;gap:6px;padding:18px 20px 2px}
-.amtbox .cur{font-family:"InterDisplayApp","InterApp",sans-serif;font-size:32px;font-weight:700;color:var(--sub)}
-.amtbox input{font-family:"InterDisplayApp","InterApp",sans-serif;font-size:52px;font-weight:700;letter-spacing:-.035em;border:0;outline:0;background:transparent;width:1.4ch;max-width:8ch;text-align:center;padding:0;font-variant-numeric:tabular-nums}
-.amtbox input::placeholder{color:var(--ter)}
+.amtbox{position:relative;display:flex;align-items:baseline;justify-content:center;padding:18px 20px 2px;cursor:text}
+.amtbox .av{font-family:"InterDisplayApp","InterApp",sans-serif;font-size:52px;font-weight:700;letter-spacing:-.035em;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.amtbox .av.ph{color:var(--ter)}
+.amtbox .caret{display:inline-block;width:3px;height:44px;border-radius:2px;background:var(--blue);margin:0 0 0 3px;align-self:center;opacity:0}
+.amtbox.foc .caret{opacity:1;animation:blink 1.06s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.amtbox .cur{font-family:"InterDisplayApp","InterApp",sans-serif;font-size:32px;font-weight:700;color:var(--sub);margin-left:8px}
+.amtbox input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;font-size:16px;color:transparent;caret-color:transparent;background:transparent}
 .dpick{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0}
 /* Sheet */
 #sheet{position:fixed;inset:0;z-index:50;display:none}
 #sheet.open{display:block}
 .sheet-bd{position:absolute;inset:0;background:rgba(0,0,0,.32);opacity:0;transition:opacity .3s}
 #sheet.show .sheet-bd{opacity:1}
-.sheet{position:absolute;left:0;right:0;bottom:0;max-height:92%;background:var(--bg);border-radius:16px 16px 0 0;transform:translateY(100%);transition:transform .38s cubic-bezier(.2,.9,.25,1);display:flex;flex-direction:column;padding-bottom:var(--sb);box-shadow:0 -10px 40px rgba(0,0,0,.12);max-width:720px;margin:0 auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:calc(100% - var(--st) - 10px);background:var(--bg);border-radius:16px 16px 0 0;transform:translateY(100%);transition:transform .38s cubic-bezier(.2,.9,.25,1);display:flex;flex-direction:column;padding-bottom:var(--sb);box-shadow:0 -10px 40px rgba(0,0,0,.12);max-width:720px;margin:0 auto}
 #sheet.show .sheet{transform:none}
 .grab{width:36px;height:5px;border-radius:3px;background:var(--fill);margin:6px auto 0;flex:none}
 .shead{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 4px;flex:none}
@@ -215,6 +219,7 @@ html.dark .bigtile{background:var(--card2);box-shadow:none}
 .tabbar svg{width:28px;height:28px}
 #toast{position:fixed;left:50%;bottom:calc(104px + var(--sb));transform:translate(-50%,16px) scale(.96);background:rgba(28,28,30,.9);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;padding:11px 20px;border-radius:24px;font-size:15px;font-weight:500;opacity:0;transition:all .28s cubic-bezier(.2,.9,.25,1);z-index:60;pointer-events:none;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}
 #toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
+html.dark .sheet-bd{background:rgba(0,0,0,.6)}
 html.dark #toast{background:rgba(60,60,64,.92)}
 .wrap{max-width:720px;margin:0 auto}
 </style>
@@ -563,7 +568,7 @@ function editSheet(id){
   const f=ex?JSON.parse(JSON.stringify(ex)):{id:uid(),name:'',amount:NaN,cat:'wohnen',day:t.getDate(),mode:'auto',interval:1,start:ymOf(t),end:'',account:'',note:''};
   const monLabel=ym=>{ if(!ym) return 'Kein Ende'; const [y,m]=ym.split('-').map(Number); return MON[m-1]+' '+y; };
   const body=()=>{
-    let b='<div class="amtbox"><input id="fA" inputmode="decimal" placeholder="0" value="'+amtStr(isNaN(f.amount)?null:f.amount)+'" aria-label="Betrag"><span class="cur">€</span></div>';
+    let b='<label class="amtbox" id="fAb"><span class="av" id="fAv"></span><span class="caret"></span><span class="cur">€</span><input id="fA" inputmode="decimal" autocomplete="off" value="'+amtStr(isNaN(f.amount)?null:f.amount)+'" aria-label="Betrag"></label>';
     b+='<div class="sec" style="margin-top:14px"><div class="card"><label class="row"><input id="fN" class="inp" placeholder="Name, z. B. Miete" value="'+esc(f.name)+'" maxlength="60"></label><label class="row"><input id="fK" class="inp" placeholder="Konto oder Karte (optional)" value="'+esc(f.account)+'" maxlength="40"></label></div></div>';
     b+='<div class="sec"><div class="sh"><span>Kategorie</span></div><div class="qchips">'+CATS.map(k=>'<button class="qchip'+(f.cat===k.id?' on':'')+'" data-f="cat" data-v="'+k.id+'">'+cicon(k.id)+k.n+'</button>').join('')+'</div></div>';
     b+='<div class="sec"><div class="sh"><span>Wie oft</span></div><div class="segwrap"><div class="segc">'+INTERVALS.map(x=>'<button data-f="interval" data-v="'+x.v+'" class="'+(f.interval===x.v?'on':'')+'">'+x.n+'</button>').join('')+'</div></div></div>';
@@ -582,8 +587,18 @@ function editSheet(id){
   const upd=()=>{ shR.disabled=!valid(); };
   const rerender=()=>{ grab(); const st=shB.scrollTop; shB.innerHTML=body(); shB.scrollTop=st; bind(); upd(); };
   const bind=()=>{
-    const fA=document.getElementById('fA'), fit=()=>{ fA.style.width=Math.max(1,(fA.value||'0').length)+0.4+'ch'; };
-    fit(); fA.addEventListener('input',fit);
+    const fA=document.getElementById('fA'), fAv=document.getElementById('fAv'), fAb=document.getElementById('fAb');
+    const show=()=>{
+      // nur Ziffern und ein Komma, max. 2 Nachkommastellen
+      let v=fA.value.replace(/\./g,',').replace(/[^0-9,]/g,''); const i=v.indexOf(',');
+      if(i>=0) v=v.slice(0,i+1)+v.slice(i+1).replace(/,/g,'').slice(0,2);
+      v=v.replace(/^0+(?=\d)/,''); { const p=v.split(','); p[0]=p[0].slice(0,7); v=p.join(','); } if(v!==fA.value) fA.value=v;
+      fAv.textContent=v||'0'; fAv.classList.toggle('ph',!v);
+      const n=v.length; fAv.style.fontSize=n>8?'36px':n>6?'44px':'';
+    };
+    show(); fA.addEventListener('input',show);
+    fA.addEventListener('focus',()=>{ fAb.classList.add('foc'); const l=fA.value.length; try{ fA.setSelectionRange(l,l); }catch(e){} });
+    fA.addEventListener('blur',()=>fAb.classList.remove('foc'));
     ['fA','fN'].forEach(i=>document.getElementById(i).addEventListener('input',()=>{grab();upd();}));
     shB.querySelectorAll('[data-f]').forEach(btn=>btn.onclick=e=>{
       e.preventDefault(); const a=btn.dataset.f, v=btn.dataset.v;
