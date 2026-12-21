@@ -265,6 +265,17 @@ html.dark #toast{background:rgba(60,60,64,.92)}
 .dh b{font-size:20px;font-weight:700;letter-spacing:-.02em}
 .dh span{font-size:15px;color:var(--sub);font-variant-numeric:tabular-nums}
 .dh.red b{color:var(--red)}
+.row.evr{padding:0;gap:0}
+.evb{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:11px 16px;min-height:44px;text-align:left;width:100%}
+.evb:active{background:var(--fill2)}
+.row.evr .callb{margin-right:16px}
+.callb{width:40px;height:40px;border-radius:20px;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.callb.on{background:var(--blue)}
+.callb svg{width:19px;height:19px}
+.callb:active{opacity:.6}
+.tm small{display:block;font-size:12px;font-weight:500;color:var(--sub);line-height:1.2}
+.tm small:first-child{margin-bottom:1px}
+.btn svg{flex:none}
 .note{font-size:15px;line-height:1.4;white-space:pre-wrap;-webkit-user-select:text;user-select:text}
 </style>
 
@@ -351,7 +362,9 @@ function sampleData(){
       {id:uid(),name:'Verkauf Fahrrad',amount:80,kind:'once',day:1,start:'',date:ymdOf(addDays(t,-6)),end:'',note:''}
     ],
     events:[
-      {id:uid(),title:'Zahnarzt',date:ymdOf(addDays(t,2)),time:'10:30',allDay:false,place:'Praxis Mariahilf',repeat:'none',remind:60,note:''},
+      {id:uid(),title:'Zahnarzt',date:ymdOf(addDays(t,2)),time:'10:30',endTime:'11:15',allDay:false,via:'person',place:'Praxis Mariahilf',repeat:'none',remind:60,note:''},
+      {id:uid(),title:'Rückruf Versicherung',date:ymdOf(addDays(t,1)),time:'09:30',endTime:'',allDay:false,via:'phone',phone:'0664 1234567',place:'',repeat:'none',remind:15,note:'Schadensnummer bereithalten'},
+      {id:uid(),title:'Besprechung Webseite',date:ymdOf(addDays(t,3)),time:'14:00',endTime:'15:00',allDay:false,via:'online',link:'meet.example.com/abc',place:'',repeat:'none',remind:15,note:''},
       {id:uid(),title:'Auto-Service',date:ymdOf(addDays(t,6)),time:'08:00',allDay:false,place:'',repeat:'none',remind:1440,note:''},
       {id:uid(),title:'Training',date:ymdOf(addDays(t,1)),time:'18:00',allDay:false,place:'',repeat:'week',remind:60,note:''},
       {id:uid(),title:'Müll rausstellen',date:ymdOf(t),time:'',allDay:true,place:'',repeat:'week',remind:0,note:''}
@@ -505,7 +518,7 @@ function buildReminders(){
     let when, text;
     if(ev.allDay){ when=at(addDays(o.d, ev.remind>=1440?-1:0),hh,mm); text=(ev.remind>=1440?'Morgen':'Heute')+' · ganztägig'; }
     else { const [h,m]=(ev.time||'09:00').split(':').map(Number); when=at(o.d,h,m)-ev.remind*60000; const sameDay=new Date(when).getDate()===o.d.getDate(); text=(sameDay?'Heute':'Morgen')+' um '+ev.time+' Uhr'; }
-    if(ev.place) text+=' · '+ev.place;
+    if(ev.via==='phone') text+=' · Telefonisch'+(ev.phone?': '+ev.phone:''); else if(ev.via==='online') text+=' · Online'; else if(ev.place) text+=' · '+ev.place;
     push('e|'+o.k,when,ev.title,text);
   });
   const pr=S.settings.payRemind;
@@ -575,12 +588,20 @@ function incRow(o, showDate=true){
     '<div class="main"><div class="t">'+esc(o.i.name)+'</div><div class="s">'+(showDate?WD[o.d.getDay()]+', '+o.d.getDate()+'. '+MONS[o.d.getMonth()]+'<span class="dot"></span>'+incKindShort(o.i):incKindStr(o.i))+'</div></div>'+
     '<div class="right"><div class="t plus">+'+eur(o.amount)+(o.changed?'*':'')+'</div><div class="s subc">'+(o.diff<=0?'erhalten':rel(o.d))+'</div></div></button>';
 }
+const PHONE_SVG='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>';
 function evRow(o, tile=true){
-  const ev=o.ev, n=diffDays(today(),o.d);
-  const left = tile ? '<div class="dtile"><span>'+WD[o.d.getDay()]+'</span><b>'+o.d.getDate()+'</b></div>' : (ev.allDay?'<div class="tm ic" aria-label="ganztägig">'+IC.ev+'</div>':'<div class="tm">'+esc(ev.time)+'</div>');
-  const sub = (tile?(ev.allDay?'Ganztägig':esc(ev.time)):(ev.allDay?'Ganztägig':''))+(ev.place?((tile||ev.allDay)?' · ':'')+esc(ev.place):'')+(ev.repeat&&ev.repeat!=='none'?((tile||ev.place||ev.allDay)?' · ':'')+repStr(ev):'');
-  return '<button class="row tap" data-act="ev" data-id="'+ev.id+'">'+left+'<div class="main"><div class="t">'+esc(ev.title)+'</div>'+(sub?'<div class="s">'+sub+'</div>':'')+'</div>'+
-    (tile?'<div class="val'+(n===0?' blue':'')+'" style="font-size:15px">'+rel(o.d)+'</div>':'')+CHEV+'</button>';
+  const ev=o.ev, n=diffDays(today(),o.d), tel=ev.via==='phone'?telClean(ev.phone):'', link=ev.via==='online'?linkFix(ev.link):'';
+  const left = tile ? '<div class="dtile"><span>'+WD[o.d.getDay()]+'</span><b>'+o.d.getDate()+'</b></div>'
+    : (ev.allDay?'<div class="tm ic" aria-label="ganztägig">'+IC.ev+'</div>':'<div class="tm">'+esc(ev.time)+(ev.endTime?'<small>'+esc(ev.endTime)+'</small>':'')+'</div>');
+  const parts=[];
+  if(tile) parts.push(ev.allDay?'Ganztägig':ev.endTime?esc(ev.time)+'–'+esc(ev.endTime):'ab '+esc(ev.time));
+  else if(ev.allDay) parts.push('Ganztägig');
+  const vs=evViaStr(ev); if(vs) parts.push(vs);
+  if(ev.repeat&&ev.repeat!=='none') parts.push(repStr(ev));
+  const act = tel ? '<a class="callb" href="tel:'+esc(tel)+'" aria-label="'+esc(ev.phone)+' anrufen">'+PHONE_SVG+'</a>'
+            : link ? '<a class="callb on" href="'+esc(link)+'" target="_blank" rel="noopener" aria-label="Link öffnen">'+SV('<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>')+'</a>' : '';
+  return '<div class="row evr"><button class="evb" data-act="ev" data-id="'+ev.id+'" data-d="'+ymdOf(o.d)+'">'+left+'<div class="main"><div class="t">'+esc(ev.title)+'</div>'+(parts.length?'<div class="s">'+parts.join(' · ')+'</div>':'')+'</div>'+
+    (tile&&!act?'<div class="val'+(n===0?' blue':'')+'" style="font-size:15px">'+rel(o.d)+'</div>':'')+(act?'':CHEV)+'</button>'+act+'</div>';
 }
 function debtRow(d){
   const i=dInfo(d), owe=d.dir==='owe';
@@ -1037,18 +1058,59 @@ function incOccSheet(k){
 }
 
 /* --- Termine --- */
+const VIA=[{v:'person',n:'Persönlich'},{v:'phone',n:'Telefonisch'},{v:'online',n:'Online'}];
+const TMODES=[{v:'allday',n:'Ganztägig'},{v:'from',n:'Ab Uhrzeit'},{v:'range',n:'Von – bis'}];
+const evMode = ev => ev.allDay?'allday':ev.endTime?'range':'from';
+const telClean = s => String(s||'').replace(/[^0-9+*#]/g,'');
+const linkFix = s => { s=String(s||'').trim(); if(!s) return ''; return /^[a-z][a-z0-9+.-]*:/i.test(s)?s:'https://'+s; };
+const evTimeStr = ev => ev.allDay?'Ganztägig':ev.endTime?esc(ev.time)+' – '+esc(ev.endTime):'ab '+esc(ev.time);
+function addMin(t,m){ const [h,mi]=(t||'09:00').split(':').map(Number); const x=Math.min(23*60+59,h*60+mi+m); return pad(Math.floor(x/60))+':'+pad(x%60); }
+function durStr(a,b){ if(!a||!b) return ''; const [h1,m1]=a.split(':').map(Number),[h2,m2]=b.split(':').map(Number); const d=(h2*60+m2)-(h1*60+m1); if(d<=0) return ''; const h=Math.floor(d/60), m=d%60; return (h?h+' Std.':'')+(h&&m?' ':'')+(m?m+' Min.':''); }
+function evViaStr(ev){
+  if(ev.via==='phone') return 'Telefonisch'+(ev.phone?' · '+esc(ev.phone):'');
+  if(ev.via==='online') return 'Online';
+  return ev.place?esc(ev.place):'';
+}
+function evDetail(id, ds){
+  const ev=S.events.find(e=>e.id===id); if(!ev) return;
+  const d=ds?parseYmd(ds):parseYmd(ev.date);
+  const tel=telClean(ev.phone), link=linkFix(ev.link);
+  const viaN=(VIA.find(x=>x.v===(ev.via||'person'))||VIA[0]).n;
+  let b='<div class="shero"><div class="bigtile"><span>'+MONS[d.getMonth()]+'</span><b>'+d.getDate()+'</b></div><div class="sh-t">'+esc(ev.title)+'</div><div class="sh-s">'+viaN+(ev.repeat&&ev.repeat!=='none'?' · '+repStr(ev):'')+'</div>'+
+    '<div class="sh-a" style="font-size:30px">'+evTimeStr(ev)+'</div>'+(ev.endTime?'<span class="pill b">'+durStr(ev.time,ev.endTime)+'</span>':'')+'</div>';
+  b+='<div class="sec" style="margin-top:22px"><div class="card">'+
+    '<div class="row"><div class="main"><div class="t">Datum</div></div><div class="val">'+dateStr(d,true)+'</div></div>'+
+    (ev.via==='phone'&&ev.phone?'<div class="row"><div class="main"><div class="t">Nummer</div></div><div class="val" style="-webkit-user-select:text;user-select:text">'+esc(ev.phone)+'</div></div>':'')+
+    (ev.via==='online'&&ev.link?'<div class="row"><div class="main"><div class="t">Link</div></div><div class="val" style="max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(ev.link)+'</div></div>':'')+
+    ((ev.via||'person')==='person'&&ev.place?'<div class="row"><div class="main"><div class="t">Ort</div></div><div class="val" style="max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(ev.place)+'</div></div>':'')+
+    '<div class="row"><div class="main"><div class="t">Erinnerung</div></div><div class="val">'+((remOpts(ev.allDay).find(o=>o.v===ev.remind)||{n:'Keine'}).n)+'</div></div>'+
+  '</div></div>';
+  if(ev.note) b+=sec('Notiz','<div class="row"><div class="main"><div class="note">'+esc(ev.note)+'</div></div></div>');
+  if(ev.via==='phone'&&tel) b+='<div class="btnrow" style="margin-top:24px"><a class="btn good" style="text-decoration:none" href="tel:'+esc(tel)+'">'+SV('<path d="M5 4h3.5l1.8 4.5-2.3 1.4a11 11 0 0 0 6.1 6.1l1.4-2.3L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z"/>').replace('<svg ','<svg width="20" height="20" ')+'Jetzt anrufen</a></div>';
+  if(ev.via==='online'&&link) b+='<div class="btnrow" style="margin-top:24px"><a class="btn primary" style="text-decoration:none" href="'+esc(link)+'" target="_blank" rel="noopener">Link öffnen</a></div>';
+  b+='<div class="btnrow"'+((ev.via==='phone'&&tel)||(ev.via==='online'&&link)?'':' style="margin-top:24px"')+'><button class="btn plain" id="eE">Bearbeiten</button></div>';
+  openSheet({title:'',left:'Schließen',body:b,init:()=>{ document.getElementById('eE').onclick=()=>evSheet(id); }});
+}
 function evSheet(id){
   const ex=id?S.events.find(e=>e.id===id):null, t=today();
   const baseDate = UI.tab==='kalender' ? (()=>{ const [y,m]=UI.ym.split('-').map(Number); return new Date(y,m-1,UI.sel); })() : t;
   const nh=new Date(); const nextHour=pad(Math.min(23,nh.getHours()+1))+':00';
-  const f=ex?JSON.parse(JSON.stringify(ex)):{id:uid(),title:'',date:ymdOf(baseDate<t?t:baseDate),time:nextHour,allDay:false,place:'',repeat:'none',remind:60,note:''};
+  const f=ex?JSON.parse(JSON.stringify(ex)):{id:uid(),title:'',date:ymdOf(baseDate<t?t:baseDate),time:nextHour,endTime:'',allDay:false,via:'person',place:'',phone:'',link:'',repeat:'none',remind:60,note:''};
+  f.via=f.via||'person'; f.phone=f.phone||''; f.link=f.link||''; f.endTime=f.endTime||'';
+  let mode=evMode(f);
   const body=()=>{
-    let b='<div class="sec" style="margin-top:10px"><div class="card"><label class="row"><input id="fN" class="inp" placeholder="Titel, z. B. Zahnarzt" value="'+esc(f.title)+'" maxlength="80"></label><label class="row"><input id="fP" class="inp" placeholder="Ort (optional)" value="'+esc(f.place)+'" maxlength="80"></label></div></div>';
-    b+='<div class="sec"><div class="card">'+
-      '<button class="row" data-f="allday"><div class="main"><div class="t">Ganztägig</div></div><span class="sw'+(f.allDay?' on':'')+'"></span></button>'+
+    let b='<div class="sec" style="margin-top:10px"><div class="card"><label class="row"><input id="fN" class="inp" placeholder="Titel, z. B. Zahnarzt, Rückruf Bank" value="'+esc(f.title)+'" maxlength="80"></label></div></div>';
+    b+='<div class="sec"><div class="sh"><span>Wie</span></div><div class="segwrap">'+segHTML('via',VIA,f.via)+'</div>'+
+      '<div class="card" style="margin-top:10px">'+
+      (f.via==='phone'?'<label class="row"><input id="fTel" class="inp" type="tel" inputmode="tel" autocomplete="off" placeholder="Telefonnummer" value="'+esc(f.phone)+'" maxlength="30"></label>':
+       f.via==='online'?'<label class="row"><input id="fL" class="inp" inputmode="url" autocomplete="off" placeholder="Link (z. B. Zoom, Teams, Meet)" value="'+esc(f.link)+'" maxlength="300"></label>':
+       '<label class="row"><input id="fP" class="inp" placeholder="Ort (optional)" value="'+esc(f.place)+'" maxlength="80"></label>')+
+      '</div>'+(f.via==='phone'?'<div class="sf">In der Übersicht kannst du dann direkt auf Anrufen tippen.</div>':'')+'</div>';
+    b+='<div class="sec"><div class="sh"><span>Wann</span></div><div class="segwrap">'+segHTML('tm',TMODES,mode)+'</div><div class="card" style="margin-top:10px">'+
       dateRowHTML('fD','Datum',f.date)+
-      (f.allDay?'':dateRowHTML('fH','Uhrzeit',f.time,'','time'))+
-    '</div></div>';
+      (mode==='allday'?'':dateRowHTML('fH',mode==='range'?'Von':'Ab',f.time,'','time'))+
+      (mode==='range'?dateRowHTML('fH2','Bis',f.endTime,durStr(f.time,f.endTime)||'','time'):'')+
+    '</div>'+(mode==='from'?'<div class="sf">Für Termine, bei denen du nicht weißt, wie lange sie dauern.</div>':'')+'</div>';
     b+='<div class="sec"><div class="sh"><span>Wiederholen</span></div><div class="segwrap">'+segHTML('repeat',REPEATS,f.repeat||'none')+'</div></div>';
     b+='<div class="sec"><div class="sh"><span>Erinnerung</span></div><div class="segwrap">'+segHTML('remind',remOpts(f.allDay),f.remind)+'</div>'+
       (f.remind>=0&&f.allDay?'<div class="sf">Um '+esc(S.settings.remindTime)+' Uhr (änderbar unter Mehr).</div>':'')+(IS_APP&&!S.settings.notif&&f.remind>=0?'<div class="sf orange">Mitteilungen sind noch aus – unter „Mehr“ einschalten.</div>':'')+'</div>';
@@ -1056,7 +1118,7 @@ function evSheet(id){
     if(ex) b+='<div class="btnrow" style="margin-top:24px"><button class="btn danger" data-f="del">Termin löschen</button></div>';
     return b;
   };
-  const grab=()=>{ const g=i=>document.getElementById(i); if(!g('fN')) return; f.title=g('fN').value.trim(); f.place=g('fP').value.trim(); f.note=g('fT').value.trim(); };
+  const grab=()=>{ const g=i=>document.getElementById(i); if(!g('fN')) return; f.title=g('fN').value.trim(); if(g('fP')) f.place=g('fP').value.trim(); if(g('fTel')) f.phone=g('fTel').value.trim(); if(g('fL')) f.link=g('fL').value.trim(); f.note=g('fT').value.trim(); };
   const valid=()=>!!f.title && !!f.date;
   const upd=()=>{ shR.disabled=!valid(); };
   const rerender=()=>{ grab(); const st=shB.scrollTop; shB.innerHTML=body(); shB.scrollTop=st; bind(); upd(); };
@@ -1064,18 +1126,21 @@ function evSheet(id){
     document.getElementById('fN').addEventListener('input',()=>{grab();upd();});
     shB.querySelectorAll('[data-f]').forEach(btn=>btn.onclick=e=>{
       e.preventDefault(); const a=btn.dataset.f, v=btn.dataset.v;
-      if(a==='allday'){ f.allDay=!f.allDay; if(!remOpts(f.allDay).some(o=>o.v===f.remind)) f.remind=f.allDay?0:60; }
+      if(a==='via') f.via=v;
+      if(a==='tm'){ mode=v; f.allDay=v==='allday'; if(v==='range'&&(!f.endTime||f.endTime<=f.time)) f.endTime=addMin(f.time,60); if(!remOpts(f.allDay).some(o=>o.v===f.remind)) f.remind=f.allDay?0:60; }
       if(a==='repeat') f.repeat=v;
       if(a==='remind') f.remind=+v;
       if(a==='del'){ confirmSheet('„'+(f.title||'Termin')+'“ löschen?',f.repeat&&f.repeat!=='none'?'Alle Wiederholungen werden entfernt.':'Der Termin wird entfernt.','Löschen',()=>{ S.events=S.events.filter(x=>x.id!==f.id); save(); toast('Gelöscht'); render(); }); return; }
       rerender();
     });
-    const d=document.getElementById('fD'); d.addEventListener('change',e=>{ if(e.target.value){ f.date=e.target.value; rerender(); } });
-    const hh=document.getElementById('fH'); if(hh) hh.addEventListener('change',e=>{ if(e.target.value){ f.time=e.target.value; rerender(); } });
+    document.getElementById('fD').addEventListener('change',e=>{ if(e.target.value){ f.date=e.target.value; rerender(); } });
+    const h1=document.getElementById('fH'); if(h1) h1.addEventListener('change',e=>{ if(e.target.value){ const old=durStr(f.time,f.endTime); const [a1,b1]=f.time.split(':').map(Number),[a2,b2]=(f.endTime||'00:00').split(':').map(Number); const len=(a2*60+b2)-(a1*60+b1); f.time=e.target.value; if(mode==='range') f.endTime=addMin(f.time, old&&len>0?len:60); rerender(); } });
+    const h2=document.getElementById('fH2'); if(h2) h2.addEventListener('change',e=>{ if(e.target.value){ f.endTime=e.target.value<=f.time?addMin(f.time,15):e.target.value; if(e.target.value<=f.time) toast('Ende muss nach dem Beginn liegen'); rerender(); } });
   };
   openSheet({title:ex?'Termin':'Neuer Termin',right:ex?'Sichern':'Hinzufügen',body:body(),onRight:()=>{
     grab(); if(!valid()){ toast('Bitte einen Titel eingeben'); return; }
-    if(f.allDay) f.time=''; else if(!f.time) f.time='09:00';
+    if(mode==='allday'){ f.allDay=true; f.time=''; f.endTime=''; }
+    else { f.allDay=false; if(!f.time) f.time='09:00'; if(mode==='from') f.endTime=''; }
     if(ex) Object.assign(ex,f); else S.events.push(f);
     save(); closeSheet(); toast(ex?'Gespeichert':'Termin hinzugefügt'); render();
   },init:()=>{ bind(); upd(); if(!ex) setTimeout(()=>{ const a=document.getElementById('fN'); a&&a.focus(); },400); }});
@@ -1177,7 +1242,7 @@ app.addEventListener('click',async e=>{
   else if(a==='occ') occSheet(b.dataset.k);
   else if(a==='incocc') incOccSheet(b.dataset.k);
   else if(a==='inc') incSheet(b.dataset.id);
-  else if(a==='ev') evSheet(b.dataset.id);
+  else if(a==='ev') evDetail(b.dataset.id,b.dataset.d);
   else if(a==='debt') debtDetail(b.dataset.id);
   else if(a==='new') newItem(b.dataset.w);
   else if(a==='edit') editSheet(b.dataset.id);
