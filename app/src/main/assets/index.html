@@ -347,6 +347,28 @@ html.dark #voice{background:#000}
 @property --ga{syntax:'<angle>';inherits:false;initial-value:0deg}
 @keyframes glowSpin{to{--ga:360deg}}
 .vbottom,.vtxt,.vtop{position:relative;z-index:2}
+.plist{display:flex;flex-direction:column;gap:12px;margin:16px 16px 0}
+.pcard{background:var(--card);border-radius:16px;padding:14px 16px;text-align:left;width:100%;display:block}
+.pcard:active{opacity:.7}
+.ptop{display:flex;align-items:center;gap:12px}.ptop .main{flex:1;min-width:0}
+.ptop .t{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ptop .s{font-size:14px;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.picon{width:40px;height:40px;border-radius:11px;color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;flex:none;letter-spacing:.01em}
+.picon.big{width:68px;height:68px;border-radius:19px;font-size:26px;margin:0 auto;font-family:"InterDisplayApp","InterApp",sans-serif}
+.pbar2{height:6px;border-radius:3px;background:var(--fill);overflow:hidden;margin-top:12px}.pbar2 i{display:block;height:100%;border-radius:3px}
+.pmeta{font-size:13px;color:var(--sub);margin-top:8px;font-variant-numeric:tabular-nums}
+.pnext{display:flex;align-items:center;gap:9px;margin-top:10px;padding-top:10px;border-top:.5px solid var(--sep);font-size:15px}
+.pnext .pn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pnext .pd{font-size:13px;color:var(--sub);flex:none}
+.pdot{width:14px;height:14px;border-radius:50%;border:2px solid;flex:none}
+.pdot.sm{display:inline-block;width:8px;height:8px;border:0;margin-right:6px;vertical-align:0}
+.pcols{display:flex;justify-content:space-between;padding:0 22px}
+.pcols button{width:32px;height:32px;border-radius:16px;flex:none}
+.pcols button.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--text)}
+.padd{gap:10px}.padd .ck{box-shadow:inset 0 0 0 1.6px var(--ter)}
+.pdate{position:relative;flex:none;height:32px;min-width:32px;padding:0 8px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--blue);font-size:13px;font-weight:500;background:var(--fill2)}
+.pdate svg{width:18px;height:18px}.pdate.on{background:var(--tint)}
+.paddb{width:32px;height:32px;border-radius:16px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}.paddb svg{width:18px;height:18px}
 .note{font-size:15px;line-height:1.4;white-space:pre-wrap;-webkit-user-select:text;user-select:text}
 </style>
 
@@ -355,7 +377,7 @@ html.dark #voice{background:#000}
   <button data-tab="kalender"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="20" height="18" rx="3.5"/><path d="M4 11h20M9.5 3.5v4M18.5 3.5v4"/><circle cx="10" cy="16" r=".6" fill="currentColor"/><circle cx="14" cy="16" r=".6" fill="currentColor"/><circle cx="18" cy="16" r=".6" fill="currentColor"/><circle cx="10" cy="19.5" r=".6" fill="currentColor"/><circle cx="14" cy="19.5" r=".6" fill="currentColor"/></svg>Kalender</button>
   <button class="orbtab" id="orbTab" aria-label="KI-Assistent – sprechen"><span class="aitab"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c.4 3.9 1.7 6 5.6 7.2l1.9.5-1.9.5c-3.9 1.2-5.2 3.3-5.6 7.2-.4-3.9-1.7-6-5.6-7.2l-1.9-.5 1.9-.5c3.9-1.2 5.2-3.3 5.6-7.2zM19 15.5c.2 1.6.8 2.4 2.4 2.8-1.6.4-2.2 1.2-2.4 2.8-.2-1.6-.8-2.4-2.4-2.8 1.6-.4 2.2-1.2 2.4-2.8z"/></svg></span>KI</button>
   <button data-tab="geld"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="20" height="16" rx="3.5"/><path d="M4 11h20M9 16h4"/></svg>Geld</button>
-  <button data-tab="schulden"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.5h17M18 5.5l4 4-4 4"/><path d="M23 18.5H6M10 14.5l-4 4 4 4"/></svg>Schulden</button>
+  <button data-tab="projekte"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5a2.5 2.5 0 0 1 2.5-2.5h4.5l2.5 2.5h8a2.5 2.5 0 0 1 2.5 2.5v9.5a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 4 20.5z"/><path d="M10 15.5l2.6 2.5 5.4-5"/></svg>Projekte</button>
   <button data-tab="einstellungen"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="14" r="3.4"/><path d="M14 3.5v2.6M14 21.9v2.6M24.5 14h-2.6M6.1 14H3.5M21.4 6.6l-1.8 1.8M8.4 19.6l-1.8 1.8M21.4 21.4l-1.8-1.8M8.4 8.4L6.6 6.6"/></svg>Mehr</button>
 </nav>
 <div id="sheet"><div class="sheet-bd"></div><div class="sheet"><div class="grab"></div><div class="shead"><button id="shL">Abbrechen</button><div class="tt" id="shT"></div><button class="r" id="shR"></button></div><div class="sbody" id="shB"></div></div></div>
@@ -397,6 +419,7 @@ const IC = {
   ev: SV('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
   inc: SV('<path d="M12 5v14M5 12h14"/>'),
   cost: SV('<path d="M9 7h11M9 12h11M9 17h11"/><circle cx="4.5" cy="7" r=".9" fill="currentColor"/><circle cx="4.5" cy="12" r=".9" fill="currentColor"/><circle cx="4.5" cy="17" r=".9" fill="currentColor"/>'),
+  proj: SV('<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>'),
   debt: SV('<path d="M4 8h14M15 4.5 18.5 8 15 11.5"/><path d="M20 16H6M9 12.5 5.5 16 9 19.5"/>'),
   down: SV('<path d="M12 4v13M6.5 11.5 12 17l5.5-5.5"/><path d="M5 20.5h14"/>')
 };
@@ -447,19 +470,24 @@ function sampleData(){
       {id:uid(),title:'Training',date:ymdOf(addDays(t,1)),time:'18:00',allDay:false,place:'',repeat:'week',remind:60,note:''},
       {id:uid(),title:'Müll rausstellen',date:ymdOf(t),time:'',allDay:true,place:'',repeat:'week',remind:0,note:''}
     ],
+    projects:[
+      {id:uid(),name:'Neue Webseite',desc:'Eigene Firmenseite mit Leistungen und Kontaktformular',status:'active',color:'#007AFF',due:ymdOf(addDays(t,24)),note:'',created:ymdOf(addDays(t,-10)),tasks:[{id:uid(),t:'Texte für die Startseite schreiben',done:true,due:''},{id:uid(),t:'Fotos aussuchen',done:true,due:''},{id:uid(),t:'Kontaktformular einbauen',done:false,due:ymdOf(addDays(t,1))},{id:uid(),t:'Domain verbinden',done:false,due:ymdOf(addDays(t,5))},{id:uid(),t:'Online stellen',done:false,due:''}]},
+      {id:uid(),name:'Wohnung ausmalen',desc:'Wohnzimmer und Flur',status:'planned',color:'#FF9500',due:'',note:'',created:ymdOf(t),tasks:[{id:uid(),t:'Farbe aussuchen',done:false,due:''},{id:uid(),t:'Malerzeug kaufen',done:false,due:''}]},
+      {id:uid(),name:'Steuerausgleich',desc:'',status:'done',color:'#34C759',due:'',note:'',created:ymdOf(addDays(t,-40)),tasks:[{id:uid(),t:'Belege sammeln',done:true,due:''},{id:uid(),t:'Antrag abschicken',done:true,due:''}]}
+    ],
     debts:[
       {id:uid(),dir:'owed',person:'Markus',title:'Konzertkarte',amount:65,date:ymdOf(addDays(t,-12)),due:ymdOf(addDays(t,3)),note:'',payments:[],done:false},
       {id:uid(),dir:'owe',person:'Sandra',title:'Umzug geliehen',amount:300,date:ymdOf(addDays(t,-40)),due:'',note:'',payments:[{id:uid(),date:ymdOf(addDays(t,-10)),amount:100}],done:false}
     ],
-    settings:{autoPaid:true,theme:'auto',notif:false,payRemind:'1',remindTime:'09:00',debtRemind:true,home:{n:6,u:'w',ev:true,pay:true,inc:true,debt:true},ai:{model:'e2b',accel:'auto',speak:false,place:'Wien'}}};
+    settings:{autoPaid:true,theme:'auto',notif:false,payRemind:'1',remindTime:'09:00',debtRemind:true,home:{n:6,u:'w',ev:true,pay:true,inc:true,debt:true,task:true},ai:{model:'e2b',accel:'auto',speak:false,place:'Wien'}}};
   out.costs.forEach(c=>{ for(let k=ymIdx(c.start);k<ci;k++){ const ym=idxYm(k); if(occursIn(c,ym)) pays[c.id+'|'+ym]={s:'paid',d:ym+'-'+pad(Math.min(c.day,28))}; } });
   return out;
 }
 function migrate(d){
-  d.pays=d.pays||{}; d.incPays=d.incPays||{}; d.costs=d.costs||[]; d.events=d.events||[]; d.debts=d.debts||[];
+  d.pays=d.pays||{}; d.incPays=d.incPays||{}; d.projects=Array.isArray(d.projects)?d.projects:[]; d.costs=d.costs||[]; d.events=d.events||[]; d.debts=d.debts||[];
   d.settings=Object.assign({autoPaid:true,theme:'auto',notif:false,payRemind:'1',remindTime:'09:00',debtRemind:true}, d.settings||{});
   d.settings.ai=Object.assign({model:'e2b',accel:'auto',speak:false,place:'Wien'}, d.settings.ai||{});
-  d.settings.home=Object.assign({n:6,u:'w',ev:true,pay:true,inc:true,debt:true}, d.settings.home||{});
+  d.settings.home=Object.assign({n:6,u:'w',ev:true,pay:true,inc:true,debt:true,task:true}, d.settings.home||{});
   if(d.settings.home.range!=null){ const m={7:[1,'w'],14:[2,'w'],21:[3,'w'],42:[6,'w'],31:[1,'m'],61:[2,'m'],92:[3,'m'],183:[6,'m'],366:[1,'y'],731:[2,'y'],1096:[3,'y']}[d.settings.home.range]||[6,'w']; d.settings.home.n=m[0]; d.settings.home.u=m[1]; delete d.settings.home.range; }
   if(!Array.isArray(d.incomes)){
     d.incomes=[];
@@ -622,7 +650,7 @@ function scheduleSoon(){
 }
 
 /* ================= UI-Zustand & Theme ================= */
-const UI = {tab:'heute', ym:ymOf(today()), sel:today().getDate(), geld:'monat', dseg:'open'};
+const UI = {tab:'heute', ym:ymOf(today()), sel:today().getDate(), geld:'monat', dseg:'open', pseg:'active'};
 try{ const h=window.claude?.hot?.data; if(h&&h.tab) Object.assign(UI,h); }catch(e){}
 try{ window.claude?.hot?.snapshot?.(()=>({tab:UI.tab,ym:UI.ym,sel:UI.sel,geld:UI.geld,dseg:UI.dseg})); }catch(e){}
 const app=document.getElementById('app');
@@ -694,7 +722,7 @@ let mlCache=null;
 function dayItems(d, filt){
   const H=filt?S.settings.home:{ev:1,pay:1,inc:1,debt:1}, ym=ymOf(d);
   let ml; if(mlCache){ ml=mlCache[ym]||(mlCache[ym]=monthList(ym)); } else ml=monthList(ym);
-  return {E:H.ev?evOccs(d,d):[], P:H.pay?ml.filter(o=>o.day===d.getDate()):[], I:H.inc?incOccs(d,d):[], D:H.debt?S.debts.filter(x=>{ const i=dInfo(x); return !i.done&&i.due&&diffDays(i.due,d)===0; }):[]};
+  return {E:H.ev?evOccs(d,d):[], P:H.pay?ml.filter(o=>o.day===d.getDate()):[], I:H.inc?incOccs(d,d):[], D:H.debt?S.debts.filter(x=>{ const i=dInfo(x); return !i.done&&i.due&&diffDays(i.due,d)===0; }):[], T:H.task!==false?taskOccs(d):[]};
 }
 function dayLabel(n,d){
   if(n===0) return 'Heute'; if(n===1) return 'Morgen'; if(n===2) return 'Übermorgen';
@@ -704,18 +732,18 @@ function dayLabel(n,d){
 }
 function farRel(n){ const m=Math.round(n/30.44); if(m<12) return 'in '+(m<=1?'einem Monat':m+' Monaten'); const y=Math.floor(m/12), r=m%12; return 'in '+(y===1?'einem Jahr':y+' Jahren')+(r?' und '+(r===1?'einem Monat':r+' Monaten'):''); }
 function dayBody(x){
-  return x.E.map(o=>evRow(o,false)).join('')+x.P.map(o=>occRow(o,false)).join('')+x.I.map(o=>incRow(o,false)).join('')+x.D.map(debtRow).join('');
+  return x.E.map(o=>evRow(o,false)).join('')+(x.T||[]).map(taskRow).join('')+x.P.map(o=>occRow(o,false)).join('')+x.I.map(o=>incRow(o,false)).join('')+x.D.map(debtRow).join('');
 }
-const dayCount = x => x.E.length+x.P.length+x.I.length+x.D.length;
+const dayCount = x => x.E.length+x.P.length+x.I.length+x.D.length+(x.T||[]).length;
 function vHeute(){
   const t=today(), H=S.settings.home, DAYS=rangeDays()+1; mlCache={};
   let h=nav('Heute','all')+'<div class="lt">Heute</div><div class="lsub">'+dateStr(t,true)+'</div>';
   if(S.sample) h+='<div class="sample"><span>Das sind Beispieldaten zum Ausprobieren.</span><button data-act="clearsample">Entfernen</button></div>';
-  const over=H.pay?payWindow().filter(o=>o.st==='over'):[], od=H.debt?S.debts.filter(d=>dInfo(d).over):[];
-  if(over.length||od.length) h+='<div class="dsec"><div class="dh red"><b>Überfällig</b><span>'+(over.length?eur(over.reduce((s,o)=>s+o.amount,0)):'')+'</span></div><div class="card dl">'+over.map(o=>occRow(o)).join('')+od.map(debtRow).join('')+'</div></div>';
+  const over=H.pay?payWindow().filter(o=>o.st==='over'):[], od=H.debt?S.debts.filter(d=>dInfo(d).over):[], ot=H.task!==false?overdueTasks():[];
+  if(over.length||od.length||ot.length) h+='<div class="dsec"><div class="dh red"><b>Überfällig</b><span>'+(over.length?eur(over.reduce((s,o)=>s+o.amount,0)):'')+'</span></div><div class="card dl">'+ot.map(taskRow).join('')+over.map(o=>occRow(o)).join('')+od.map(debtRow).join('')+'</div></div>';
   // Heute: ohne Kopfzeile, steht einfach da
   const x0=dayItems(t,true);
-  h+='<div class="dsec" style="margin-top:'+(over.length||od.length||S.sample?'26px':'16px')+'"><div class="card dl">'+(dayCount(x0)?dayBody(x0):emptyRow('Heute steht nichts an'))+'</div></div>';
+  h+='<div class="dsec" style="margin-top:'+(over.length||od.length||ot.length||S.sample?'26px':'16px')+'"><div class="card dl">'+(dayCount(x0)?dayBody(x0):emptyRow('Heute steht nichts an'))+'</div></div>';
   let shown=0;
   for(let n=1;n<DAYS;n++){
     const d=addDays(t,n), x=dayItems(d,true), c=dayCount(x);
@@ -763,12 +791,13 @@ function vKalender(){
 
 /* ================= Bildschirm: Geld ================= */
 function vGeld(){
-  const segs=[['monat','Monat'],['fix','Fixkosten'],['ein','Einnahmen']];
-  const add = UI.geld==='fix'?'cost':UI.geld==='ein'?'inc':'money';
-  let h = UI.geld==='monat' ? nav(ymTitle(UI.ym),add)+monthHead(ymTitle(UI.ym)) : nav(UI.geld==='fix'?'Fixkosten':'Einnahmen',add)+'<div class="lt">Geld</div>';
+  const segs=[['monat','Monat'],['fix','Fixkosten'],['ein','Einnahmen'],['debt','Schulden']];
+  const add = UI.geld==='fix'?'cost':UI.geld==='ein'?'inc':UI.geld==='debt'?'debt':'money';
+  let h = UI.geld==='monat' ? nav(ymTitle(UI.ym),add)+monthHead(ymTitle(UI.ym)) : nav(({fix:'Fixkosten',ein:'Einnahmen',debt:'Schulden'})[UI.geld],add)+'<div class="lt">Geld</div>';
   h+='<div class="segtop"><div class="segc">'+segs.map(([v,n])=>'<button data-act="geldseg" data-v="'+v+'" class="'+(UI.geld===v?'on':'')+'">'+n+'</button>').join('')+'</div></div>';
   if(UI.geld==='fix') return h+vFix();
   if(UI.geld==='ein') return h+vEin();
+  if(UI.geld==='debt') return h+vSchulden(true);
   const [a,b]=monthRange(UI.ym);
   const L=monthList(UI.ym), I=incOccs(a,b);
   const exp=L.reduce((s,o)=>s+o.amount,0), inc=I.reduce((s,o)=>s+o.amount,0);
@@ -817,9 +846,9 @@ function vEin(){
 }
 
 /* ================= Bildschirm: Schulden ================= */
-function vSchulden(){
+function vSchulden(embedded){
   const ds=debtSums();
-  let h=nav('Schulden','debt')+'<div class="lt">Schulden</div>';
+  let h=embedded?'':nav('Schulden','debt')+'<div class="lt">Schulden</div>';
   h+='<div class="hero"><div class="sumrow"><div><div class="l">Saldo</div><div class="big'+(ds.owed-ds.owe<0?' red':'')+'">'+sgn(ds.owed-ds.owe)+'</div></div></div>'+
     '<div class="cmp2"><div><span class="l2">Du schuldest</span><span class="v minus">'+eur(ds.owe)+'</span></div><div><span class="l2">Dir schuldet man</span><span class="v plus">'+eur(ds.owed)+'</span></div></div></div>';
   h+='<div class="segtop"><div class="segc"><button data-act="dseg" data-v="open" class="'+(UI.dseg==='open'?'on':'')+'">Offen</button><button data-act="dseg" data-v="done" class="'+(UI.dseg==='done'?'on':'')+'">Beglichen</button></div></div>';
@@ -831,6 +860,122 @@ function vSchulden(){
   if(owe.length) h+=sec('Du schuldest', owe.map(debtRow).join(''), UI.dseg==='open'?eur(owe.reduce((s,d)=>s+dInfo(d).rest,0)):'');
   return h;
 }
+
+/* ================= Projekte ================= */
+const PSTAT=[{v:'active',n:'Aktiv'},{v:'planned',n:'Geplant'},{v:'done',n:'Erledigt'}];
+const PCOL=['#007AFF','#34C759','#FF9500','#FF2D55','#5856D6','#30B0C7','#A2845E','#8E8E93'];
+const PROJ_SVG=SV('<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>');
+function pInfo(p){
+  const T=p.tasks||[], done=T.filter(t=>t.done).length;
+  const open=T.filter(t=>!t.done).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
+  const due=p.due?parseYmd(p.due):null;
+  return {total:T.length, done, pct:T.length?Math.round(done/T.length*100):(p.status==='done'?100:0), next:open[0]||null, open, due, over:due&&p.status!=='done'&&diffDays(today(),due)<0};
+}
+function pIcon(p,big){ const n=String(p.name||'?').trim(); const ini=n.split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase(); return '<span class="picon'+(big?' big':'')+'" style="background:'+(p.color||PCOL[0])+'">'+esc(ini||'?')+'</span>'; }
+function projCard(p){
+  const i=pInfo(p);
+  const meta=[];
+  if(i.total) meta.push(i.done+' von '+i.total+' erledigt');
+  if(i.due) meta.push('<span class="'+(i.over?'red':'')+'">Ziel '+(i.over?'überschritten':rel(i.due))+'</span>');
+  return '<button class="pcard" data-act="proj" data-id="'+p.id+'">'+
+    '<div class="ptop">'+pIcon(p)+'<div class="main"><div class="t">'+esc(p.name)+'</div>'+(p.desc?'<div class="s">'+esc(p.desc.split('\n')[0])+'</div>':'')+'</div>'+CHEV+'</div>'+
+    (i.total||p.status==='active'?'<div class="pbar2"><i style="width:'+i.pct+'%;background:'+(p.color||PCOL[0])+'"></i></div>':'')+
+    (meta.length?'<div class="pmeta">'+meta.join('<span class="dot"></span>')+'</div>':'')+
+    (i.next&&p.status!=='done'?'<div class="pnext"><span class="pdot" style="border-color:'+(p.color||PCOL[0])+'"></span><span class="pn">'+esc(i.next.t)+'</span>'+(i.next.due?'<span class="pd'+(diffDays(today(),parseYmd(i.next.due))<0?' red':'')+'">'+rel(parseYmd(i.next.due))+'</span>':'')+'</div>':'')+
+  '</button>';
+}
+function vProjekte(){
+  const c=s=>S.projects.filter(p=>p.status===s).length;
+  let h=nav('Projekte','proj')+'<div class="lt">Projekte</div>';
+  if(!S.projects.length) return h+'<div class="empty"><b>Noch keine Projekte</b>Trag ein, woran du gerade arbeitest und was du noch vorhast – mit Aufgaben zum Abhaken und Zieldatum.</div><div class="btnrow"><button class="btn primary" data-act="new" data-w="proj">Projekt anlegen</button></div>';
+  h+='<div class="segtop"><div class="segc">'+PSTAT.map(s=>'<button data-act="pseg" data-v="'+s.v+'" class="'+(UI.pseg===s.v?'on':'')+'">'+s.n+(c(s.v)?' '+c(s.v):'')+'</button>').join('')+'</div></div>';
+  const L=S.projects.filter(p=>p.status===UI.pseg).sort((a,b)=>{ const x=pInfo(a),y=pInfo(b); return ((x.due||9e15)-(y.due||9e15)) || (b.updated||'').localeCompare(a.updated||''); });
+  if(!L.length) h+='<div class="empty" style="padding-top:48px"><b>'+({active:'Nichts in Arbeit',planned:'Nichts geplant',done:'Noch nichts erledigt'})[UI.pseg]+'</b>'+(UI.pseg==='done'?'':'Tippe oben auf +, um ein Projekt anzulegen.')+'</div>';
+  else h+='<div class="plist">'+L.map(projCard).join('')+'</div>';
+  return h;
+}
+function projSheet(id,pre){
+  const ex=id?S.projects.find(p=>p.id===id):null;
+  const f=ex?JSON.parse(JSON.stringify(ex)):{id:uid(),name:'',desc:'',status:UI.tab==='projekte'&&UI.pseg!=='done'?UI.pseg:'active',color:PCOL[S.projects.length%PCOL.length],due:'',note:'',tasks:[],created:ymdOf(today())};
+  if(!ex&&pre) Object.assign(f,pre);
+  const body=()=>{
+    let b='<div class="shero" style="padding-top:8px">'+pIcon(f.name?f:{name:'?',color:f.color},true)+'</div>';
+    b+='<div class="sec" style="margin-top:14px"><div class="card"><label class="row"><input id="pN" class="inp" placeholder="Projektname, z. B. Neue Webseite" value="'+esc(f.name)+'" maxlength="60"></label><label class="row" style="align-items:flex-start"><textarea id="pD" class="ta" style="padding:0;min-height:60px" placeholder="Worum geht es? (optional)" maxlength="400">'+esc(f.desc)+'</textarea></label></div></div>';
+    b+='<div class="sec"><div class="sh"><span>Status</span></div><div class="segwrap">'+segHTML('st',PSTAT,f.status)+'</div></div>';
+    b+='<div class="sec"><div class="sh"><span>Farbe</span></div><div class="pcols">'+PCOL.map(c=>'<button data-f="col" data-v="'+c+'" class="'+(f.color===c?'on':'')+'" style="background:'+c+'" aria-label="Farbe"></button>').join('')+'</div></div>';
+    b+='<div class="sec"><div class="card">'+dateRowHTML('pZ','Zieldatum',f.due,'optional')+(f.due?'<button class="row tap" data-f="nodue"><div class="main"><div class="t red">Zieldatum entfernen</div></div></button>':'')+'</div></div>';
+    if(!ex) b+='<div class="sec"><div class="sh"><span>Erste Aufgaben</span></div><div class="card"><label class="row" style="align-items:flex-start"><textarea id="pT" class="ta" style="padding:0;min-height:80px" placeholder="Eine Aufgabe pro Zeile (optional)" maxlength="1200"></textarea></label></div></div>';
+    if(ex) b+='<div class="btnrow" style="margin-top:24px"><button class="btn danger" data-f="del">Projekt löschen</button></div>';
+    return b;
+  };
+  const grab=()=>{ const g=i=>document.getElementById(i); if(!g('pN')) return; f.name=g('pN').value.trim(); f.desc=g('pD').value.trim(); };
+  const upd=()=>{ shR.disabled=!f.name; };
+  const rerender=()=>{ grab(); const st=shB.scrollTop; shB.innerHTML=body(); shB.scrollTop=st; bind(); upd(); };
+  const bind=()=>{
+    document.getElementById('pN').addEventListener('input',()=>{ grab(); upd(); });
+    shB.querySelectorAll('[data-f]').forEach(btn=>btn.onclick=e=>{
+      e.preventDefault(); const a=btn.dataset.f, v=btn.dataset.v;
+      if(a==='st') f.status=v;
+      if(a==='col') f.color=v;
+      if(a==='nodue') f.due='';
+      if(a==='del'){ confirmSheet('„'+(f.name||'Projekt')+'“ löschen?','Das Projekt wird mit allen Aufgaben entfernt.','Löschen',()=>{ S.projects=S.projects.filter(p=>p.id!==f.id); save(); toast('Gelöscht'); render(); }); return; }
+      const t=document.getElementById('pT'), tv=t?t.value:''; rerender(); const t2=document.getElementById('pT'); if(t2) t2.value=tv;
+    });
+    document.getElementById('pZ').addEventListener('change',e=>{ f.due=e.target.value||''; const t=document.getElementById('pT'), tv=t?t.value:''; rerender(); const t2=document.getElementById('pT'); if(t2) t2.value=tv; });
+  };
+  openSheet({title:ex?'Projekt':'Neues Projekt',right:ex?'Sichern':'Anlegen',body:body(),onRight:()=>{
+    grab(); if(!f.name){ toast('Bitte einen Namen eingeben'); return; }
+    const t=document.getElementById('pT');
+    if(t) t.value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,40).forEach(x=>f.tasks.push({id:uid(),t:x,done:false,due:''}));
+    f.updated=new Date().toISOString();
+    if(ex) Object.assign(ex,f); else { S.projects.push(f); UI.pseg=f.status; }
+    save(); toast(ex?'Gespeichert':'Projekt angelegt');
+    if(ex) projDetail(f.id); else { closeSheet(); render(); }
+  },init:()=>{ sh.querySelector('.sheet').classList.add('tall'); bind(); upd(); if(!ex) setTimeout(()=>{ const a=document.getElementById('pN'); a&&a.focus(); },400); }});
+}
+let pNewDue='';
+function projDetail(id){
+  const p=S.projects.find(x=>x.id===id); if(!p) return;
+  const body=()=>{
+    const i=pInfo(p), st=PSTAT.find(s=>s.v===p.status)||PSTAT[0];
+    let b='<div class="shero" style="padding-top:6px">'+pIcon(p,true)+'<div class="sh-t">'+esc(p.name)+'</div>'+(p.desc?'<div class="sh-s note" style="padding:0 20px">'+esc(p.desc)+'</div>':'')+
+      '<span class="pill '+(p.status==='done'?'g':p.status==='active'?'b':'o')+'">'+st.n+(i.due?' · Ziel '+(i.over?'überschritten':rel(i.due)):'')+'</span></div>';
+    if(i.total) b+='<div style="margin:18px 32px 0"><div class="mini2"><i style="width:'+i.pct+'%;background:'+(p.color||PCOL[0])+'"></i></div><div class="sf" style="padding:6px 0 0;text-align:center">'+i.done+' von '+i.total+' Aufgaben erledigt · '+i.pct+' %</div></div>';
+    b+='<div class="sec" style="margin-top:20px"><div class="sh"><span>Aufgaben</span></div><div class="card ptasks">';
+    const T=(p.tasks||[]).slice().sort((a,c)=>(a.done-c.done)||((a.due||'9999').localeCompare(c.due||'9999')));
+    b+=T.map(t=>{ const d=t.due?parseYmd(t.due):null, over=d&&!t.done&&diffDays(today(),d)<0;
+      return '<div class="row'+(t.done?' done':'')+'"><button class="ck'+(t.done?' paid':'')+'" data-tk="'+t.id+'" aria-label="Abhaken">'+ICK+'</button><div class="main"><div class="t" style="white-space:normal">'+esc(t.t)+'</div>'+(d?'<div class="s'+(over?' red':'')+'">'+(t.done?dateStr(d):rel(d).replace(/^am /,'')+' · '+dateStr(d))+'</div>':'')+'</div><button class="xbtn" data-tx="'+t.id+'" aria-label="Aufgabe löschen">✕</button></div>'; }).join('');
+    b+='<div class="row padd"><span class="ck" style="opacity:.5"></span><input id="tN" class="inp" placeholder="Neue Aufgabe …" maxlength="120" enterkeyhint="done"><label class="pdate'+(pNewDue?' on':'')+'" aria-label="Datum">'+(pNewDue?esc(dateStr(parseYmd(pNewDue))):IC.ev)+'<input type="date" class="dpick" id="tD" value="'+esc(pNewDue)+'"></label><button class="paddb" id="tA" aria-label="Hinzufügen">'+SEND.replace('M12 19V5M6 11l6-6 6 6','M12 5v14M5 12h14')+'</button></div>';
+    b+='</div>'+(T.length?'':'<div class="sf">Lege Schritte an, die du abhaken kannst. Aufgaben mit Datum erscheinen auch auf der Startseite.</div>')+'</div>';
+    b+=sec('Notizen','<textarea id="pNo" class="ta" placeholder="Ideen, Links, Kontakte …" maxlength="3000">'+esc(p.note||'')+'</textarea>');
+    b+='<div class="sec"><div class="sh"><span>Status</span></div><div class="segwrap">'+segHTML('pst',PSTAT,p.status)+'</div></div>';
+    b+='<div class="btnrow" style="margin-top:20px"><button class="btn plain" id="pE">Bearbeiten</button></div>';
+    return b;
+  };
+  const saveNote=()=>{ const n=document.getElementById('pNo'); if(n&&n.value!==(p.note||'')){ p.note=n.value; p.updated=new Date().toISOString(); save(); } };
+  const rerender=()=>{ saveNote(); const st=shB.scrollTop; shB.innerHTML=body(); shB.scrollTop=st; bind(); };
+  const add=()=>{ const n=document.getElementById('tN'); const v=n.value.trim(); if(!v) return; p.tasks=p.tasks||[]; p.tasks.push({id:uid(),t:v,done:false,due:pNewDue||''}); pNewDue=''; p.updated=new Date().toISOString(); if(p.status==='planned'&&false) p.status='active'; save(); render(); rerender(); setTimeout(()=>{ const x=document.getElementById('tN'); x&&x.focus(); },50); };
+  const bind=()=>{
+    shB.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{ const t=p.tasks.find(x=>x.id===b.dataset.tk); if(!t) return; t.done=!t.done; t.doneAt=t.done?ymdOf(today()):''; p.updated=new Date().toISOString(); vib(); save(); render(); rerender(); const i=pInfo(p); if(t.done&&i.total&&i.done===i.total&&p.status!=='done') toast('Alle Aufgaben erledigt – Projekt abschließen?'); });
+    shB.querySelectorAll('[data-tx]').forEach(b=>b.onclick=()=>{ p.tasks=p.tasks.filter(x=>x.id!==b.dataset.tx); save(); render(); rerender(); });
+    shB.querySelectorAll('[data-f=pst]').forEach(b=>b.onclick=e=>{ e.preventDefault(); p.status=b.dataset.v; p.updated=new Date().toISOString(); save(); UI.pseg=p.status; render(); rerender(); toast(p.status==='done'?'Projekt erledigt':p.status==='active'?'Projekt ist aktiv':'Projekt ist geplant'); });
+    document.getElementById('tA').onclick=add;
+    const tn=document.getElementById('tN'); tn.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); add(); } });
+    document.getElementById('tD').addEventListener('change',e=>{ pNewDue=e.target.value||''; const v=document.getElementById('tN').value; rerender(); document.getElementById('tN').value=v; });
+    document.getElementById('pE').onclick=()=>{ saveNote(); projSheet(p.id); };
+  };
+  pNewDue='';
+  openSheet({title:'',left:'Schließen',onLeft:()=>{ saveNote(); closeSheet(); render(); },body:body(),init:()=>{ sh.querySelector('.sheet').classList.add('tall'); bind(); }});
+}
+/* Aufgaben mit Datum für die Startseite */
+function taskOccs(d){
+  const out=[]; S.projects.forEach(p=>{ if(p.status==='done') return; (p.tasks||[]).forEach(t=>{ if(!t.done&&t.due&&diffDays(parseYmd(t.due),d)===0) out.push({p,t}); }); });
+  return out;
+}
+function taskRow(o){
+  return '<div class="row"><button class="ck" data-act="tdone" data-p="'+o.p.id+'" data-t="'+o.t.id+'" aria-label="Abhaken">'+ICK+'</button><button class="main" data-act="proj" data-id="'+o.p.id+'" style="text-align:left"><div class="t">'+esc(o.t.t)+'</div><div class="s"><span class="pdot sm" style="background:'+(o.p.color||PCOL[0])+'"></span>'+esc(o.p.name)+'</div></button></div>';
+}
+function overdueTasks(){ const t=today(), out=[]; S.projects.forEach(p=>{ if(p.status==='done') return; (p.tasks||[]).forEach(x=>{ if(!x.done&&x.due&&diffDays(t,parseYmd(x.due))<0) out.push({p,t:x}); }); }); return out; }
 
 /* ================= Bildschirm: Einstellungen ================= */
 function vEinstellungen(){
@@ -866,7 +1011,8 @@ function vEinstellungen(){
 /* ================= Rendern ================= */
 function render(){
   applyTheme();
-  const v={heute:vHeute,kalender:vKalender,geld:vGeld,schulden:vSchulden,einstellungen:vEinstellungen}[UI.tab]||vHeute;
+  if(UI.tab==='schulden'){ UI.tab='geld'; UI.geld='debt'; }
+  const v={heute:vHeute,kalender:vKalender,geld:vGeld,projekte:vProjekte,einstellungen:vEinstellungen}[UI.tab]||vHeute;
   app.innerHTML='<div class="screen wrap">'+v()+'<div style="height:24px"></div></div>';
   document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===UI.tab));
   onScroll();
@@ -957,13 +1103,13 @@ function rangeDays(){ const H=S.settings.home, n=H.n, t=today();
   const months=H.u==='m'?n:n*12; return diffDays(t,new Date(t.getFullYear(),t.getMonth()+months,t.getDate())); }
 const unitName = (u,n) => { const x=UNITS.find(k=>k.u===u)||UNITS[1]; return n===1?x.one:x.many; };
 const rangeName = () => S.settings.home.n+' '+unitName(S.settings.home.u,S.settings.home.n);
-const HOMEK=[['ev','Termine','#007AFF'],['pay','Zahlungen','#FF9500'],['inc','Einnahmen','#34C759'],['debt','Schulden','#5856D6']];
+const HOMEK=[['ev','Termine','#007AFF'],['task','Aufgaben','#AF52DE'],['pay','Zahlungen','#FF9500'],['inc','Einnahmen','#34C759'],['debt','Schulden','#5856D6']];
 function homeSheet(){
   const H=S.settings.home;
   const nums=Array.from({length:30},(_,i)=>String(i+1));
   const body=()=>'<div class="sec" style="margin-top:10px"><div class="sh"><span>Vorschau</span></div><div class="card"><div class="row"><div class="main"><div class="t">Wie weit voraus</div></div><div class="val" id="hWv" style="color:var(--blue)">'+rangeName()+'</div></div>'+
     '<div class="wheel open w2" id="hW"><div class="band"></div><div class="wl" id="hN">'+nums.map((x,i)=>'<div'+(i+1===H.n?' class="on"':'')+'>'+x+'</div>').join('')+'</div><div class="wl" id="hU">'+UNITS.map(k=>'<div'+(k.u===H.u?' class="on"':'')+'>'+(H.n===1?k.one:k.many)+'</div>').join('')+'</div></div></div><div class="sf">Links die Zahl, rechts Tage, Wochen, Monate oder Jahre – z. B. 5 Wochen oder 10 Tage. Höchstens 5 Jahre.</div></div>'+
-    '<div class="sec"><div class="sh"><span>Anzeigen</span></div><div class="card">'+HOMEK.map(([k,n,c])=>'<button class="row ind" data-hk="'+k+'"><span class="cicon" style="background:'+c+'">'+IC[k==='pay'?'cost':k]+'</span><div class="main"><div class="t">'+n+'</div></div><span class="sw'+(H[k]?' on':'')+'"></span></button>').join('')+'</div><div class="sf">Schalte z. B. Zahlungen aus, wenn du auf der Startseite nur Termine sehen willst. In Kalender und Geld bleibt alles sichtbar.</div></div>';
+    '<div class="sec"><div class="sh"><span>Anzeigen</span></div><div class="card">'+HOMEK.map(([k,n,c])=>'<button class="row ind" data-hk="'+k+'"><span class="cicon" style="background:'+c+'">'+IC[k==='pay'?'cost':k==='task'?'proj':k]+'</span><div class="main"><div class="t">'+n+'</div></div><span class="sw'+(H[k]?' on':'')+'"></span></button>').join('')+'</div><div class="sf">Schalte z. B. Zahlungen aus, wenn du auf der Startseite nur Termine sehen willst. In Kalender und Geld bleibt alles sichtbar.</div></div>';
   openSheet({title:'Startseite',left:'Schließen',right:'Fertig',onRight:()=>{ closeSheet(); render(); },onLeft:()=>{ closeSheet(); render(); },body:body(),init:()=>{
     const bind=()=>{
       const wn=shB.querySelector('#hN'), wu=shB.querySelector('#hU'), R=36;
@@ -1157,6 +1303,9 @@ function aiContext(){
   const D=S.debts.filter(d=>!dInfo(d).done);
   D.forEach(d=>{ const i=dInfo(d); L.push('- '+(d.dir==='owe'?'Du schuldest '+d.person:d.person+' schuldet dir')+' '+eur(i.rest)+(d.title?' ('+d.title+')':'')+(i.due?', fällig '+d2(i.due)+(i.over?' – ÜBERFÄLLIG':''):'')); });
   if(!D.length) L.push('- keine');
+  L.push('','PROJEKTE:');
+  S.projects.filter(p=>p.status!=='done').forEach(p=>{ const i=pInfo(p); L.push('- '+p.name+' ('+(p.status==='active'?'aktiv':'geplant')+(i.total?', '+i.done+'/'+i.total+' Aufgaben erledigt':'')+(p.due?', Ziel '+p.due:'')+')'+(i.open.length?': offen: '+i.open.slice(0,6).map(t=>t.t+(t.due?' (bis '+t.due+')':'')).join('; '):'')); });
+  if(!S.projects.some(p=>p.status!=='done')) L.push('- keine');
   let s=L.join('\n'); if(s.length>7000) s=s.slice(0,7000)+'\n…';
   return s;
 }
@@ -1584,7 +1733,7 @@ setInterval(()=>{ if(V.open&&V.state==='speak'){ const t=Date.now()/1000; docume
 
 /* --- Auswahl „Neu“ --- */
 function chooser(which){
-  const opts=[['ev','Termin','Mit Erinnerung','#007AFF'],['inc','Einnahme','Einmalig oder regelmäßig','#34C759'],['cost','Fixkosten','Miete, Strom, Abos …','#FF9500'],['debt','Schulden','Wer wem was schuldet','#5856D6']]
+  const opts=[['ev','Termin','Mit Erinnerung','#007AFF'],['proj','Projekt','Woran du arbeitest oder was du vorhast','#AF52DE'],['inc','Einnahme','Einmalig oder regelmäßig','#34C759'],['cost','Fixkosten','Miete, Strom, Abos …','#FF9500'],['debt','Schulden','Wer wem was schuldet','#5856D6']]
     .filter(o=>which==='all'||(which==='money'&&(o[0]==='inc'||o[0]==='cost')));
   let q=null, forced=null;
   const preview=()=>{
@@ -1622,7 +1771,7 @@ function retype(txt,type){
   if(q.type!==type){ q=parseQuick(txt); q.type=type; if(type==='ev'&&q.d&&!q.d.date){ q=parseQuick(txt+' heute'); } }
   return q;
 }
-function newItem(w){ /* manuell */  if(w==='ev') evSheet(null); else if(w==='inc') incSheet(null); else if(w==='cost') editSheet(null); else if(w==='debt') debtSheet(null); else chooser(w); }
+function newItem(w){ /* manuell */  if(w==='proj') projSheet(null); else if(w==='ev') evSheet(null); else if(w==='inc') incSheet(null); else if(w==='cost') editSheet(null); else if(w==='debt') debtSheet(null); else chooser(w); }
 
 /* --- Fixkosten --- */
 function findOcc(k){ const [id,ym]=k.split('|'); const c=S.costs.find(x=>x.id===id); return c?occ(c,ym):null; }
@@ -1950,7 +2099,7 @@ app.addEventListener('click',async e=>{
   const a=b.dataset.act;
   if(a==='prevm'||a==='nextm'){ UI.ym=idxYm(ymIdx(UI.ym)+(a==='prevm'?-1:1)); UI.sel=UI.ym===ymOf(today())?today().getDate():1; render(); }
   else if(a==='thism'){ UI.ym=ymOf(today()); UI.sel=today().getDate(); render(); }
-  else if(a==='tab'){ UI.tab=b.dataset.t; if(UI.tab==='geld') UI.geld='monat'; UI.ym=ymOf(today()); UI.sel=today().getDate(); scrollTo(0,0); render(); }
+  else if(a==='tab'){ UI.tab=b.dataset.t; if(UI.tab==='schulden'){ UI.tab='geld'; UI.geld='debt'; } if(UI.tab==='geld') UI.geld='monat'; UI.ym=ymOf(today()); UI.sel=today().getDate(); scrollTo(0,0); render(); }
   else if(a==='toggle') toggle(b.dataset.k);
   else if(a==='occ') occSheet(b.dataset.k);
   else if(a==='incocc') incOccSheet(b.dataset.k);
@@ -1960,6 +2109,9 @@ app.addEventListener('click',async e=>{
   else if(a==='new') newItem(b.dataset.w);
   else if(a==='edit') editSheet(b.dataset.id);
   else if(a==='homeset') homeSheet();
+  else if(a==='proj') projDetail(b.dataset.id);
+  else if(a==='pseg'){ UI.pseg=b.dataset.v; render(); }
+  else if(a==='tdone'){ const p=S.projects.find(x=>x.id===b.dataset.p), t=p&&(p.tasks||[]).find(x=>x.id===b.dataset.t); if(t){ t.done=true; t.doneAt=ymdOf(today()); save(); vib(); toast('Erledigt: '+t.t); render(); } }
   else if(a==='ai') aiChat();
   else if(a==='aisetup') aiSetupSheet();
   else if(a==='selday'){ UI.sel=+b.dataset.d; render(); }
