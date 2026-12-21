@@ -306,17 +306,10 @@ html.dark #toast{background:rgba(60,60,64,.92)}
 .aigo{width:44px;height:44px;border-radius:22px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
 .aigo svg{width:22px;height:22px}.aigo[disabled]{opacity:.35}.aigo.stop{background:var(--text);color:var(--bg)}
 :root{--lvl:0}
-/* Kugel */
-.orb{position:relative;border-radius:50%;display:block;flex:none;background:radial-gradient(circle at 35% 30%,#fff 0,rgba(255,255,255,.0) 32%),conic-gradient(from 0deg,#0A84FF,#5E5CE6,#BF5AF2,#FF375F,#FF9F0A,#30D158,#64D2FF,#0A84FF);box-shadow:0 8px 30px rgba(94,92,230,.35)}
-.orb i{position:absolute;inset:8%;border-radius:50%;mix-blend-mode:screen;filter:blur(6px);opacity:.85}
-.orb i:nth-child(1){background:radial-gradient(circle at 30% 70%,#64D2FF,transparent 60%);animation:orbA 6s linear infinite}
-.orb i:nth-child(2){background:radial-gradient(circle at 70% 30%,#FF375F,transparent 60%);animation:orbA 8s linear infinite reverse}
-.orb i:nth-child(3){background:radial-gradient(circle at 50% 50%,#BF5AF2,transparent 55%);animation:orbB 5s ease-in-out infinite}
-@keyframes orbA{to{transform:rotate(360deg)}}
-@keyframes orbB{50%{transform:scale(.7)}}
-.orb.small{width:44px;height:44px;margin:-14px auto 0;box-shadow:0 4px 14px rgba(94,92,230,.45),0 0 0 4px var(--bg)}
-.orbtab{flex:0 0 64px!important;justify-content:flex-start;padding-top:0}
-.orbtab:active .orb{transform:scale(.92)}
+.aitab{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#0A84FF,#5E5CE6 45%,#BF5AF2 80%,#FF375F)}
+.aitab svg{width:19px;height:19px}
+.orbtab{color:var(--text)!important}
+.orbtab:active .aitab{transform:scale(.9)}
 /* Vollbild */
 #voice{position:fixed;inset:0;z-index:70;display:none;flex-direction:column;background:var(--bg);opacity:0;transition:opacity .3s;padding-top:var(--st);padding-bottom:var(--sb)}
 #voice.on{display:flex}#voice.show{opacity:1}
@@ -330,12 +323,20 @@ html.dark #voice{background:#000}
 .vuser{align-self:flex-end;max-width:85%;font-size:17px;color:var(--sub);text-align:right;line-height:1.35}
 .vans{font-family:"InterDisplayApp","InterApp",sans-serif;font-size:26px;font-weight:600;letter-spacing:-.015em;line-height:1.25;animation:fadeIn .25s ease}
 .vcard{margin:4px -6px 0}
-.vbottom{display:flex;flex-direction:column;align-items:center;gap:14px;padding:12px 0 28px}
-.orb.big{width:118px;height:118px;transition:transform .12s ease-out;transform:scale(calc(1 + var(--lvl)*.28))}
-#voice[data-st=idle] .orb.big{animation:breathe 3.2s ease-in-out infinite}
-#voice[data-st=think] .orb.big{animation:breathe 1s ease-in-out infinite}
-#voice[data-st=think] .orb.big i{animation-duration:1.4s}
-@keyframes breathe{50%{transform:scale(.93)}}
+.vbottom{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 0 26px}
+.vwave{display:flex;align-items:center;justify-content:center;gap:5px;height:44px}
+.vwave i{width:5px;border-radius:3px;height:6px;background:linear-gradient(#5E5CE6,#BF5AF2);opacity:.25;transition:height .12s,opacity .3s}
+#voice[data-st=listen] .vwave i,#voice[data-st=speak] .vwave i{opacity:1;height:calc(6px + var(--lvl)*var(--f)*38px)}
+#voice[data-st=think] .vwave i{opacity:.8;animation:wv 1s ease-in-out infinite}
+.vwave i:nth-child(1){--f:.45;animation-delay:0s}.vwave i:nth-child(2){--f:.7;animation-delay:.1s}.vwave i:nth-child(3){--f:.9;animation-delay:.2s}.vwave i:nth-child(4){--f:1;animation-delay:.3s}.vwave i:nth-child(5){--f:.85;animation-delay:.4s}.vwave i:nth-child(6){--f:.65;animation-delay:.5s}.vwave i:nth-child(7){--f:.4;animation-delay:.6s}
+@keyframes wv{50%{height:22px}}
+.vbtn{width:68px;height:68px;border-radius:34px;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#0A84FF,#5E5CE6 55%,#BF5AF2);box-shadow:0 6px 20px rgba(94,92,230,.35);transition:transform .15s,background .3s}
+.vbtn:active{transform:scale(.92)}
+.vbtn .vi{display:none}.vbtn svg{width:28px;height:28px}
+#voice[data-st=idle] .vmic{display:flex}
+#voice[data-st=listen] .vstop,#voice[data-st=speak] .vstop{display:flex}
+#voice[data-st=listen] .vbtn{background:#FF3B30;box-shadow:0 6px 20px rgba(255,59,48,.35)}
+#voice[data-st=think] .vspin{display:block;width:26px;height:26px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .8s linear infinite}
 .vst{font-size:15px;color:var(--sub);min-height:20px}
 /* Leuchten am Rand wie bei Apple */
 .vglow{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .5s;z-index:1}
@@ -352,7 +353,7 @@ html.dark #voice{background:#000}
 <nav class="tabbar" id="tabbar">
   <button data-tab="heute" class="on"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 14 4.5l9.5 8"/><path d="M7 10.5V23h14V10.5"/><path d="M12 23v-6h4v6"/></svg>Heute</button>
   <button data-tab="kalender"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="20" height="18" rx="3.5"/><path d="M4 11h20M9.5 3.5v4M18.5 3.5v4"/><circle cx="10" cy="16" r=".6" fill="currentColor"/><circle cx="14" cy="16" r=".6" fill="currentColor"/><circle cx="18" cy="16" r=".6" fill="currentColor"/><circle cx="10" cy="19.5" r=".6" fill="currentColor"/><circle cx="14" cy="19.5" r=".6" fill="currentColor"/></svg>Kalender</button>
-  <button class="orbtab" id="orbTab" aria-label="KI-Assistent – sprechen"><span class="orb small"><i></i><i></i><i></i></span></button>
+  <button class="orbtab" id="orbTab" aria-label="KI-Assistent – sprechen"><span class="aitab"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c.4 3.9 1.7 6 5.6 7.2l1.9.5-1.9.5c-3.9 1.2-5.2 3.3-5.6 7.2-.4-3.9-1.7-6-5.6-7.2l-1.9-.5 1.9-.5c3.9-1.2 5.2-3.3 5.6-7.2zM19 15.5c.2 1.6.8 2.4 2.4 2.8-1.6.4-2.2 1.2-2.4 2.8-.2-1.6-.8-2.4-2.4-2.8 1.6-.4 2.2-1.2 2.4-2.8z"/></svg></span>KI</button>
   <button data-tab="geld"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="20" height="16" rx="3.5"/><path d="M4 11h20M9 16h4"/></svg>Geld</button>
   <button data-tab="schulden"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.5h17M18 5.5l4 4-4 4"/><path d="M23 18.5H6M10 14.5l-4 4 4 4"/></svg>Schulden</button>
   <button data-tab="einstellungen"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="14" r="3.4"/><path d="M14 3.5v2.6M14 21.9v2.6M24.5 14h-2.6M6.1 14H3.5M21.4 6.6l-1.8 1.8M8.4 19.6l-1.8 1.8M21.4 21.4l-1.8-1.8M8.4 8.4L6.6 6.6"/></svg>Mehr</button>
@@ -363,7 +364,7 @@ html.dark #voice{background:#000}
   <div class="vglow"><i></i><i></i></div>
   <div class="vtop"><button id="vX" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><button id="vK" aria-label="Zum Text-Chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M8 14h8"/></svg></button></div>
   <div class="vtxt" id="vTxt"></div>
-  <div class="vbottom"><button class="orb big" id="vOrb" aria-label="Sprechen"><i></i><i></i><i></i></button><div class="vst" id="vSt">Tippe auf die Kugel und sprich</div></div>
+  <div class="vbottom"><div class="vwave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="vst" id="vSt">Tippe auf das Mikrofon und sprich</div><button class="vbtn" id="vOrb" aria-label="Sprechen"><span class="vi vmic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span><span class="vi vstop"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2.5"/></svg></span><span class="vi vspin"></span></button></div>
 </div>
 
 <script>
@@ -450,14 +451,14 @@ function sampleData(){
       {id:uid(),dir:'owed',person:'Markus',title:'Konzertkarte',amount:65,date:ymdOf(addDays(t,-12)),due:ymdOf(addDays(t,3)),note:'',payments:[],done:false},
       {id:uid(),dir:'owe',person:'Sandra',title:'Umzug geliehen',amount:300,date:ymdOf(addDays(t,-40)),due:'',note:'',payments:[{id:uid(),date:ymdOf(addDays(t,-10)),amount:100}],done:false}
     ],
-    settings:{autoPaid:true,theme:'auto',notif:false,payRemind:'1',remindTime:'09:00',debtRemind:true,home:{n:6,u:'w',ev:true,pay:true,inc:true,debt:true},ai:{model:'e2b',accel:'auto',speak:false}}};
+    settings:{autoPaid:true,theme:'auto',notif:false,payRemind:'1',remindTime:'09:00',debtRemind:true,home:{n:6,u:'w',ev:true,pay:true,inc:true,debt:true},ai:{model:'e2b',accel:'auto',speak:false,place:'Wien'}}};
   out.costs.forEach(c=>{ for(let k=ymIdx(c.start);k<ci;k++){ const ym=idxYm(k); if(occursIn(c,ym)) pays[c.id+'|'+ym]={s:'paid',d:ym+'-'+pad(Math.min(c.day,28))}; } });
   return out;
 }
 function migrate(d){
   d.pays=d.pays||{}; d.incPays=d.incPays||{}; d.costs=d.costs||[]; d.events=d.events||[]; d.debts=d.debts||[];
   d.settings=Object.assign({autoPaid:true,theme:'auto',notif:false,payRemind:'1',remindTime:'09:00',debtRemind:true}, d.settings||{});
-  d.settings.ai=Object.assign({model:'e2b',accel:'auto',speak:false}, d.settings.ai||{});
+  d.settings.ai=Object.assign({model:'e2b',accel:'auto',speak:false,place:'Wien'}, d.settings.ai||{});
   d.settings.home=Object.assign({n:6,u:'w',ev:true,pay:true,inc:true,debt:true}, d.settings.home||{});
   if(d.settings.home.range!=null){ const m={7:[1,'w'],14:[2,'w'],21:[3,'w'],42:[6,'w'],31:[1,'m'],61:[2,'m'],92:[3,'m'],183:[6,'m'],366:[1,'y'],731:[2,'y'],1096:[3,'y']}[d.settings.home.range]||[6,'w']; d.settings.home.n=m[0]; d.settings.home.u=m[1]; delete d.settings.home.range; }
   if(!Array.isArray(d.incomes)){
@@ -1171,11 +1172,14 @@ function aiSystem(){
   'AKTION: {"typ":"rechnung","name":"Stromrechnung","betrag":120,"faellig":"2027-01-15"}\n'+
   'AKTION: {"typ":"schulden","richtung":"schuldet_mir","person":"Markus","betrag":40,"wofuer":"Essen","faellig":null}\n'+
   'Werte: art = persoenlich, telefon oder online. wiederholen = nie, woche, monat oder jahr. wie_oft = einmalig, woche, 2wochen oder monat. intervall = monat, quartal, halbjahr oder jahr. zahlungsart = abbuchung oder ueberweisung. richtung = schuldet_mir oder ich_schulde.\n'+
+  'INTERNET-SUCHE: Wenn der Nutzer Infos über eine Firma, ein Geschäft, eine Praxis, eine Behörde oder einen Ort braucht (Telefonnummer, Öffnungszeiten, Adresse), schreib nur eine einzige Zeile und sonst nichts: SUCHE: {"was":"Siemens","ort":"'+(aiSet().place||'Wien')+'"} – du bekommst dann das Ergebnis und antwortest danach. Ohne anderen Ort nimm „'+(aiSet().place||'Wien')+'“.\n'+
   'Datum immer als JJJJ-MM-TT (nimm den KALENDER oben), Uhrzeit als HH:MM. Wenn eine wichtige Angabe fehlt (z. B. der Betrag), frag nach und schreib keine AKTION. Schreib AKTION nur, wenn der Nutzer wirklich etwas eintragen will. Du kannst nichts löschen oder ändern – sag dem Nutzer dann, wo er das in der App macht.';
 }
 
 /* --- AKTION aus der Antwort lesen --- */
 function aiSplit(txt){
+  const si=txt.search(/SUCHE\s*:/i);
+  if(si>=0){ const rest=txt.slice(si), a=rest.indexOf('{'), b=rest.indexOf('}'); let s=null; if(a>=0&&b>a){ try{ s=JSON.parse(rest.slice(a,b+1)); }catch(e){} } return {text:txt.slice(0,si).trim(), act:null, partial:true, search:s, searching:true}; }
   const i=txt.search(/AKTION\s*:/i);
   if(i<0) return {text:txt.trim(), act:null, partial:false};
   const before=txt.slice(0,i).replace(/```(json)?\s*$/i,'').trim();
@@ -1238,6 +1242,7 @@ function aiSetupSheet(){
     b+='</div>'+(!m.ready&&!m.downloading&&!enough?'<div class="sf red">Zu wenig Speicher frei ('+gb(I.free||0)+'). Bitte etwas Platz schaffen.</div>':'')+'</div>';
     if(!m.ready&&!m.downloading) b+='<div class="btnrow"><button class="btn primary" data-f="aidl"'+(enough?'':' disabled style="opacity:.4"')+'>Herunterladen ('+gb(AIM[A.model].size)+')</button></div>';
     if(m.ready) b+='<div class="btnrow"><button class="btn primary" data-f="aiopen">KI öffnen</button></div>';
+    b+='<div class="sec"><div class="sh"><span>Internet-Suche</span></div><div class="card"><label class="row"><div class="main"><div class="t">Ort für Suchen</div></div><input id="aiPl" class="inp r" style="width:150px" maxlength="40" placeholder="Wien" value="'+esc(A.place||'')+'"></label></div><div class="sf">Sag z. B. „Such mir die Nummer von Siemens und mach mir morgen einen Anruf-Termin ab Öffnung“. Braucht Internet, gesucht wird über OpenStreetMap.</div></div>';
     b+='<div class="sec"><div class="sh"><span>Beschleunigung</span></div><div class="segwrap">'+segHTML('aiacc',[{v:'auto',n:'Automatisch'},{v:'gpu',n:'Grafik (GPU)'},{v:'cpu',n:'Prozessor'}],A.accel)+'</div><div class="sf">Automatisch nutzt die Grafikeinheit, wenn das Handy es kann – sonst den Prozessor.</div></div>';
     b+='<div class="sec"><div class="card"><button class="row" data-f="aispeak"><div class="main"><div class="t">Antworten vorlesen</div></div><span class="sw'+(A.speak?' on':'')+'"></span></button></div>'+
       (I.tts===-1?'<div class="sf orange">Auf dem Handy ist keine deutsche Sprachausgabe eingerichtet. Installiere eine Sprachausgabe-App (z. B. RHVoice aus F-Droid) und wähle sie in den Android-Einstellungen unter „Sprachausgabe“.</div>':'<div class="sf">Nutzt die Sprachausgabe des Handys.</div>')+'</div>';
@@ -1257,6 +1262,7 @@ function aiSetupSheet(){
     }catch(e){}
   };
   const bind=()=>{
+    const pl=document.getElementById('aiPl'); if(pl) pl.addEventListener('change',()=>{ aiSet().place=pl.value.trim(); AI.dirty=true; save(); });
     shB.querySelectorAll('[data-f]').forEach(btn=>btn.onclick=e=>{
       e.preventDefault(); const a=btn.dataset.f, v=btn.dataset.v, A=aiSet();
       if(a==='aim'){ A.model=v; save(); }
@@ -1283,7 +1289,7 @@ function aiChat(){
   const A=aiSet(), m=aiModel(A.model);
   if(!m.ready){ aiSetupSheet(); return; }
   AI.msgs=AI.msgs.slice(-30);
-  const sugg=['Was habe ich morgen?','Was muss ich diesen Monat noch zahlen?','Wer schuldet mir Geld?','Trag Freitag 10 Uhr Zahnarzt ein'];
+  const sugg=['Was habe ich morgen?','Was muss ich diesen Monat noch zahlen?','Wer schuldet mir Geld?','Such die Nummer von Siemens und trag mir morgen einen Anruf ab Öffnung ein'];
   openSheet({title:'KI-Assistent',left:'Schließen',right:'Neu',onLeft:()=>{ aiStopAll(); closeSheet(); render(); },onRight:()=>{ aiStopAll(); AI.msgs=[]; AI.dirty=true; aiDraw(); },
     body:'<div id="aiMsgs" class="aimsgs"></div><div class="aibar"><div class="aiin"><textarea id="aiT" rows="1" placeholder="Frag mich etwas …" maxlength="600"></textarea><button id="aiMic" class="aimic" aria-label="Sprechen">'+MIC+'</button></div><button id="aiGo" class="aigo" aria-label="Senden">'+SEND+'</button></div>',
     init:()=>{
@@ -1327,6 +1333,7 @@ function aiDraw(){
   AI.msgs.forEach((m,i)=>{
     if(m.r==='u') h+='<div class="aiu">'+(m.voice?'<span class="aiv">'+MIC+'</span>':'')+esc(m.t)+'</div>';
     else if(m.r==='sys') h+='<div class="aisys">'+esc(m.t)+'</div>';
+    else if(m.r==='web') h+=webCard(m.res)||'<div class="aisys">'+esc(m.res&&m.res.ok?'Nichts gefunden':'Suche fehlgeschlagen: '+((m.res&&m.res.fehler)||''))+'</div>';
     else {
       h+='<div class="aia">'+(m.t?esc(m.t).replace(/\n/g,'<br>'):'')+(m.live?'<span class="aicur"></span>':'')+'</div>';
       if(m.q){
@@ -1376,6 +1383,17 @@ window.onAiChunk=s=>{
 };
 window.onAiDone=()=>{
   const m=aiLive(); AI.streaming=false;
+  if(m){ const r0=aiShown(AI.buf);
+    if(r0.search&&r0.search.was&&!AI.followUp){
+      m.live=false; m.t=''; AI.msgs.pop();
+      const w=String(r0.search.was), o=String(r0.search.ort||aiSet().place||'');
+      AI.msgs.push({r:'sys',t:'Suche im Internet nach „'+w+(o?' '+o:'')+'“ …'});
+      if(V.open){ V.answer=''; V.user=V.user||''; vDraw(); vSet('think'); const st=vEl('vSt'); if(st) st.textContent='Suche im Internet …'; }
+      aiDraw(); try{ Android.webSearch(w,o); }catch(e){ window.onWebResult(JSON.stringify({ok:false,fehler:'Suche nicht verfügbar'})); }
+      return;
+    }
+  }
+  AI.followUp=false;
   if(m){
     const r=aiShown(AI.buf); m.live=false; m.t=r.text||(r.act?'':'(keine Antwort)');
     if(r.act){ const q=aiToQ(r.act); if(q){ m.q=q; if(!m.t) m.t='Soll ich das so eintragen?'; } }
@@ -1405,6 +1423,54 @@ function aiRecBegin(){
 window.onAiMicPerm=ok=>{ if(V.open){ if(ok) vListen(); else toast('Ohne Mikrofon-Erlaubnis geht Sprechen nicht'); return; } if(ok) aiRecBegin(); else toast('Ohne Mikrofon-Erlaubnis geht Sprechen nicht'); };
 window.onAiLevel=v=>{ vOnLevel(v); const e=document.getElementById('aiLvl'); if(e) e.style.transform='scale('+(1+v*1.6)+')'; const mic=document.getElementById('aiMic'); if(mic) mic.style.boxShadow='0 0 0 '+Math.round(v*10)+'px rgba(255,59,48,.25)'; };
 
+/* --- Internet-Suche: Öffnungszeiten lesen (OpenStreetMap-Format) --- */
+const OHD={Su:0,Mo:1,Tu:2,We:3,Th:4,Fr:5,Sa:6};
+function ohDay(oh, d){
+  if(!oh) return null; oh=String(oh).trim();
+  if(/24\s*\/\s*7/.test(oh)) return [['00:00','24:00']];
+  const wd=d.getDay(); let res=null, known=false;
+  oh.split(/\s*;\s*/).forEach(rule=>{
+    if(!rule) return;
+    const m=rule.match(/^((?:(?:Mo|Tu|We|Th|Fr|Sa|Su|PH)(?:\s*-\s*(?:Mo|Tu|We|Th|Fr|Sa|Su))?\s*,?\s*)+)(.*)$/);
+    const dp=m?m[1]:'Mo-Su', rest=m?m[2]:rule;
+    let hit=false;
+    dp.split(',').forEach(p=>{ const r=p.trim().match(/^(Mo|Tu|We|Th|Fr|Sa|Su)(?:\s*-\s*(Mo|Tu|We|Th|Fr|Sa|Su))?$/); if(!r) return; let a=OHD[r[1]], b=r[2]!=null?OHD[r[2]]:a; for(let k=0,x=a;k<7;k++,x=(x+1)%7){ if(x===wd) hit=true; if(x===b) break; } });
+    if(!hit) return;
+    known=true;
+    if(/\b(off|closed)\b/i.test(rest)){ res=[]; return; }
+    const t=[...rest.matchAll(/(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})/g)].map(x=>[x[1].padStart(5,'0'),x[2].padStart(5,'0')]);
+    if(t.length) res=t;
+  });
+  return known?(res||[]):null;
+}
+const ohStr = r => r==null?'unbekannt':r.length?r.map(x=>x[0]+'–'+x[1]).join(', '):'geschlossen';
+function webCtx(R){
+  const t=today(), d2=d=>WD[d.getDay()]+' '+pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.';
+  if(!R.ok) return 'SUCHERGEBNIS: Die Suche hat nicht geklappt ('+(R.fehler||'Fehler')+').';
+  if(!R.ergebnisse.length) return 'SUCHERGEBNIS: Nichts gefunden.';
+  return 'SUCHERGEBNIS:\n'+R.ergebnisse.map((r,i)=>{
+    const days=[0,1,2,3].map(n=>{ const d=addDays(t,n); return (n===0?'heute':n===1?'morgen':n===2?'übermorgen':'')+' ('+d2(d)+'): '+ohStr(ohDay(r.oeffnungszeiten,d)); });
+    return (i+1)+'. '+r.name+(r.adresse?' – '+r.adresse:'')+' – Telefon: '+(r.telefon||'nicht gefunden')+(r.oeffnungszeiten?' – Öffnungszeiten: '+days.join('; '):' – Öffnungszeiten: nicht bekannt')+(r.webseite?' – '+r.webseite:'');
+  }).join('\n');
+}
+function webCard(R){
+  if(!R||!R.ok||!R.ergebnisse.length) return '';
+  const t=today();
+  return '<div class="card aicard">'+R.ergebnisse.slice(0,3).map(r=>{
+    const tel=telClean(r.telefon), h=ohDay(r.oeffnungszeiten,t), m=ohDay(r.oeffnungszeiten,addDays(t,1));
+    return '<div class="row"><div class="main"><div class="t" style="font-weight:600">'+esc(r.name)+'</div><div class="s" style="white-space:normal">'+esc(r.adresse||'')+'</div>'+
+      (r.oeffnungszeiten?'<div class="s" style="white-space:normal">Heute '+ohStr(h)+' · Morgen '+ohStr(m)+'</div>':'')+(r.telefon?'<div class="s">'+esc(r.telefon)+'</div>':'<div class="s orange">Keine Nummer gefunden</div>')+'</div>'+
+      (tel?'<a class="callb" href="tel:'+esc(tel)+'" aria-label="Anrufen">'+PHONE_SVG+'</a>':'')+'</div>';
+  }).join('')+'<div class="sf" style="padding:4px 16px 10px;background:var(--card)">Quelle: OpenStreetMap</div></div>';
+}
+window.onWebResult=json=>{
+  let R; try{ R=JSON.parse(json); }catch(e){ R={ok:false,fehler:'Fehler'}; }
+  AI.msgs.push({r:'web',res:R});
+  aiDraw(); if(V.open){ V.web=R; vDraw(); }
+  AI.followUp=true;
+  aiSendNow(webCtx(R)+'\n\nBeantworte jetzt die Bitte des Nutzers mit diesen Ergebnissen. Wenn er einen Termin zum Anrufen will: nimm die Telefonnummer, als Datum den gewünschten Tag und als Uhrzeit („von“) den Beginn der Öffnungszeit an diesem Tag, art „telefon“, und schreib eine AKTION. Wenn keine Nummer gefunden wurde, sag das ehrlich.', false);
+};
+
 /* ================= Sprachmodus (wie Siri) ================= */
 const V={open:false,state:'idle',heard:false,t0:0,lastLoud:0,loudN:0,timer:null,answer:'',user:'',noTts:false};
 function vEl(id){ return document.getElementById(id); }
@@ -1428,7 +1494,7 @@ function voiceClose(){
   document.documentElement.style.setProperty('--lvl','0');
   render();
 }
-const VSTATUS={idle:'Tippe auf die Kugel und sprich',listen:'Ich höre zu …',think:'Einen Moment …',speak:'',load:'KI wird geladen …'};
+const VSTATUS={idle:'Tippe auf das Mikrofon und sprich',listen:'Ich höre zu …',think:'Einen Moment …',speak:'',load:'KI wird geladen …'};
 function vSet(s){ V.state=s; const el=vEl('voice'); if(!el) return; el.dataset.st=s; const st=vEl('vSt'); if(st) st.textContent=AI.loading&&s!=='listen'?VSTATUS.load:VSTATUS[s]; }
 function vDraw(){
   const box=vEl('vTxt'); if(!box) return;
@@ -1436,6 +1502,7 @@ function vDraw(){
   if(V.user) h+='<div class="vuser">'+esc(V.user)+'</div>';
   if(V.answer) h+='<div class="vans">'+esc(V.answer).replace(/\n/g,'<br>')+'</div>';
   else if(!V.user) h+='<div class="vhello">Wie kann ich helfen?</div><div class="vhint">Frag z. B. „Was habe ich morgen?“ oder sag „Trag Freitag 10 Uhr Zahnarzt ein“.</div>';
+  if(V.web&&!V.q) h+=webCard(V.web);
   if(V.q){ const q=V.q, [n,c,ic]=QTYPES[q.type];
     h+='<div class="card vcard"><div class="row ind"><span class="cicon" style="background:'+c+'">'+IC[ic]+'</span><div class="main"><div class="t" style="font-weight:600">'+n+'</div><div class="s">'+(V.qDone?'<span class="green">'+V.qDone+'</span>':q.miss.length?'<span class="orange">Fehlt: '+q.miss.join(', ')+'</span>':'Bitte kurz prüfen')+'</div></div></div>'+
       q.rows.map(r=>'<div class="row"><div class="main"><div class="t subc" style="font-size:15px">'+r[0]+'</div></div><div class="val" style="color:var(--text);max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+r[1]+'</div></div>').join('')+
@@ -1467,7 +1534,7 @@ function vCancel(){ try{ Android.aiRecStop(false,''); }catch(e){} AI.rec=false; 
 function vSend(){
   clearTimeout(V.timer); AI.rec=false;
   document.documentElement.style.setProperty('--lvl','0');
-  V.user='…'; V.answer=''; V.q=null; V.qDone=null; vDraw(); vSet('think');
+  V.user='…'; V.answer=''; V.q=null; V.qDone=null; V.web=null; vDraw(); vSet('think');
   AI.msgs.push({r:'u',t:'Sprachnachricht …',voice:true});
   aiSendNow('',true);
 }

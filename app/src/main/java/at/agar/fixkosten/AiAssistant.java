@@ -25,7 +25,15 @@ import com.google.ai.edge.litertlm.ThinkingConfig;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -422,6 +430,91 @@ final class AiAssistant {
     private static void put(byte[] b, int o, String s) { for (int i = 0; i < 4; i++) b[o + i] = (byte) s.charAt(i); }
     private static void le32(byte[] b, int o, int v) { b[o] = (byte) v; b[o + 1] = (byte) (v >> 8); b[o + 2] = (byte) (v >> 16); b[o + 3] = (byte) (v >> 24); }
     private static void le16(byte[] b, int o, int v) { b[o] = (byte) v; b[o + 1] = (byte) (v >> 8); }
+
+    /* ---------------- Internet-Suche (OpenStreetMap, ohne Konto) ---------------- */
+
+    private static String get(String u, int maxBytes, String accept) throws Exception {
+        String cur = u;
+        for (int hop = 0; hop < 4; hop++) {
+            HttpURLConnection c = (HttpURLConnection) new URL(cur).openConnection();
+            c.setConnectTimeout(8000);
+            c.setReadTimeout(10000);
+            c.setInstanceFollowRedirects(false);
+            c.setRequestProperty("User-Agent", "Organizer-App/1.0 (privat, Android)");
+            c.setRequestProperty("Accept", accept);
+            c.setRequestProperty("Accept-Language", "de-AT,de;q=0.9");
+            int code = c.getResponseCode();
+            if (code >= 300 && code < 400) {
+                String loc = c.getHeaderField("Location");
+                c.disconnect();
+                if (loc == null) break;
+                cur = new URL(new URL(cur), loc).toString();
+                continue;
+            }
+            if (code < 200 || code >= 300) { c.disconnect(); throw new Exception("HTTP " + code); }
+            StringBuilder sb = new StringBuilder();
+            try (BufferedReader br = new BufferedReader(new InputStreamReader(c.getInputStream(), StandardCharsets.UTF_8))) {
+                char[] buf = new char[8192];
+                int n;
+                while ((n = br.read(buf)) > 0 && sb.length() < maxBytes) sb.append(buf, 0, n);
+            } finally {
+                c.disconnect();
+            }
+            return sb.toString();
+        }
+        throw new Exception("Zu viele Weiterleitungen");
+    }
+
+    private static final Pattern TEL = Pattern.compile("href=[\"']tel:([^\"']{6,30})[\"']", Pattern.CASE_INSENSITIVE);
+
+    /** Sucht Firmen/Orte und liefert Name, Adresse, Telefon, Öffnungszeiten, Webseite. */
+    void webSearch(final String what, final String place) {
+        new Thread(() -> {
+            JSONObject out = new JSONObject();
+            try {
+                String q = (what == null ? "" : what.trim()) + (place == null || place.trim().isEmpty() ? "" : " " + place.trim());
+                String url = "https://nominatim.openstreetmap.org/search?format=jsonv2&extratags=1&addressdetails=1&namedetails=1&limit=6&accept-language=de&q="
+                        + URLEncoder.encode(q, "UTF-8");
+                JSONArray res = new JSONArray(get(url, 400_000, "application/json"));
+                JSONArray list = new JSONArray();
+                for (int i = 0; i < res.length() && list.length() < 4; i++) {
+                    JSONObject r = res.getJSONObject(i);
+                    JSONObject ex = r.optJSONObject("extratags");
+                    if (ex == null) ex = new JSONObject();
+                    JSONObject ad = r.optJSONObject("address");
+                    if (ad == null) ad = new JSONObject();
+                    JSONObject o = new JSONObject();
+                    String name = r.optString("name", "");
+                    if (name.isEmpty()) name = r.optString("display_name", "").split(",")[0];
+                    o.put("name", name);
+                    String street = ad.optString("road", "") + (ad.has("house_number") ? " " + ad.optString("house_number") : "");
+                    String city = ad.optString("postcode", "") + " " + ad.optString("city", ad.optString("town", ad.optString("village", "")));
+                    o.put("adresse", (street.trim() + ", " + city.trim()).replaceAll("^, |, $", "").trim());
+                    String phone = ex.optString("phone", ex.optString("contact:phone", ""));
+                    String web = ex.optString("website", ex.optString("contact:website", ""));
+                    o.put("oeffnungszeiten", ex.optString("opening_hours", ""));
+                    o.put("webseite", web);
+                    if (phone.isEmpty() && !web.isEmpty() && list.length() < 2) {
+                        try {
+                            Matcher m = TEL.matcher(get(web.startsWith("http") ? web : "https://" + web, 600_000, "text/html"));
+                            if (m.find()) phone = java.net.URLDecoder.decode(m.group(1), "UTF-8").trim();
+                            if (!phone.isEmpty()) o.put("telefon_quelle", "Webseite");
+                        } catch (Exception ignored) { }
+                    }
+                    o.put("telefon", phone.split(";")[0].trim());
+                    list.put(o);
+                }
+                out.put("ok", true);
+                out.put("ergebnisse", list);
+            } catch (Exception e) {
+                try {
+                    out.put("ok", false);
+                    out.put("fehler", e instanceof java.net.UnknownHostException ? "Keine Internetverbindung" : msg(e));
+                } catch (Exception ignored) { }
+            }
+            js.run("window.onWebResult&&onWebResult(" + JSONObject.quote(out.toString()) + ")");
+        }).start();
+    }
 
     /* ---------------- Vorlesen ---------------- */
 
