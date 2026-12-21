@@ -1241,7 +1241,7 @@ function aiSetupSheet(){
     else b+='<div class="row"><div class="main"><div class="t">Noch nicht heruntergeladen</div><div class="s">'+gb(AIM[A.model].size)+' · am besten im WLAN</div></div></div>';
     b+='</div>'+(!m.ready&&!m.downloading&&!enough?'<div class="sf red">Zu wenig Speicher frei ('+gb(I.free||0)+'). Bitte etwas Platz schaffen.</div>':'')+'</div>';
     if(!m.ready&&!m.downloading) b+='<div class="btnrow"><button class="btn primary" data-f="aidl"'+(enough?'':' disabled style="opacity:.4"')+'>Herunterladen ('+gb(AIM[A.model].size)+')</button></div>';
-    if(m.ready) b+='<div class="btnrow"><button class="btn primary" data-f="aiopen">KI öffnen</button></div>';
+    if(m.ready) b+='<div class="btnrow"><button class="btn plain" data-f="aitest">KI testen</button><button class="btn primary" data-f="aiopen">KI öffnen</button></div>';
     b+='<div class="sec"><div class="sh"><span>Internet-Suche</span></div><div class="card"><label class="row"><div class="main"><div class="t">Ort für Suchen</div></div><input id="aiPl" class="inp r" style="width:150px" maxlength="40" placeholder="Wien" value="'+esc(A.place||'')+'"></label></div><div class="sf">Sag z. B. „Such mir die Nummer von Siemens und mach mir morgen einen Anruf-Termin ab Öffnung“. Braucht Internet, gesucht wird über OpenStreetMap.</div></div>';
     b+='<div class="sec"><div class="sh"><span>Beschleunigung</span></div><div class="segwrap">'+segHTML('aiacc',[{v:'auto',n:'Automatisch'},{v:'gpu',n:'Grafik (GPU)'},{v:'cpu',n:'Prozessor'}],A.accel)+'</div><div class="sf">Automatisch nutzt die Grafikeinheit, wenn das Handy es kann – sonst den Prozessor.</div></div>';
     b+='<div class="sec"><div class="card"><button class="row" data-f="aispeak"><div class="main"><div class="t">Antworten vorlesen</div></div><span class="sw'+(A.speak?' on':'')+'"></span></button></div>'+
@@ -1271,6 +1271,7 @@ function aiSetupSheet(){
       if(a==='aidl'){ Android.aiDownload(A.model); toast('Download gestartet'); }
       if(a==='aicancel'){ Android.aiCancelDownload(A.model); toast('Abgebrochen'); }
       if(a==='aiopen'){ aiChat(); return; }
+      if(a==='aitest'){ AI.msgs=[]; AI.dirty=true; aiChat(); setTimeout(()=>{ const T=document.getElementById('aiT'); if(T){ T.value='Test: Antworte in einem kurzen Satz auf Deutsch, dass du funktionierst.'; aiSubmit(); } },500); return; }
       if(a==='aidel'){ confirmSheet('KI-Modell löschen?','Es kann jederzeit wieder heruntergeladen werden.','Löschen',()=>{ Android.aiDelete(A.model); AI.loaded=null; toast('Gelöscht'); }); return; }
       setTimeout(re,150);
     });
@@ -1314,8 +1315,8 @@ function aiEnsure(){
 window.onAiLoaded=(ok,backend,err)=>{
   AI.loading=false;
   if(V.open) vSet(V.state);
-  if(ok){ AI.loaded=aiSet().model; AI.backend=backend; AI.dirty=true; if(AI.pending){ const p=AI.pending; AI.pending=null; aiSendNow(p.text,p.voice); } }
-  else { AI.loaded=null; AI.msgs.push({r:'sys',t:'Die KI konnte nicht geladen werden: '+err+(aiSet().model==='e4b'?' – versuch das Modell „Schnell“.':'')}); AI.pending=null; }
+  if(ok){ AI.loaded=aiSet().model; AI.backend=backend; AI.dirty=true; AI.msgs.push({r:'sys',t:'KI bereit ('+AIM[aiSet().model].n+', '+(backend==='GPU'?'Grafikeinheit':'Prozessor')+')'}); if(AI.pending){ const p=AI.pending; AI.pending=null; aiSendNow(p.text,p.voice); } }
+  else { AI.loaded=null; const t='Die KI konnte nicht geladen werden: '+err+(aiSet().model==='e4b'?' – versuch das Modell „Schnell“.':' – versuch unter Mehr → KI-Assistent die Beschleunigung „Prozessor“.'); AI.msgs.push({r:'sys',t}); AI.pending=null; if(V.open){ try{ Android.aiRecStop(false,''); }catch(e){} AI.rec=false; V.answer=t; vDraw(); vSet('idle'); } }
   aiDraw();
 };
 function aiBtns(){
@@ -1494,8 +1495,8 @@ function voiceClose(){
   document.documentElement.style.setProperty('--lvl','0');
   render();
 }
-const VSTATUS={idle:'Tippe auf das Mikrofon und sprich',listen:'Ich höre zu …',think:'Einen Moment …',speak:'',load:'KI wird geladen …'};
-function vSet(s){ V.state=s; const el=vEl('voice'); if(!el) return; el.dataset.st=s; const st=vEl('vSt'); if(st) st.textContent=AI.loading&&s!=='listen'?VSTATUS.load:VSTATUS[s]; }
+const VSTATUS={idle:'Tippe auf das Mikrofon und sprich',listen:'Ich höre zu … (tippen zum Senden)',think:'Einen Moment …',speak:'',load:'KI wird geladen …'};
+function vSet(s){ V.state=s; clearTimeout(V.dog); if(s==='think') V.dog=setTimeout(()=>{ if(V.open&&V.state==='think'){ try{ Android.aiStop(); }catch(e){} AI.streaming=false; V.answer='Die KI hat nicht geantwortet. Bitte nochmal versuchen – oder unter Mehr → KI-Assistent „KI testen“.'; vDraw(); vSet('idle'); } },75000); const el=vEl('voice'); if(!el) return; el.dataset.st=s; const st=vEl('vSt'); if(st) st.textContent=AI.loading&&s!=='listen'?VSTATUS.load:VSTATUS[s]; }
 function vDraw(){
   const box=vEl('vTxt'); if(!box) return;
   let h='';
@@ -1518,19 +1519,19 @@ function vListen(){
   try{ if(!Android.aiMicGranted()){ V.wantMic=true; Android.aiMicRequest(); return; } }catch(e){ return; }
   try{ Android.aiStopSpeak(); }catch(e){}
   if(!Android.aiRecStart()){ toast('Mikrofon nicht verfügbar'); return; }
-  AI.rec=true; V.heard=false; V.loudN=0; V.t0=Date.now(); V.lastLoud=Date.now();
+  AI.rec=true; V.heard=false; V.loudN=0; V.t0=Date.now(); V.lastLoud=Date.now(); V.floor=null; V.cal=[]; V.peak=0;
   vSet('listen'); vib();
   clearTimeout(V.timer); V.timer=setTimeout(vCheck,200);
 }
 function vCheck(){
   if(!V.open||V.state!=='listen') return;
   const now=Date.now();
-  if(!V.heard&&now-V.t0>7000){ vCancel(); return; }          // nichts gesagt
-  if(V.heard&&now-V.lastLoud>1300){ vSend(); return; }        // Pause nach dem Sprechen
-  if(now-V.t0>40000){ vSend(); return; }                      // höchstens 40 s
+  if(!V.heard&&now-V.t0>10000){ vCancel('Ich habe nichts gehört. Tippe aufs Mikrofon und sprich etwas näher am Handy.'); return; }
+  if(V.heard&&now-V.lastLoud>1400){ vSend(); return; }        // Pause nach dem Sprechen
+  if(now-V.t0>45000){ vSend(); return; }                      // höchstens 45 s
   V.timer=setTimeout(vCheck,150);
 }
-function vCancel(){ try{ Android.aiRecStop(false,''); }catch(e){} AI.rec=false; vSet('idle'); document.documentElement.style.setProperty('--lvl','0'); }
+function vCancel(msg){ clearTimeout(V.timer); try{ Android.aiRecStop(false,''); }catch(e){} AI.rec=false; vSet('idle'); document.documentElement.style.setProperty('--lvl','0'); if(msg){ const st=vEl('vSt'); if(st) st.textContent=msg; } }
 function vSend(){
   clearTimeout(V.timer); AI.rec=false;
   document.documentElement.style.setProperty('--lvl','0');
@@ -1540,15 +1541,22 @@ function vSend(){
 }
 function vTap(){
   if(V.state==='idle') vListen();
-  else if(V.state==='listen'){ if(V.heard) vSend(); else vCancel(); }
+  else if(V.state==='listen'){ if(Date.now()-V.t0>800) vSend(); else vCancel(); }
   else if(V.state==='think'){ try{ Android.aiStop(); }catch(e){} }
   else if(V.state==='speak'){ try{ Android.aiStopSpeak(); }catch(e){} V.noAuto=true; vListen(); }
 }
 // Rückmeldungen der KI für den Sprachmodus
 function vOnLevel(v){
   if(!V.open||V.state!=='listen') return;
-  document.documentElement.style.setProperty('--lvl',Math.min(1,v).toFixed(3));
-  if(v>0.12){ if(++V.loudN>=2){ V.heard=true; } V.lastLoud=Date.now(); } else if(v<0.06) V.loudN=0;
+  const now=Date.now();
+  // erste halbe Sekunde: Umgebungsgeräusch messen
+  if(V.floor==null){ V.cal.push(v); if(now-V.t0>450&&V.cal.length>=3){ const s=V.cal.slice().sort((a,b)=>a-b); V.floor=Math.min(0.62,s[Math.floor(s.length/2)]); } }
+  const f=V.floor==null?0.3:V.floor;
+  document.documentElement.style.setProperty('--lvl',Math.max(0,Math.min(1,(v-f)*2.6)).toFixed(3));
+  if(V.floor==null) return;
+  if(v>f+0.13||v>0.72){ if(++V.loudN>=2) V.heard=true; V.lastLoud=now; }
+  else if(v<f+0.07) V.loudN=0;
+  else if(V.heard) V.lastLoud=now;   // noch leise am Sprechen
 }
 function vOnChunk(){ if(!V.open) return; const m=aiLive(); if(m){ V.answer=m.t; const u=AI.msgs[AI.msgs.length-2]; if(u&&u.voice&&u.t!=='Sprachnachricht …') V.user=u.t; vDraw(); } }
 function vOnDone(){

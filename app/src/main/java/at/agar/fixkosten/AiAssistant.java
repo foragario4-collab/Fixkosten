@@ -382,7 +382,10 @@ final class AiAssistant {
                                 sum += (double) v * v;
                             }
                             double rms = Math.sqrt(sum / Math.max(1, n / 2)) / 32768.0;
-                            js.run("window.onAiLevel&&onAiLevel(" + String.format(Locale.US, "%.3f", Math.min(1, rms * 4)) + ")");
+                            // Lautstärke in Dezibel: -60 dB (Stille) bis -10 dB (laut) -> 0 bis 1
+                            double db = 20 * Math.log10(Math.max(rms, 1e-6));
+                            double lvl = Math.max(0, Math.min(1, (db + 60) / 50.0));
+                            js.run("window.onAiLevel&&onAiLevel(" + String.format(Locale.US, "%.3f", lvl) + ")");
                         }
                     }
                 }
