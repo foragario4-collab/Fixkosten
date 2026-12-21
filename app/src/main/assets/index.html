@@ -359,13 +359,14 @@ function sampleData(){
       {id:uid(),dir:'owed',person:'Markus',title:'Konzertkarte',amount:65,date:ymdOf(addDays(t,-12)),due:ymdOf(addDays(t,3)),note:'',payments:[],done:false},
       {id:uid(),dir:'owe',person:'Sandra',title:'Umzug geliehen',amount:300,date:ymdOf(addDays(t,-40)),due:'',note:'',payments:[{id:uid(),date:ymdOf(addDays(t,-10)),amount:100}],done:false}
     ],
-    settings:{autoPaid:true,theme:'auto',notif:false,payRemind:'1',remindTime:'09:00',debtRemind:true}};
+    settings:{autoPaid:true,theme:'auto',notif:false,payRemind:'1',remindTime:'09:00',debtRemind:true,home:{range:42,ev:true,pay:true,inc:true,debt:true}}};
   out.costs.forEach(c=>{ for(let k=ymIdx(c.start);k<ci;k++){ const ym=idxYm(k); if(occursIn(c,ym)) pays[c.id+'|'+ym]={s:'paid',d:ym+'-'+pad(Math.min(c.day,28))}; } });
   return out;
 }
 function migrate(d){
   d.pays=d.pays||{}; d.incPays=d.incPays||{}; d.costs=d.costs||[]; d.events=d.events||[]; d.debts=d.debts||[];
   d.settings=Object.assign({autoPaid:true,theme:'auto',notif:false,payRemind:'1',remindTime:'09:00',debtRemind:true}, d.settings||{});
+  d.settings.home=Object.assign({range:42,ev:true,pay:true,inc:true,debt:true}, d.settings.home||{});
   if(!Array.isArray(d.incomes)){
     d.incomes=[];
     const inc=+d.settings.income||0;
@@ -587,36 +588,43 @@ function debtRow(d){
 }
 
 /* ================= Bildschirm: Heute ================= */
-function dayItems(d){
-  const P=monthList(ymOf(d)).filter(o=>o.day===d.getDate());
-  return {E:evOccs(d,d), P, I:incOccs(d,d), D:S.debts.filter(x=>{ const i=dInfo(x); return !i.done&&i.due&&diffDays(i.due,d)===0; })};
+let mlCache=null;
+function dayItems(d, filt){
+  const H=filt?S.settings.home:{ev:1,pay:1,inc:1,debt:1}, ym=ymOf(d);
+  let ml; if(mlCache){ ml=mlCache[ym]||(mlCache[ym]=monthList(ym)); } else ml=monthList(ym);
+  return {E:H.ev?evOccs(d,d):[], P:H.pay?ml.filter(o=>o.day===d.getDate()):[], I:H.inc?incOccs(d,d):[], D:H.debt?S.debts.filter(x=>{ const i=dInfo(x); return !i.done&&i.due&&diffDays(i.due,d)===0; }):[]};
 }
-function dayLabel(n){
+function dayLabel(n,d){
   if(n===0) return 'Heute'; if(n===1) return 'Morgen'; if(n===2) return 'Übermorgen';
-  if(n%7===0){ const w=n/7; return 'In '+(w===1?'einer Woche':(['','','zwei','drei','vier','fünf','sechs'][w]||w)+' Wochen'); }
-  return 'In '+n+' Tagen';
+  if(n%7===0&&n<=42){ const w=n/7; return 'In '+(w===1?'einer Woche':['','','zwei','drei','vier','fünf','sechs'][w]+' Wochen'); }
+  if(n<=31) return 'In '+n+' Tagen';
+  return WDL[d.getDay()]+', '+d.getDate()+'. '+MON[d.getMonth()];
 }
+function farRel(n){ const m=Math.round(n/30.44); if(m<12) return 'in '+(m<=1?'einem Monat':m+' Monaten'); const y=Math.floor(m/12), r=m%12; return 'in '+(y===1?'einem Jahr':y+' Jahren')+(r?' und '+(r===1?'einem Monat':r+' Monaten'):''); }
 function dayBody(x){
   return x.E.map(o=>evRow(o,false)).join('')+x.P.map(o=>occRow(o,false)).join('')+x.I.map(o=>incRow(o,false)).join('')+x.D.map(debtRow).join('');
 }
 const dayCount = x => x.E.length+x.P.length+x.I.length+x.D.length;
 function vHeute(){
-  const t=today(), DAYS=42;
+  const t=today(), H=S.settings.home, DAYS=H.range+1; mlCache={};
   let h=nav('Heute','all')+'<div class="lt">Heute</div><div class="lsub">'+dateStr(t,true)+'</div>';
   if(S.sample) h+='<div class="sample"><span>Das sind Beispieldaten zum Ausprobieren.</span><button data-act="clearsample">Entfernen</button></div>';
-  const over=payWindow().filter(o=>o.st==='over'), od=S.debts.filter(d=>dInfo(d).over);
+  const over=H.pay?payWindow().filter(o=>o.st==='over'):[], od=H.debt?S.debts.filter(d=>dInfo(d).over):[];
   if(over.length||od.length) h+='<div class="dsec"><div class="dh red"><b>Überfällig</b><span>'+(over.length?eur(over.reduce((s,o)=>s+o.amount,0)):'')+'</span></div><div class="card dl">'+over.map(o=>occRow(o)).join('')+od.map(debtRow).join('')+'</div></div>';
   // Heute: ohne Kopfzeile, steht einfach da
-  const x0=dayItems(t);
+  const x0=dayItems(t,true);
   h+='<div class="dsec" style="margin-top:'+(over.length||od.length||S.sample?'26px':'16px')+'"><div class="card dl">'+(dayCount(x0)?dayBody(x0):emptyRow('Heute steht nichts an'))+'</div></div>';
   let shown=0;
   for(let n=1;n<DAYS;n++){
-    const d=addDays(t,n), x=dayItems(d), c=dayCount(x);
+    const d=addDays(t,n), x=dayItems(d,true), c=dayCount(x);
     if(!c && n>1) continue;
-    h+='<div class="dsec"><div class="dh"><b>'+dayLabel(n)+'</b><span>'+dateStr(d)+'</span></div><div class="card dl">'+(c?dayBody(x):emptyRow('Nichts geplant'))+'</div></div>';
+    h+='<div class="dsec"><div class="dh"><b>'+dayLabel(n,d)+'</b><span>'+(n>31?farRel(n):dateStr(d))+'</span></div><div class="card dl">'+(c?dayBody(x):emptyRow('Nichts geplant'))+'</div></div>';
     if(n>1) shown++;
   }
-  h+='<div class="sf" style="text-align:center;padding-top:18px">'+(shown?'Vorschau auf die nächsten 6 Wochen':'In den nächsten 6 Wochen ist sonst nichts geplant')+' · Neues mit <span class="blue" style="font-weight:600">+</span> oben rechts</div>';
+  mlCache=null;
+  const offs=HOMEK.filter(k=>!H[k[0]]).map(k=>k[1]);
+  h+='<div class="sf" style="text-align:center;padding-top:18px">'+(shown?'Vorschau: '+rangeName():'In '+(rangeName()==='1 Woche'?'der nächsten Woche':'den nächsten '+rangeName())+' ist sonst nichts geplant')+(offs.length?' · ausgeblendet: '+offs.join(', '):'')+'</div>'+
+     '<div class="btnrow" style="margin-top:14px"><button class="btn plain" data-act="homeset">Startseite anpassen</button></div>';
   return h;
 }
 
@@ -738,6 +746,7 @@ function vEinstellungen(){
   } else {
     h+='<div class="sec"><div class="sh"><span>Erinnerungen</span></div><div class="card">'+emptyRow('Mitteilungen gibt es in der Android-App.')+'</div></div>';
   }
+  h+=sec('Startseite','<button class="row tap" data-act="homeset"><div class="main"><div class="t">Vorschau & Anzeige</div><div class="s">'+rangeName()+' · '+(HOMEK.filter(k=>S.settings.home[k[0]]).map(k=>k[1]).join(', ')||'nichts')+'</div></div>'+CHEV+'</button>');
   h+='<div class="sec"><div class="sh"><span>Abbuchungen</span></div><div class="card"><button class="row" data-act="autopaid"><div class="main"><div class="t">Automatisch als erledigt</div></div><span class="sw'+(s.autoPaid?' on':'')+'"></span></button></div><div class="sf">Fixkosten mit Zahlungsart „Abbuchung“ werden am Fälligkeitstag abgehakt. Überweisungen hakst du selbst ab.</div></div>';
   h+='<div class="sec"><div class="sh"><span>Darstellung</span></div><div class="segwrap"><div class="segc">'+[['auto','Automatisch'],['light','Hell'],['dark','Dunkel']].map(([v,n])=>'<button data-act="theme" data-v="'+v+'" class="'+(s.theme===v?'on':'')+'">'+n+'</button>').join('')+'</div></div></div>';
   h+='<div class="sec"><div class="sh"><span>Daten</span></div><div class="card">'+
@@ -770,7 +779,7 @@ function vib(){ try{ navigator.vibrate&&navigator.vibrate(8); }catch(e){} }
 const sh=document.getElementById('sheet'), shL=document.getElementById('shL'), shR=document.getElementById('shR'), shT=document.getElementById('shT'), shB=document.getElementById('shB');
 let shRight=null, shLeftFn=null;
 function openSheet(o){
-  wheelOpen=false;
+  wheelOpen={};
   shT.textContent=o.title||''; shL.textContent=o.left||'Abbrechen'; shR.textContent=o.right||''; shR.style.visibility=o.right?'visible':'hidden'; shR.disabled=false;
   shRight=o.onRight||null; shLeftFn=o.onLeft||null; shB.innerHTML=o.body; shB.scrollTop=0;
   sh.classList.add('open'); requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.add('show')));
@@ -810,25 +819,50 @@ const segHTML = (key, opts, cur) => '<div class="segc">'+opts.map(o=>'<button da
 function dateRowHTML(id,label,val,sub,type){ type=type||'date'; const disp = !val ? 'Kein Datum' : type==='date' ? dateStr(parseYmd(val)) : type==='month' ? (()=>{ const [y,m]=val.split('-').map(Number); return MON[m-1]+' '+y; })() : esc(val)+' Uhr';
   return '<label class="row tap" style="position:relative"><div class="main"><div class="t">'+label+'</div>'+(sub?'<div class="s">'+sub+'</div>':'')+'</div><div class="val">'+disp+'</div>'+CHEV+'<input type="'+type+'" class="dpick" id="'+id+'" value="'+esc(val||'')+'"></label>'; }
 
-/* --- Drehrad für den Tag im Monat (wie am iPhone) --- */
-let wheelOpen=false;
+/* --- Drehrad (wie am iPhone) --- */
+let wheelOpen={};
 const daySub = d => d>28?'Kürzere Monate: letzter Tag':'jeden '+d+'.';
-const wheelHTML = f => '<button class="row tap'+(wheelOpen?' wopen':'')+'" data-w="day"><div class="main"><div class="t">Tag im Monat</div><div class="s" id="dWs">'+daySub(f.day)+'</div></div><div class="val" id="dWv">'+f.day+'.</div>'+CHEV+'</button>'+
-  '<div class="wheel'+(wheelOpen?' open':'')+'" id="dW"><div class="band"></div><div class="wl">'+Array.from({length:31},(_,i)=>'<div data-i="'+i+'"'+(i+1===f.day?' class="on"':'')+'>'+(i+1)+'.</div>').join('')+'</div></div>';
-function bindWheel(f){
-  const w=document.getElementById('dW'); if(!w) return;
-  const wl=w.querySelector('.wl'), row=shB.querySelector('[data-w=day]'), H=36;
-  const items=[...wl.children];
+function wheelG(id,label,labels,idx,sub,val){
+  const o=!!wheelOpen[id];
+  return '<button class="row tap'+(o?' wopen':'')+'" data-wheel="'+id+'"><div class="main"><div class="t">'+label+'</div>'+(sub!=null?'<div class="s" id="'+id+'s">'+sub+'</div>':'')+'</div><div class="val" id="'+id+'v">'+(val!=null?val:labels[idx])+'</div>'+CHEV+'</button>'+
+    '<div class="wheel'+(o?' open':'')+'" id="'+id+'"><div class="band"></div><div class="wl">'+labels.map((l,i)=>'<div'+(i===idx?' class="on"':'')+'>'+l+'</div>').join('')+'</div></div>';
+}
+function bindWheelG(root,id,getIdx,onPick){
+  const w=root.querySelector('#'+id); if(!w) return;
+  const wl=w.querySelector('.wl'), row=root.querySelector('[data-wheel="'+id+'"]'), H=36, items=[...wl.children], max=items.length-1;
   const mark=i=>items.forEach((el,k)=>el.classList.toggle('on',k===i));
-  const place=()=>{ wl.scrollTop=(f.day-1)*H; mark(f.day-1); };
-  if(wheelOpen) place();
-  row.onclick=e=>{ e.preventDefault(); wheelOpen=!wheelOpen; w.classList.toggle('open',wheelOpen); row.classList.toggle('wopen',wheelOpen); if(wheelOpen) place(); };
+  const place=()=>{ wl.scrollTop=getIdx()*H; mark(getIdx()); };
+  if(wheelOpen[id]) place();
+  row.onclick=e=>{ e.preventDefault(); wheelOpen[id]=!wheelOpen[id]; w.classList.toggle('open',!!wheelOpen[id]); row.classList.toggle('wopen',!!wheelOpen[id]); if(wheelOpen[id]) place(); };
   let tm=null;
   wl.addEventListener('scroll',()=>{
-    const i=Math.max(0,Math.min(30,Math.round(wl.scrollTop/H))); mark(i);
-    clearTimeout(tm); tm=setTimeout(()=>{ if(f.day!==i+1){ f.day=i+1; document.getElementById('dWv').textContent=f.day+'.'; document.getElementById('dWs').textContent=daySub(f.day); vib(); } },90);
+    const i=Math.max(0,Math.min(max,Math.round(wl.scrollTop/H))); mark(i);
+    clearTimeout(tm); tm=setTimeout(()=>{ if(getIdx()!==i){ const r=onPick(i)||{}; const v=root.querySelector('#'+id+'v'), sb=root.querySelector('#'+id+'s'); if(v&&r.v!=null) v.textContent=r.v; if(sb&&r.s!=null) sb.textContent=r.s; vib(); } },90);
   },{passive:true});
   items.forEach((el,i)=>el.onclick=()=>wl.scrollTo({top:i*H,behavior:'smooth'}));
+}
+const DAYL = Array.from({length:31},(_,i)=>(i+1)+'.');
+const wheelHTML = f => wheelG('dW','Tag im Monat',DAYL,f.day-1,daySub(f.day));
+const bindWheel = f => bindWheelG(shB,'dW',()=>f.day-1,i=>{ f.day=i+1; return {v:f.day+'.',s:daySub(f.day)}; });
+
+/* --- Startseite einstellen --- */
+const RANGES=[{d:7,n:'1 Woche'},{d:14,n:'2 Wochen'},{d:21,n:'3 Wochen'},{d:42,n:'6 Wochen'},{d:31,n:'1 Monat'},{d:61,n:'2 Monate'},{d:92,n:'3 Monate'},{d:183,n:'6 Monate'},{d:366,n:'1 Jahr'},{d:731,n:'2 Jahre'},{d:1096,n:'3 Jahre'}].sort((a,b)=>a.d-b.d);
+const rangeIdx = () => Math.max(0,RANGES.findIndex(r=>r.d===S.settings.home.range));
+const rangeName = () => RANGES[rangeIdx()].n;
+const HOMEK=[['ev','Termine','#007AFF'],['pay','Zahlungen','#FF9500'],['inc','Einnahmen','#34C759'],['debt','Schulden','#5856D6']];
+function homeSheet(){
+  const H=S.settings.home;
+  const body=()=>'<div class="sec" style="margin-top:10px"><div class="sh"><span>Vorschau</span></div><div class="card">'+wheelG('hW','Wie weit voraus',RANGES.map(r=>r.n),rangeIdx(),null)+'</div><div class="sf">So weit schaut die Startseite in die Zukunft. Tage ohne Einträge werden übersprungen.</div></div>'+
+    '<div class="sec"><div class="sh"><span>Anzeigen</span></div><div class="card">'+HOMEK.map(([k,n,c])=>'<button class="row ind" data-hk="'+k+'"><span class="cicon" style="background:'+c+'">'+IC[k==='pay'?'cost':k]+'</span><div class="main"><div class="t">'+n+'</div></div><span class="sw'+(H[k]?' on':'')+'"></span></button>').join('')+'</div><div class="sf">Schalte z. B. Zahlungen aus, wenn du auf der Startseite nur Termine sehen willst. In Kalender und Geld bleibt alles sichtbar.</div></div>';
+  openSheet({title:'Startseite',left:'Schließen',right:'Fertig',onRight:()=>{ closeSheet(); render(); },onLeft:()=>{ closeSheet(); render(); },body:body(),init:()=>{
+    wheelOpen.hW=true;
+    const bind=()=>{
+      const sw=shB.querySelector('[data-wheel="hW"]'); if(sw){ sw.classList.add('wopen'); shB.querySelector('#hW').classList.add('open'); }
+      bindWheelG(shB,'hW',rangeIdx,i=>{ H.range=RANGES[i].d; save(); render(); return {v:RANGES[i].n}; });
+      shB.querySelectorAll('[data-hk]').forEach(b=>b.onclick=()=>{ const k=b.dataset.hk; H[k]=!H[k]; b.querySelector('.sw').classList.toggle('on',H[k]); save(); render(); });
+    };
+    bind();
+  }});
 }
 
 /* --- Auswahl „Neu“ --- */
@@ -1127,6 +1161,7 @@ app.addEventListener('click',async e=>{
   else if(a==='debt') debtDetail(b.dataset.id);
   else if(a==='new') newItem(b.dataset.w);
   else if(a==='edit') editSheet(b.dataset.id);
+  else if(a==='homeset') homeSheet();
   else if(a==='selday'){ UI.sel=+b.dataset.d; render(); }
   else if(a==='geldseg'){ UI.geld=b.dataset.v; render(); }
   else if(a==='dseg'){ UI.dseg=b.dataset.v; render(); }
