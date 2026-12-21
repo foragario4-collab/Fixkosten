@@ -259,6 +259,7 @@ html.dark #toast{background:rgba(60,60,64,.92)}
 .wheel .band{position:absolute;left:16px;right:16px;top:80px;height:36px;border-radius:9px;background:var(--fill2);pointer-events:none}
 .wheel+.row::before{content:"";position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--sep)}
 .row.wopen .val{color:var(--blue)}
+.wheel.w2{display:flex}.wheel.w2 .wl{flex:1}.wheel.w2 #hN div{text-align:right;padding-right:14px}.wheel.w2 #hU div{text-align:left;padding-left:14px}
 .dsec{margin-top:26px}
 .dh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 20px 8px}
 .dh b{font-size:20px;font-weight:700;letter-spacing:-.02em}
@@ -359,14 +360,15 @@ function sampleData(){
       {id:uid(),dir:'owed',person:'Markus',title:'Konzertkarte',amount:65,date:ymdOf(addDays(t,-12)),due:ymdOf(addDays(t,3)),note:'',payments:[],done:false},
       {id:uid(),dir:'owe',person:'Sandra',title:'Umzug geliehen',amount:300,date:ymdOf(addDays(t,-40)),due:'',note:'',payments:[{id:uid(),date:ymdOf(addDays(t,-10)),amount:100}],done:false}
     ],
-    settings:{autoPaid:true,theme:'auto',notif:false,payRemind:'1',remindTime:'09:00',debtRemind:true,home:{range:42,ev:true,pay:true,inc:true,debt:true}}};
+    settings:{autoPaid:true,theme:'auto',notif:false,payRemind:'1',remindTime:'09:00',debtRemind:true,home:{n:6,u:'w',ev:true,pay:true,inc:true,debt:true}}};
   out.costs.forEach(c=>{ for(let k=ymIdx(c.start);k<ci;k++){ const ym=idxYm(k); if(occursIn(c,ym)) pays[c.id+'|'+ym]={s:'paid',d:ym+'-'+pad(Math.min(c.day,28))}; } });
   return out;
 }
 function migrate(d){
   d.pays=d.pays||{}; d.incPays=d.incPays||{}; d.costs=d.costs||[]; d.events=d.events||[]; d.debts=d.debts||[];
   d.settings=Object.assign({autoPaid:true,theme:'auto',notif:false,payRemind:'1',remindTime:'09:00',debtRemind:true}, d.settings||{});
-  d.settings.home=Object.assign({range:42,ev:true,pay:true,inc:true,debt:true}, d.settings.home||{});
+  d.settings.home=Object.assign({n:6,u:'w',ev:true,pay:true,inc:true,debt:true}, d.settings.home||{});
+  if(d.settings.home.range!=null){ const m={7:[1,'w'],14:[2,'w'],21:[3,'w'],42:[6,'w'],31:[1,'m'],61:[2,'m'],92:[3,'m'],183:[6,'m'],366:[1,'y'],731:[2,'y'],1096:[3,'y']}[d.settings.home.range]||[6,'w']; d.settings.home.n=m[0]; d.settings.home.u=m[1]; delete d.settings.home.range; }
   if(!Array.isArray(d.incomes)){
     d.incomes=[];
     const inc=+d.settings.income||0;
@@ -606,7 +608,7 @@ function dayBody(x){
 }
 const dayCount = x => x.E.length+x.P.length+x.I.length+x.D.length;
 function vHeute(){
-  const t=today(), H=S.settings.home, DAYS=H.range+1; mlCache={};
+  const t=today(), H=S.settings.home, DAYS=rangeDays()+1; mlCache={};
   let h=nav('Heute','all')+'<div class="lt">Heute</div><div class="lsub">'+dateStr(t,true)+'</div>';
   if(S.sample) h+='<div class="sample"><span>Das sind Beispieldaten zum Ausprobieren.</span><button data-act="clearsample">Entfernen</button></div>';
   const over=H.pay?payWindow().filter(o=>o.st==='over'):[], od=H.debt?S.debts.filter(d=>dInfo(d).over):[];
@@ -623,7 +625,7 @@ function vHeute(){
   }
   mlCache=null;
   const offs=HOMEK.filter(k=>!H[k[0]]).map(k=>k[1]);
-  h+='<div class="sf" style="text-align:center;padding-top:18px">'+(shown?'Vorschau: '+rangeName():'In '+(rangeName()==='1 Woche'?'der nächsten Woche':'den nächsten '+rangeName())+' ist sonst nichts geplant')+(offs.length?' · ausgeblendet: '+offs.join(', '):'')+'</div>'+
+  h+='<div class="sf" style="text-align:center;padding-top:18px">'+(shown?'Vorschau: '+rangeName():(S.settings.home.n===1?'Bis in '+({d:'einem Tag',w:'einer Woche',m:'einem Monat',y:'einem Jahr'})[S.settings.home.u]:'In den nächsten '+S.settings.home.n+' '+({d:'Tagen',w:'Wochen',m:'Monaten',y:'Jahren'})[S.settings.home.u])+' ist sonst nichts geplant')+(offs.length?' · ausgeblendet: '+offs.join(', '):'')+'</div>'+
      '<div class="btnrow" style="margin-top:14px"><button class="btn plain" data-act="homeset">Startseite anpassen</button></div>';
   return h;
 }
@@ -846,19 +848,37 @@ const wheelHTML = f => wheelG('dW','Tag im Monat',DAYL,f.day-1,daySub(f.day));
 const bindWheel = f => bindWheelG(shB,'dW',()=>f.day-1,i=>{ f.day=i+1; return {v:f.day+'.',s:daySub(f.day)}; });
 
 /* --- Startseite einstellen --- */
-const RANGES=[{d:7,n:'1 Woche'},{d:14,n:'2 Wochen'},{d:21,n:'3 Wochen'},{d:42,n:'6 Wochen'},{d:31,n:'1 Monat'},{d:61,n:'2 Monate'},{d:92,n:'3 Monate'},{d:183,n:'6 Monate'},{d:366,n:'1 Jahr'},{d:731,n:'2 Jahre'},{d:1096,n:'3 Jahre'}].sort((a,b)=>a.d-b.d);
-const rangeIdx = () => Math.max(0,RANGES.findIndex(r=>r.d===S.settings.home.range));
-const rangeName = () => RANGES[rangeIdx()].n;
+const UNITS=[{u:'d',one:'Tag',many:'Tage'},{u:'w',one:'Woche',many:'Wochen'},{u:'m',one:'Monat',many:'Monate'},{u:'y',one:'Jahr',many:'Jahre'}];
+const NMAX={d:30,w:30,m:30,y:5};
+function rangeDays(){ const H=S.settings.home, n=H.n, t=today();
+  if(H.u==='d') return n; if(H.u==='w') return n*7;
+  const months=H.u==='m'?n:n*12; return diffDays(t,new Date(t.getFullYear(),t.getMonth()+months,t.getDate())); }
+const unitName = (u,n) => { const x=UNITS.find(k=>k.u===u)||UNITS[1]; return n===1?x.one:x.many; };
+const rangeName = () => S.settings.home.n+' '+unitName(S.settings.home.u,S.settings.home.n);
 const HOMEK=[['ev','Termine','#007AFF'],['pay','Zahlungen','#FF9500'],['inc','Einnahmen','#34C759'],['debt','Schulden','#5856D6']];
 function homeSheet(){
   const H=S.settings.home;
-  const body=()=>'<div class="sec" style="margin-top:10px"><div class="sh"><span>Vorschau</span></div><div class="card">'+wheelG('hW','Wie weit voraus',RANGES.map(r=>r.n),rangeIdx(),null)+'</div><div class="sf">So weit schaut die Startseite in die Zukunft. Tage ohne Einträge werden übersprungen.</div></div>'+
+  const nums=Array.from({length:30},(_,i)=>String(i+1));
+  const body=()=>'<div class="sec" style="margin-top:10px"><div class="sh"><span>Vorschau</span></div><div class="card"><div class="row"><div class="main"><div class="t">Wie weit voraus</div></div><div class="val" id="hWv" style="color:var(--blue)">'+rangeName()+'</div></div>'+
+    '<div class="wheel open w2" id="hW"><div class="band"></div><div class="wl" id="hN">'+nums.map((x,i)=>'<div'+(i+1===H.n?' class="on"':'')+'>'+x+'</div>').join('')+'</div><div class="wl" id="hU">'+UNITS.map(k=>'<div'+(k.u===H.u?' class="on"':'')+'>'+(H.n===1?k.one:k.many)+'</div>').join('')+'</div></div></div><div class="sf">Links die Zahl, rechts Tage, Wochen, Monate oder Jahre – z. B. 5 Wochen oder 10 Tage. Höchstens 5 Jahre.</div></div>'+
     '<div class="sec"><div class="sh"><span>Anzeigen</span></div><div class="card">'+HOMEK.map(([k,n,c])=>'<button class="row ind" data-hk="'+k+'"><span class="cicon" style="background:'+c+'">'+IC[k==='pay'?'cost':k]+'</span><div class="main"><div class="t">'+n+'</div></div><span class="sw'+(H[k]?' on':'')+'"></span></button>').join('')+'</div><div class="sf">Schalte z. B. Zahlungen aus, wenn du auf der Startseite nur Termine sehen willst. In Kalender und Geld bleibt alles sichtbar.</div></div>';
   openSheet({title:'Startseite',left:'Schließen',right:'Fertig',onRight:()=>{ closeSheet(); render(); },onLeft:()=>{ closeSheet(); render(); },body:body(),init:()=>{
-    wheelOpen.hW=true;
     const bind=()=>{
-      const sw=shB.querySelector('[data-wheel="hW"]'); if(sw){ sw.classList.add('wopen'); shB.querySelector('#hW').classList.add('open'); }
-      bindWheelG(shB,'hW',rangeIdx,i=>{ H.range=RANGES[i].d; save(); render(); return {v:RANGES[i].n}; });
+      const wn=shB.querySelector('#hN'), wu=shB.querySelector('#hU'), R=36;
+      const mark=(wl,i)=>[...wl.children].forEach((el,k)=>el.classList.toggle('on',k===i));
+      const labelsU=()=>[...wu.children].forEach((el,k)=>el.textContent=H.n===1?UNITS[k].one:UNITS[k].many);
+      wn.scrollTop=(H.n-1)*R; wu.scrollTop=UNITS.findIndex(k=>k.u===H.u)*R;
+      let tm=null;
+      const commit=()=>{ clearTimeout(tm); tm=setTimeout(()=>{
+        const n=Math.round(wn.scrollTop/R)+1, u=UNITS[Math.max(0,Math.min(3,Math.round(wu.scrollTop/R)))].u;
+        let nn=Math.max(1,Math.min(30,n));
+        if(nn>NMAX[u]){ nn=NMAX[u]; wn.scrollTo({top:(nn-1)*R,behavior:'smooth'}); }
+        if(nn!==H.n||u!==H.u){ H.n=nn; H.u=u; labelsU(); document.getElementById('hWv').textContent=rangeName(); save(); render(); vib(); }
+      },120); };
+      wn.addEventListener('scroll',()=>{ mark(wn,Math.round(wn.scrollTop/R)); commit(); },{passive:true});
+      wu.addEventListener('scroll',()=>{ mark(wu,Math.round(wu.scrollTop/R)); commit(); },{passive:true});
+      [...wn.children].forEach((el,i)=>el.onclick=()=>wn.scrollTo({top:i*R,behavior:'smooth'}));
+      [...wu.children].forEach((el,i)=>el.onclick=()=>wu.scrollTo({top:i*R,behavior:'smooth'}));
       shB.querySelectorAll('[data-hk]').forEach(b=>b.onclick=()=>{ const k=b.dataset.hk; H[k]=!H[k]; b.querySelector('.sw').classList.toggle('on',H[k]); save(); render(); });
     };
     bind();
