@@ -250,6 +250,20 @@ html.dark #toast{background:rgba(60,60,64,.92)}
 .inp:focus-visible,.ta:focus-visible,.amtbox input:focus-visible{outline:none}
 .dl .row+.row::before{left:72px}.dl .ck{margin:0 7px}.dl .cicon{margin:0 7px}.dl .avatar{margin:0 4px}.dl .tm{width:44px;text-align:center}
 .tm.ic{display:flex;justify-content:center;color:var(--blue)}.tm.ic svg{width:22px;height:22px}
+.wheel{height:0;overflow:hidden;position:relative;background:var(--card);transition:height .28s cubic-bezier(.2,.9,.25,1)}
+.wheel.open{height:196px;box-shadow:inset 0 .5px 0 var(--sep)}
+.wheel .wl{height:196px;overflow-y:auto;scroll-snap-type:y mandatory;padding:80px 0;scrollbar-width:none;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(transparent,#000 38%,#000 62%,transparent);mask-image:linear-gradient(transparent,#000 38%,#000 62%,transparent)}
+.wheel .wl::-webkit-scrollbar{display:none}
+.wheel .wl div{height:36px;line-height:36px;text-align:center;scroll-snap-align:center;font-size:21px;color:var(--sub);font-variant-numeric:tabular-nums}
+.wheel .wl div.on{color:var(--text);font-weight:600}
+.wheel .band{position:absolute;left:16px;right:16px;top:80px;height:36px;border-radius:9px;background:var(--fill2);pointer-events:none}
+.wheel+.row::before{content:"";position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--sep)}
+.row.wopen .val{color:var(--blue)}
+.dsec{margin-top:26px}
+.dh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 20px 8px}
+.dh b{font-size:20px;font-weight:700;letter-spacing:-.02em}
+.dh span{font-size:15px;color:var(--sub);font-variant-numeric:tabular-nums}
+.dh.red b{color:var(--red)}
 .note{font-size:15px;line-height:1.4;white-space:pre-wrap;-webkit-user-select:text;user-select:text}
 </style>
 
@@ -577,21 +591,32 @@ function dayItems(d){
   const P=monthList(ymOf(d)).filter(o=>o.day===d.getDate());
   return {E:evOccs(d,d), P, I:incOccs(d,d), D:S.debts.filter(x=>{ const i=dInfo(x); return !i.done&&i.due&&diffDays(i.due,d)===0; })};
 }
-function dayCard(label, d){
-  const x=dayItems(d), n=x.E.length+x.P.length+x.I.length+x.D.length;
-  const body = n ? x.E.map(o=>evRow(o,false)).join('')+x.P.map(o=>occRow(o,false)).join('')+x.I.map(o=>incRow(o,false)).join('')+x.D.map(debtRow).join('')
-                 : emptyRow(label==='Heute'?'Heute steht nichts an':'Morgen steht nichts an');
-  return '<div class="sec"><div class="sh"><span>'+label+'</span><span class="r">'+dateStr(d)+'</span></div><div class="card dl">'+body+'</div></div>';
+function dayLabel(n){
+  if(n===0) return 'Heute'; if(n===1) return 'Morgen'; if(n===2) return 'Übermorgen';
+  if(n%7===0){ const w=n/7; return 'In '+(w===1?'einer Woche':(['','','zwei','drei','vier','fünf','sechs'][w]||w)+' Wochen'); }
+  return 'In '+n+' Tagen';
 }
+function dayBody(x){
+  return x.E.map(o=>evRow(o,false)).join('')+x.P.map(o=>occRow(o,false)).join('')+x.I.map(o=>incRow(o,false)).join('')+x.D.map(debtRow).join('');
+}
+const dayCount = x => x.E.length+x.P.length+x.I.length+x.D.length;
 function vHeute(){
-  const t=today();
+  const t=today(), DAYS=42;
   let h=nav('Heute','all')+'<div class="lt">Heute</div><div class="lsub">'+dateStr(t,true)+'</div>';
   if(S.sample) h+='<div class="sample"><span>Das sind Beispieldaten zum Ausprobieren.</span><button data-act="clearsample">Entfernen</button></div>';
   const over=payWindow().filter(o=>o.st==='over'), od=S.debts.filter(d=>dInfo(d).over);
-  if(over.length||od.length) h+='<div class="sec"><div class="sh"><span>Überfällig</span><span class="r">'+(over.length?eur(over.reduce((s,o)=>s+o.amount,0)):'')+'</span></div><div class="card dl">'+over.map(o=>occRow(o)).join('')+od.map(debtRow).join('')+'</div></div>';
-  h+=dayCard('Heute', t);
-  h+=dayCard('Morgen', addDays(t,1));
-  h+='<div class="sf" style="text-align:center;padding-top:14px">Neues eintragen mit <span class="blue" style="font-weight:600">+</span> oben rechts</div>';
+  if(over.length||od.length) h+='<div class="dsec"><div class="dh red"><b>Überfällig</b><span>'+(over.length?eur(over.reduce((s,o)=>s+o.amount,0)):'')+'</span></div><div class="card dl">'+over.map(o=>occRow(o)).join('')+od.map(debtRow).join('')+'</div></div>';
+  // Heute: ohne Kopfzeile, steht einfach da
+  const x0=dayItems(t);
+  h+='<div class="dsec" style="margin-top:'+(over.length||od.length||S.sample?'26px':'16px')+'"><div class="card dl">'+(dayCount(x0)?dayBody(x0):emptyRow('Heute steht nichts an'))+'</div></div>';
+  let shown=0;
+  for(let n=1;n<DAYS;n++){
+    const d=addDays(t,n), x=dayItems(d), c=dayCount(x);
+    if(!c && n>1) continue;
+    h+='<div class="dsec"><div class="dh"><b>'+dayLabel(n)+'</b><span>'+dateStr(d)+'</span></div><div class="card dl">'+(c?dayBody(x):emptyRow('Nichts geplant'))+'</div></div>';
+    if(n>1) shown++;
+  }
+  h+='<div class="sf" style="text-align:center;padding-top:18px">'+(shown?'Vorschau auf die nächsten 6 Wochen':'In den nächsten 6 Wochen ist sonst nichts geplant')+' · Neues mit <span class="blue" style="font-weight:600">+</span> oben rechts</div>';
   return h;
 }
 
@@ -745,6 +770,7 @@ function vib(){ try{ navigator.vibrate&&navigator.vibrate(8); }catch(e){} }
 const sh=document.getElementById('sheet'), shL=document.getElementById('shL'), shR=document.getElementById('shR'), shT=document.getElementById('shT'), shB=document.getElementById('shB');
 let shRight=null, shLeftFn=null;
 function openSheet(o){
+  wheelOpen=false;
   shT.textContent=o.title||''; shL.textContent=o.left||'Abbrechen'; shR.textContent=o.right||''; shR.style.visibility=o.right?'visible':'hidden'; shR.disabled=false;
   shRight=o.onRight||null; shLeftFn=o.onLeft||null; shB.innerHTML=o.body; shB.scrollTop=0;
   sh.classList.add('open'); requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.add('show')));
@@ -783,6 +809,27 @@ const getAmt = () => { const e=document.getElementById('fA'); return e?parseAmt(
 const segHTML = (key, opts, cur) => '<div class="segc">'+opts.map(o=>'<button data-f="'+key+'" data-v="'+o.v+'" class="'+(String(cur)===String(o.v)?'on':'')+'">'+o.n+'</button>').join('')+'</div>';
 function dateRowHTML(id,label,val,sub,type){ type=type||'date'; const disp = !val ? 'Kein Datum' : type==='date' ? dateStr(parseYmd(val)) : type==='month' ? (()=>{ const [y,m]=val.split('-').map(Number); return MON[m-1]+' '+y; })() : esc(val)+' Uhr';
   return '<label class="row tap" style="position:relative"><div class="main"><div class="t">'+label+'</div>'+(sub?'<div class="s">'+sub+'</div>':'')+'</div><div class="val">'+disp+'</div>'+CHEV+'<input type="'+type+'" class="dpick" id="'+id+'" value="'+esc(val||'')+'"></label>'; }
+
+/* --- Drehrad für den Tag im Monat (wie am iPhone) --- */
+let wheelOpen=false;
+const daySub = d => d>28?'Kürzere Monate: letzter Tag':'jeden '+d+'.';
+const wheelHTML = f => '<button class="row tap'+(wheelOpen?' wopen':'')+'" data-w="day"><div class="main"><div class="t">Tag im Monat</div><div class="s" id="dWs">'+daySub(f.day)+'</div></div><div class="val" id="dWv">'+f.day+'.</div>'+CHEV+'</button>'+
+  '<div class="wheel'+(wheelOpen?' open':'')+'" id="dW"><div class="band"></div><div class="wl">'+Array.from({length:31},(_,i)=>'<div data-i="'+i+'"'+(i+1===f.day?' class="on"':'')+'>'+(i+1)+'.</div>').join('')+'</div></div>';
+function bindWheel(f){
+  const w=document.getElementById('dW'); if(!w) return;
+  const wl=w.querySelector('.wl'), row=shB.querySelector('[data-w=day]'), H=36;
+  const items=[...wl.children];
+  const mark=i=>items.forEach((el,k)=>el.classList.toggle('on',k===i));
+  const place=()=>{ wl.scrollTop=(f.day-1)*H; mark(f.day-1); };
+  if(wheelOpen) place();
+  row.onclick=e=>{ e.preventDefault(); wheelOpen=!wheelOpen; w.classList.toggle('open',wheelOpen); row.classList.toggle('wopen',wheelOpen); if(wheelOpen) place(); };
+  let tm=null;
+  wl.addEventListener('scroll',()=>{
+    const i=Math.max(0,Math.min(30,Math.round(wl.scrollTop/H))); mark(i);
+    clearTimeout(tm); tm=setTimeout(()=>{ if(f.day!==i+1){ f.day=i+1; document.getElementById('dWv').textContent=f.day+'.'; document.getElementById('dWs').textContent=daySub(f.day); vib(); } },90);
+  },{passive:true});
+  items.forEach((el,i)=>el.onclick=()=>wl.scrollTo({top:i*H,behavior:'smooth'}));
+}
 
 /* --- Auswahl „Neu“ --- */
 function chooser(which){
@@ -846,7 +893,7 @@ function editSheet(id){
     b+='<div class="sec"><div class="sh"><span>Wie oft</span></div><div class="segwrap">'+segHTML('interval',INTERVALS,f.interval)+'</div></div>';
     b+='<div class="sec"><div class="sh"><span>Zahlungsart</span></div><div class="segwrap">'+segHTML('mode',[{v:'auto',n:'Abbuchung'},{v:'manual',n:'Überweisung'}],f.mode)+'</div><div class="sf">'+(f.mode==='auto'?'Wird automatisch vom Konto abgebucht (Lastschrift, Dauerauftrag, Karte).':'Du zahlst selbst – die App zeigt „überfällig“, bis du abhakst.')+'</div></div>';
     b+='<div class="sec"><div class="sh"><span>Zeitraum</span></div><div class="card">'+
-      '<div class="row"><div class="main"><div class="t">Tag im Monat</div><div class="s">'+(f.day>28?'Kürzere Monate: letzter Tag':'jeden '+f.day+'.')+'</div></div><div class="stepper"><button data-f="dayM" aria-label="Tag verringern">−</button><b>'+f.day+'.</b><button data-f="dayP" aria-label="Tag erhöhen">+</button></div></div>'+
+      wheelHTML(f)+
       dateRowHTML('fS',f.interval>1?'Erste Zahlung':'Ab',f.start,'','month')+
       dateRowHTML('fE','Läuft bis',f.end,'','month').replace('Kein Datum','Kein Ende')+
       (f.end?'<button class="row tap" data-f="noend"><div class="main"><div class="t red">Ende entfernen</div></div></button>':'')+
@@ -860,15 +907,13 @@ function editSheet(id){
   const upd=()=>{ shR.disabled=!valid(); };
   const rerender=()=>{ grab(); const st=shB.scrollTop; shB.innerHTML=body(); shB.scrollTop=st; bind(); upd(); };
   const bind=()=>{
-    bindAmt(()=>{grab();upd();});
+    bindAmt(()=>{grab();upd();}); bindWheel(f);
     document.getElementById('fN').addEventListener('input',()=>{grab();upd();});
     shB.querySelectorAll('[data-f]').forEach(btn=>btn.onclick=e=>{
       e.preventDefault(); const a=btn.dataset.f, v=btn.dataset.v;
       if(a==='cat') f.cat=v;
       if(a==='interval') f.interval=+v;
       if(a==='mode') f.mode=v;
-      if(a==='dayM') f.day=f.day<=1?31:f.day-1;
-      if(a==='dayP') f.day=f.day>=31?1:f.day+1;
       if(a==='noend') f.end='';
       if(a==='del'){ confirmSheet('„'+(f.name||'Posten')+'“ löschen?','Alle Einträge dazu werden entfernt.','Löschen',()=>{ S.costs=S.costs.filter(c=>c.id!==f.id); Object.keys(S.pays).forEach(k=>{ if(k.startsWith(f.id+'|')) delete S.pays[k]; }); save(); toast('Gelöscht'); render(); }); return; }
       rerender();
@@ -895,7 +940,7 @@ function incSheet(id){
     b+='<div class="sec"><div class="sh"><span>Wie oft</span></div><div class="segwrap">'+segHTML('kind',INCKINDS,f.kind)+'</div></div>';
     b+='<div class="sec"><div class="card">';
     if(f.kind==='once') b+=dateRowHTML('fD','Datum',f.date);
-    else if(f.kind==='month') b+='<div class="row"><div class="main"><div class="t">Tag im Monat</div><div class="s">'+(f.day>28?'Kürzere Monate: letzter Tag':'jeden '+f.day+'.')+'</div></div><div class="stepper"><button data-f="dayM" aria-label="Tag verringern">−</button><b>'+f.day+'.</b><button data-f="dayP" aria-label="Tag erhöhen">+</button></div></div>'+dateRowHTML('fS','Ab',f.start,'','month');
+    else if(f.kind==='month') b+=wheelHTML(f)+dateRowHTML('fS','Ab',f.start,'','month');
     else b+=dateRowHTML('fS','Erste Zahlung',f.start,'danach '+(f.kind==='week'?'jeden ':'jeden zweiten ')+WDL[parseYmd(f.start).getDay()]);
     if(f.kind!=='once'){ b+=dateRowHTML('fE','Läuft bis',f.end).replace('Kein Datum','Kein Ende'); if(f.end) b+='<button class="row tap" data-f="noend"><div class="main"><div class="t red">Ende entfernen</div></div></button>'; }
     b+='</div>'+(f.kind==='week'||f.kind==='2week'?(isNaN(f.amount)?'':'<div class="sf">Im Schnitt ≈ '+(isNaN(f.amount)?'–':eur(incMonthly(f)))+' pro Monat.</div>'):'')+'</div>';
@@ -908,13 +953,11 @@ function incSheet(id){
   const upd=()=>{ shR.disabled=!valid(); };
   const rerender=()=>{ grab(); const st=shB.scrollTop; shB.innerHTML=body(); shB.scrollTop=st; bind(); upd(); };
   const bind=()=>{
-    bindAmt(()=>{grab();upd();});
+    bindAmt(()=>{grab();upd();}); bindWheel(f);
     document.getElementById('fN').addEventListener('input',()=>{grab();upd();});
     shB.querySelectorAll('[data-f]').forEach(btn=>btn.onclick=e=>{
       e.preventDefault(); const a=btn.dataset.f, v=btn.dataset.v;
       if(a==='kind'){ f.kind=v; if(v==='month') f.start=/^\d{4}-\d{2}$/.test(f.start)?f.start:ymOf(t); else if(v!=='once') f.start=/^\d{4}-\d{2}-\d{2}$/.test(f.start)?f.start:ymdOf(t); }
-      if(a==='dayM') f.day=f.day<=1?31:f.day-1;
-      if(a==='dayP') f.day=f.day>=31?1:f.day+1;
       if(a==='noend') f.end='';
       if(a==='del'){ confirmSheet('„'+(f.name||'Einnahme')+'“ löschen?','Die Einnahme wird entfernt.','Löschen',()=>{ S.incomes=S.incomes.filter(i=>i.id!==f.id); Object.keys(S.incPays).forEach(k=>{ if(k.startsWith(f.id+'|')) delete S.incPays[k]; }); save(); toast('Gelöscht'); render(); }); return; }
       rerender();
