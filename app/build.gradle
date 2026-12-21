@@ -8,7 +8,7 @@ android {
 
     defaultConfig {
         applicationId "at.agar.fixkosten"
-        minSdk 26
+        minSdk 31
         targetSdk 35
         // Jeder GitHub-Build bekommt automatisch eine höhere Nummer (für das In-App-Update)
         versionCode((System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger())
@@ -49,4 +49,9 @@ android {
         abortOnError false
         checkReleaseBuilds false
     }
+}
+
+dependencies {
+    // Offline-KI (Gemma) über LiteRT-LM
+    implementation 'com.google.ai.edge.litertlm:litertlm-android:0.21.0'
 }

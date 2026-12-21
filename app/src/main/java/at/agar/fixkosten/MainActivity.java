@@ -53,6 +53,8 @@ public class MainActivity extends Activity {
     private static MainActivity instance;
     private volatile boolean downloading = false;
     private static final int REQ_NOTIF = 5150;
+    private static final int REQ_MIC = 5151;
+    private AiAssistant ai;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -79,6 +81,7 @@ public class MainActivity extends Activity {
         s.setSupportZoom(false);
         s.setBuiltInZoomControls(false);
 
+        ai = new AiAssistant(this, this::js);
         web.addJavascriptInterface(new Bridge(), "Android");
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -226,6 +229,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (ai != null) ai.shutdown();
         if (instance == this) instance = null;
         super.onDestroy();
     }
@@ -256,6 +260,10 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_MIC) {
+            boolean ok = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            js("window.onAiMicPerm&&window.onAiMicPerm(" + ok + ")");
+        }
         if (requestCode == REQ_NOTIF) {
             boolean ok = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
             js("window.onNotifPerm&&window.onNotifPerm(" + ok + ")");
@@ -529,6 +537,60 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void openNotifSettings() { runOnUiThread(() -> showNotifSettings()); }
+
+        /* ---- KI ---- */
+        @JavascriptInterface
+        public String aiInfo() { return ai.info(); }
+
+        @JavascriptInterface
+        public void aiDownload(String id) { ai.download(id); }
+
+        @JavascriptInterface
+        public String aiDlState(String id) { return ai.downloadState(id); }
+
+        @JavascriptInterface
+        public void aiCancelDownload(String id) { ai.cancelDownload(id); }
+
+        @JavascriptInterface
+        public void aiDelete(String id) { ai.delete(id); }
+
+        @JavascriptInterface
+        public void aiLoad(String id, String pref) { ai.load(id, pref); }
+
+        @JavascriptInterface
+        public void aiUnload() { ai.unload(); }
+
+        @JavascriptInterface
+        public void aiNewChat(String system) { ai.newChat(system); }
+
+        @JavascriptInterface
+        public void aiSend(String text) { ai.send(text); }
+
+        @JavascriptInterface
+        public void aiStop() { ai.stop(); }
+
+        @JavascriptInterface
+        public boolean aiMicGranted() { return checkSelfPermission("android.permission.RECORD_AUDIO") == PackageManager.PERMISSION_GRANTED; }
+
+        @JavascriptInterface
+        public void aiMicRequest() {
+            runOnUiThread(() -> requestPermissions(new String[]{"android.permission.RECORD_AUDIO"}, REQ_MIC));
+        }
+
+        @JavascriptInterface
+        public boolean aiRecStart() { return ai.recStart(); }
+
+        @JavascriptInterface
+        public void aiRecStop(boolean send, String instruction) { ai.recStop(send, instruction); }
+
+        @JavascriptInterface
+        public void aiTtsInit() { ai.ttsInit(); }
+
+        @JavascriptInterface
+        public void aiSpeak(String text) { ai.speak(text); }
+
+        @JavascriptInterface
+        public void aiStopSpeak() { ai.stopSpeak(); }
 
         @JavascriptInterface
         public void testNotif() {

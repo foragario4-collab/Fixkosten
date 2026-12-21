@@ -280,6 +280,31 @@ html.dark #toast{background:rgba(60,60,64,.92)}
 .qex{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 0}
 .qex button{height:34px;padding:0 12px;border-radius:17px;background:var(--card);font-size:14px;color:var(--blue);box-shadow:inset 0 0 0 .5px var(--sep);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .btn[disabled]{pointer-events:none}
+.aibtn{gap:5px;font-weight:600;font-size:16px;padding:0 10px}.aibtn svg{width:20px;height:20px}
+.aibig{width:64px;height:64px;border-radius:20px;margin:0 auto;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#5E5CE6,#BF5AF2)}.aibig svg{width:34px;height:34px}
+.sheet.tall{height:calc(100% - var(--st) - 10px)}
+.sheet.tall .sbody{flex:1;display:flex;flex-direction:column;padding-bottom:0}
+.aimsgs{flex:1;padding:8px 16px 12px;display:flex;flex-direction:column;gap:10px}
+.aiempty{text-align:center;padding:32px 8px 8px}.aiempty .sh-s{color:var(--sub);font-size:15px;margin-top:6px;line-height:1.4}
+.aiu{align-self:flex-end;max-width:82%;background:var(--blue);color:#fff;padding:9px 14px;border-radius:18px 18px 6px 18px;font-size:16px;line-height:1.38;white-space:pre-wrap;word-wrap:break-word}
+.aiv{display:inline-flex;vertical-align:-3px;margin-right:6px}.aiv svg{width:16px;height:16px}
+.aia{align-self:flex-start;max-width:86%;background:var(--card);padding:10px 14px;border-radius:18px 18px 18px 6px;font-size:16px;line-height:1.42;word-wrap:break-word;-webkit-user-select:text;user-select:text}
+.aia:empty{display:none}
+.aicur{display:inline-block;width:8px;height:16px;border-radius:2px;background:var(--blue);vertical-align:-2px;margin-left:3px;animation:blink 1s steps(1) infinite}
+.aisys{align-self:center;font-size:13px;color:var(--sub);text-align:center;padding:4px 12px;display:flex;align-items:center;gap:8px}
+.aispin{width:14px;height:14px;border-radius:50%;border:2px solid var(--fill);border-top-color:var(--blue);animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ailvl{width:10px;height:10px;border-radius:50%;background:var(--red);flex:none;transition:transform .1s}
+.aicard{margin:0;align-self:stretch}
+.aiacts{display:flex;gap:10px;padding:10px 16px 14px;background:var(--card)}.aiacts .btn{height:44px;font-size:16px}
+.aibar{position:sticky;bottom:0;display:flex;align-items:flex-end;gap:8px;padding:8px 12px calc(10px + var(--sb));background:var(--bg);box-shadow:0 -.5px 0 var(--sep)}
+.aiin{flex:1;display:flex;align-items:flex-end;background:var(--card);border-radius:22px;box-shadow:inset 0 0 0 .5px var(--sep);min-height:44px}
+.aiin textarea{flex:1;border:0;outline:0;background:transparent;resize:none;font-size:17px;line-height:1.35;padding:11px 0 11px 16px;max-height:120px}
+.aiin textarea::placeholder{color:var(--ter)}
+.aimic{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;color:var(--blue);flex:none;transition:box-shadow .1s}
+.aimic svg{width:22px;height:22px}.aimic.on{color:#fff;background:var(--red)}
+.aigo{width:44px;height:44px;border-radius:22px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.aigo svg{width:22px;height:22px}.aigo[disabled]{opacity:.35}.aigo.stop{background:var(--text);color:var(--bg)}
 .note{font-size:15px;line-height:1.4;white-space:pre-wrap;-webkit-user-select:text;user-select:text}
 </style>
 
@@ -377,13 +402,14 @@ function sampleData(){
       {id:uid(),dir:'owed',person:'Markus',title:'Konzertkarte',amount:65,date:ymdOf(addDays(t,-12)),due:ymdOf(addDays(t,3)),note:'',payments:[],done:false},
       {id:uid(),dir:'owe',person:'Sandra',title:'Umzug geliehen',amount:300,date:ymdOf(addDays(t,-40)),due:'',note:'',payments:[{id:uid(),date:ymdOf(addDays(t,-10)),amount:100}],done:false}
     ],
-    settings:{autoPaid:true,theme:'auto',notif:false,payRemind:'1',remindTime:'09:00',debtRemind:true,home:{n:6,u:'w',ev:true,pay:true,inc:true,debt:true}}};
+    settings:{autoPaid:true,theme:'auto',notif:false,payRemind:'1',remindTime:'09:00',debtRemind:true,home:{n:6,u:'w',ev:true,pay:true,inc:true,debt:true},ai:{model:'e2b',accel:'auto',speak:false}}};
   out.costs.forEach(c=>{ for(let k=ymIdx(c.start);k<ci;k++){ const ym=idxYm(k); if(occursIn(c,ym)) pays[c.id+'|'+ym]={s:'paid',d:ym+'-'+pad(Math.min(c.day,28))}; } });
   return out;
 }
 function migrate(d){
   d.pays=d.pays||{}; d.incPays=d.incPays||{}; d.costs=d.costs||[]; d.events=d.events||[]; d.debts=d.debts||[];
   d.settings=Object.assign({autoPaid:true,theme:'auto',notif:false,payRemind:'1',remindTime:'09:00',debtRemind:true}, d.settings||{});
+  d.settings.ai=Object.assign({model:'e2b',accel:'auto',speak:false}, d.settings.ai||{});
   d.settings.home=Object.assign({n:6,u:'w',ev:true,pay:true,inc:true,debt:true}, d.settings.home||{});
   if(d.settings.home.range!=null){ const m={7:[1,'w'],14:[2,'w'],21:[3,'w'],42:[6,'w'],31:[1,'m'],61:[2,'m'],92:[3,'m'],183:[6,'m'],366:[1,'y'],731:[2,'y'],1096:[3,'y']}[d.settings.home.range]||[6,'w']; d.settings.home.n=m[0]; d.settings.home.u=m[1]; delete d.settings.home.range; }
   if(!Array.isArray(d.incomes)){
@@ -573,7 +599,7 @@ function monthHead(title){
     '<button data-act="prevm" aria-label="Vorheriger Monat"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8"/></svg></button>'+
     '<button data-act="nextm" aria-label="Nächster Monat"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m2 2 8 8-8 8"/></svg></button></div></div>';
 }
-function nav(title, add){ return '<div class="nav" id="nav"><span></span><div class="ntitle">'+title+'</div>'+(add?'<button class="act" data-act="new" data-w="'+add+'" aria-label="Hinzufügen"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M11 3v16M3 11h16"/></svg></button>':'<span></span>')+'</div>'; }
+function nav(title, add, left){ return '<div class="nav" id="nav">'+(left||'<span></span>')+'<div class="ntitle">'+title+'</div>'+(add?'<button class="act" data-act="new" data-w="'+add+'" aria-label="Hinzufügen"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M11 3v16M3 11h16"/></svg></button>':'<span></span>')+'</div>'; }
 const sec = (title, body, right) => '<div class="sec"><div class="sh"><span>'+title+'</span>'+(right?'<span class="r">'+right+'</span>':'')+'</div><div class="card">'+body+'</div></div>';
 const emptyRow = t => '<div class="row"><div class="main"><div class="t subc" style="font-size:16px;white-space:normal">'+t+'</div></div></div>';
 function occRow(o, showDate=true){
@@ -634,7 +660,7 @@ function dayBody(x){
 const dayCount = x => x.E.length+x.P.length+x.I.length+x.D.length;
 function vHeute(){
   const t=today(), H=S.settings.home, DAYS=rangeDays()+1; mlCache={};
-  let h=nav('Heute','all')+'<div class="lt">Heute</div><div class="lsub">'+dateStr(t,true)+'</div>';
+  let h=nav('Heute','all','<button class="act aibtn" data-act="ai" aria-label="KI-Assistent">'+SPARK+'<span>KI</span></button>')+'<div class="lt">Heute</div><div class="lsub">'+dateStr(t,true)+'</div>';
   if(S.sample) h+='<div class="sample"><span>Das sind Beispieldaten zum Ausprobieren.</span><button data-act="clearsample">Entfernen</button></div>';
   const over=H.pay?payWindow().filter(o=>o.st==='over'):[], od=H.debt?S.debts.filter(d=>dInfo(d).over):[];
   if(over.length||od.length) h+='<div class="dsec"><div class="dh red"><b>Überfällig</b><span>'+(over.length?eur(over.reduce((s,o)=>s+o.amount,0)):'')+'</span></div><div class="card dl">'+over.map(o=>occRow(o)).join('')+od.map(debtRow).join('')+'</div></div>';
@@ -773,6 +799,7 @@ function vEinstellungen(){
   } else {
     h+='<div class="sec"><div class="sh"><span>Erinnerungen</span></div><div class="card">'+emptyRow('Mitteilungen gibt es in der Android-App.')+'</div></div>';
   }
+  h+=sec('KI-Assistent','<button class="row ind tap" data-act="aisetup"><span class="cicon" style="background:linear-gradient(135deg,#5E5CE6,#BF5AF2)">'+SPARK.replace('<svg ','<svg width="17" height="17" ')+'</span><div class="main"><div class="t">Offline-KI</div><div class="s">'+(IS_APP?(()=>{ const i=aiInfo(); const m=i&&i.models?i.models.find(x=>x.id===S.settings.ai.model):null; return m&&m.ready?'Bereit · '+AIM[S.settings.ai.model].n:m&&m.downloading?'Wird heruntergeladen …':'Noch nicht eingerichtet'; })():'nur in der Android-App')+'</div></div>'+CHEV+'</button>');
   h+=sec('Startseite','<button class="row tap" data-act="homeset"><div class="main"><div class="t">Vorschau & Anzeige</div><div class="s">'+rangeName()+' · '+(HOMEK.filter(k=>S.settings.home[k[0]]).map(k=>k[1]).join(', ')||'nichts')+'</div></div>'+CHEV+'</button>');
   h+='<div class="sec"><div class="sh"><span>Abbuchungen</span></div><div class="card"><button class="row" data-act="autopaid"><div class="main"><div class="t">Automatisch als erledigt</div></div><span class="sw'+(s.autoPaid?' on':'')+'"></span></button></div><div class="sf">Fixkosten mit Zahlungsart „Abbuchung“ werden am Fälligkeitstag abgehakt. Überweisungen hakst du selbst ab.</div></div>';
   h+='<div class="sec"><div class="sh"><span>Darstellung</span></div><div class="segwrap"><div class="segc">'+[['auto','Automatisch'],['light','Hell'],['dark','Dunkel']].map(([v,n])=>'<button data-act="theme" data-v="'+v+'" class="'+(s.theme===v?'on':'')+'">'+n+'</button>').join('')+'</div></div></div>';
@@ -806,6 +833,7 @@ function vib(){ try{ navigator.vibrate&&navigator.vibrate(8); }catch(e){} }
 const sh=document.getElementById('sheet'), shL=document.getElementById('shL'), shR=document.getElementById('shR'), shT=document.getElementById('shT'), shB=document.getElementById('shB');
 let shRight=null, shLeftFn=null;
 function openSheet(o){
+  sh.querySelector('.sheet').classList.remove('tall');
   wheelOpen={};
   shT.textContent=o.title||''; shL.textContent=o.left||'Abbrechen'; shR.textContent=o.right||''; shR.style.visibility=o.right?'visible':'hidden'; shR.disabled=false;
   shRight=o.onRight||null; shLeftFn=o.onLeft||null; shB.innerHTML=o.body; shB.scrollTop=0;
@@ -1042,6 +1070,291 @@ function quickEdit(q){
 }
 const QEX=['Morgen 10 Uhr Zahnarzt','Freitag 9:30 Versicherung anrufen 0664 1234567','Markus schuldet mir 40 € fürs Essen','Netflix 13,99 € monatlich am 18.','Trinkgeld 35 € heute','Stromrechnung 120 € bis 15.1.'];
 window.__parseQuick=parseQuick;
+
+/* ================= KI-Assistent (offline, Gemma) ================= */
+const AIM={e2b:{n:'Schnell',size:2583000000,desc:'Gemma 4 E2B · 2,6 GB · antwortet sehr flott'},e4b:{n:'Stark',size:3654000000,desc:'Gemma 4 E4B · 3,7 GB · klüger, etwas langsamer'}};
+const AI={info:null,loaded:null,loading:false,msgs:[],streaming:false,buf:'',rec:false,dirty:true,poll:null,voice:false};
+const aiSet = () => S.settings.ai;
+const gb = b => (b/1e9).toFixed(1).replace('.',',')+' GB';
+const SPARK='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c.4 3.9 1.7 6 5.6 7.2l1.9.5-1.9.5c-3.9 1.2-5.2 3.3-5.6 7.2-.4-3.9-1.7-6-5.6-7.2l-1.9-.5 1.9-.5c3.9-1.2 5.2-3.3 5.6-7.2zM19 15.5c.2 1.6.8 2.4 2.4 2.8-1.6.4-2.2 1.2-2.4 2.8-.2-1.6-.8-2.4-2.4-2.8 1.6-.4 2.2-1.2 2.4-2.8z"/></svg>';
+const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
+const SEND='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
+const STOPI='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>';
+function aiInfo(){ try{ AI.info=JSON.parse(Android.aiInfo()); }catch(e){ AI.info=null; } return AI.info; }
+const aiModel = id => (AI.info&&AI.info.models||[]).find(m=>m.id===id)||{id,ready:false,downloading:false,bytes:0,size:AIM[id].size};
+
+/* --- Wissen für die KI: aktuelle Daten kompakt als Text --- */
+function aiContext(){
+  const t=today(), L=[];
+  const d2=d=>pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.';
+  L.push('KALENDER (zum Umrechnen von „morgen“, „Freitag“ usw.):');
+  for(let i=0;i<14;i++){ const d=addDays(t,i); L.push('- '+WDL[d.getDay()]+' '+ymdOf(d)+(i===0?' (heute)':i===1?' (morgen)':i===2?' (übermorgen)':'')); }
+  L.push('','TERMINE (nächste 60 Tage):');
+  const ev=evOccs(t,addDays(t,60)).slice(0,45);
+  if(!ev.length) L.push('- keine');
+  ev.forEach(o=>{ const e=o.ev; L.push('- '+WD[o.d.getDay()]+' '+d2(o.d)+' '+(e.allDay?'ganztägig':e.endTime?e.time+'–'+e.endTime:'ab '+e.time)+' '+e.title+(e.via==='phone'?' (telefonisch'+(e.phone?' '+e.phone:'')+')':e.via==='online'?' (online)':e.place?' ('+e.place+')':'')); });
+  const ym=ymOf(t), [a,b]=monthRange(ym), ML=monthList(ym), I=incOccs(a,b);
+  L.push('','ZAHLUNGEN '+MON[t.getMonth()].toUpperCase()+':');
+  ML.forEach(o=>L.push('- '+d2(o.due)+' '+o.c.name+' '+eur(o.amount)+' ('+modeStr(o.c)+') – '+(o.done?(o.st==='auto'?'abgebucht':'bezahlt'):o.st==='over'?'ÜBERFÄLLIG':'offen')));
+  if(!ML.length) L.push('- keine');
+  const nx=monthList(idxYm(ymIdx(ym)+1)).slice(0,20);
+  if(nx.length){ L.push('','ZAHLUNGEN NÄCHSTER MONAT:'); nx.forEach(o=>L.push('- '+d2(o.due)+' '+o.c.name+' '+eur(o.amount))); }
+  L.push('','EINNAHMEN '+MON[t.getMonth()].toUpperCase()+':');
+  I.forEach(o=>L.push('- '+d2(o.d)+' '+o.i.name+' '+eur(o.amount)+' ('+incKindShort(o.i)+')'));
+  if(!I.length) L.push('- keine');
+  const inc=I.reduce((s,o)=>s+o.amount,0), exp=ML.reduce((s,o)=>s+o.amount,0), open=ML.filter(o=>!o.done).reduce((s,o)=>s+o.amount,0);
+  L.push('','SUMMEN '+MON[t.getMonth()].toUpperCase()+': Einnahmen '+eur(inc)+', Fixkosten '+eur(exp)+', bleibt übrig '+eur(inc-exp)+', davon noch offen zu zahlen '+eur(open)+'.');
+  L.push('','SCHULDEN (offen):');
+  const D=S.debts.filter(d=>!dInfo(d).done);
+  D.forEach(d=>{ const i=dInfo(d); L.push('- '+(d.dir==='owe'?'Du schuldest '+d.person:d.person+' schuldet dir')+' '+eur(i.rest)+(d.title?' ('+d.title+')':'')+(i.due?', fällig '+d2(i.due)+(i.over?' – ÜBERFÄLLIG':''):'')); });
+  if(!D.length) L.push('- keine');
+  let s=L.join('\n'); if(s.length>7000) s=s.slice(0,7000)+'\n…';
+  return s;
+}
+function aiSystem(){
+  const n=new Date();
+  return 'Du bist der persönliche Assistent in der App „Organizer“. Antworte immer auf Deutsch, kurz, klar und freundlich (meist 1–4 Sätze). Keine Überschriften, keine Tabellen.\n'+
+  'Jetzt ist '+dateStr(n,true)+' '+n.getFullYear()+', '+pad(n.getHours())+':'+pad(n.getMinutes())+' Uhr.\n\n'+
+  'Das sind die aktuellen Daten des Nutzers. Beantworte Fragen nur mit diesen Daten und erfinde nichts. Wenn etwas nicht drinsteht, sag das ehrlich.\n\n'+aiContext()+'\n\n'+
+  'EINTRAGEN: Wenn der Nutzer etwas eintragen oder anlegen möchte, antworte mit einem kurzen Satz und schreibe danach in eine eigene, letzte Zeile genau „AKTION: “ gefolgt von einem JSON-Objekt in einer Zeile. Mögliche Formen:\n'+
+  'AKTION: {"typ":"termin","titel":"Zahnarzt","datum":"2026-12-24","von":"10:00","bis":null,"ganztaegig":false,"art":"persoenlich","ort":"","telefon":"","link":"","wiederholen":"nie"}\n'+
+  'AKTION: {"typ":"einnahme","name":"Trinkgeld","betrag":35,"datum":"2026-12-21","wie_oft":"einmalig"}\n'+
+  'AKTION: {"typ":"fixkosten","name":"Netflix","betrag":13.99,"tag":18,"intervall":"monat","zahlungsart":"abbuchung"}\n'+
+  'AKTION: {"typ":"rechnung","name":"Stromrechnung","betrag":120,"faellig":"2027-01-15"}\n'+
+  'AKTION: {"typ":"schulden","richtung":"schuldet_mir","person":"Markus","betrag":40,"wofuer":"Essen","faellig":null}\n'+
+  'Werte: art = persoenlich, telefon oder online. wiederholen = nie, woche, monat oder jahr. wie_oft = einmalig, woche, 2wochen oder monat. intervall = monat, quartal, halbjahr oder jahr. zahlungsart = abbuchung oder ueberweisung. richtung = schuldet_mir oder ich_schulde.\n'+
+  'Datum immer als JJJJ-MM-TT (nimm den KALENDER oben), Uhrzeit als HH:MM. Wenn eine wichtige Angabe fehlt (z. B. der Betrag), frag nach und schreib keine AKTION. Schreib AKTION nur, wenn der Nutzer wirklich etwas eintragen will. Du kannst nichts löschen oder ändern – sag dem Nutzer dann, wo er das in der App macht.';
+}
+
+/* --- AKTION aus der Antwort lesen --- */
+function aiSplit(txt){
+  const i=txt.search(/AKTION\s*:/i);
+  if(i<0) return {text:txt.trim(), act:null, partial:false};
+  const before=txt.slice(0,i).replace(/```(json)?\s*$/i,'').trim();
+  const rest=txt.slice(i);
+  const a=rest.indexOf('{'), b=rest.lastIndexOf('}');
+  let act=null; if(a>=0&&b>a){ try{ act=JSON.parse(rest.slice(a,b+1)); }catch(e){ act=null; } }
+  return {text:before, act, partial:true};
+}
+const isYmd = s => typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s);
+const isHm = s => typeof s==='string'&&/^\d{1,2}:\d{2}$/.test(s);
+const num = v => { const x=typeof v==='number'?v:parseAmt(v); return isFinite(x)&&x>0?Math.round(x*100)/100:NaN; };
+function aiToQ(a){
+  if(!a||typeof a!=='object') return null;
+  const typ=String(a.typ||'').toLowerCase(), t=today();
+  const q={type:'',d:{},rows:[],miss:[]};
+  if(typ==='termin'){
+    const date=isYmd(a.datum)?a.datum:ymdOf(t), von=isHm(a.von)?a.von.padStart(5,'0'):'', bis=isHm(a.bis)?a.bis.padStart(5,'0'):'';
+    const allDay=!!a.ganztaegig||!von;
+    const via={telefon:'phone',telefonisch:'phone',online:'online'}[String(a.art||'').toLowerCase()]||'person';
+    const rep={woche:'week',monat:'month',jahr:'year'}[String(a.wiederholen||'').toLowerCase()]||'none';
+    q.type='ev'; q.d={title:String(a.titel||'').trim()||'Termin',date,allDay,time:allDay?'':von,endTime:allDay||!bis||bis<=von?'':bis,via,phone:String(a.telefon||''),place:String(a.ort||''),link:String(a.link||''),repeat:rep,remind:allDay?0:60};
+    q.rows=[['Titel',esc(q.d.title)],['Datum',dateStr(parseYmd(date))],['Zeit',allDay?'Ganztägig':q.d.endTime?von+' – '+q.d.endTime:'ab '+von],via==='phone'?['Telefon',esc(q.d.phone||'–')]:via==='online'?['Online',esc(q.d.link||'–')]:q.d.place?['Ort',esc(q.d.place)]:null,rep!=='none'?['Wiederholen',repStr(q.d)]:null].filter(Boolean);
+  } else if(typ==='einnahme'){
+    const amount=num(a.betrag), date=isYmd(a.datum)?parseYmd(a.datum):t;
+    const kind={woche:'week','2wochen':'2week',monat:'month'}[String(a.wie_oft||'').toLowerCase()]||'once';
+    q.type='inc'; q.d={name:String(a.name||'').trim()||'Einnahme',amount,kind,date:kind==='once'?ymdOf(date):'',start:kind==='month'?ymOf(date):kind==='once'?'':ymdOf(date),day:date.getDate(),end:''};
+    q.rows=[['Wofür',esc(q.d.name)],['Betrag',isNaN(amount)?'–':'+'+eur(amount)],['Wie oft',kind==='once'?'einmalig am '+dateStr(date):kind==='month'?'monatlich am '+q.d.day+'.':incKindStr(q.d)]];
+    if(isNaN(amount)) q.miss.push('Betrag');
+  } else if(typ==='fixkosten'||typ==='rechnung'){
+    const amount=num(a.betrag), once=typ==='rechnung';
+    const due=once?(isYmd(a.faellig)?parseYmd(a.faellig):t):null;
+    const interval={quartal:3,halbjahr:6,jahr:12}[String(a.intervall||'').toLowerCase()]||1;
+    const day=once?due.getDate():Math.min(31,Math.max(1,parseInt(a.tag,10)||t.getDate()));
+    const name=String(a.name||'').trim()||(once?'Rechnung':'Fixkosten');
+    q.type=once?'bill':'cost';
+    q.d={name,amount,cat:guessCat(name.toLowerCase()),day,mode:once||String(a.zahlungsart||'').toLowerCase().startsWith('ue')||String(a.zahlungsart||'').toLowerCase().startsWith('über')?'manual':'auto',interval,start:ymOf(once?due:t),end:once?ymOf(due):''};
+    q.rows=[['Name',esc(name)],['Betrag',isNaN(amount)?'–':eur(amount)],[once?'Fällig':'Wie oft',once?dateStr(due):intStr(q.d)+' am '+day+'.'],['Kategorie',CAT[q.d.cat].n],['Zahlungsart',modeStr(q.d)]];
+    if(isNaN(amount)) q.miss.push('Betrag');
+  } else if(typ==='schulden'){
+    const amount=num(a.betrag), dir=String(a.richtung||'').toLowerCase().includes('ich')?'owe':'owed';
+    q.type='debt'; q.d={dir,person:capFirst(String(a.person||'').trim()),title:String(a.wofuer||'').trim(),amount,date:ymdOf(t),due:isYmd(a.faellig)?a.faellig:''};
+    q.rows=[[dir==='owe'?'Du schuldest':'Schuldet dir',esc(q.d.person||'–')],['Betrag',isNaN(amount)?'–':eur(amount)],q.d.title?['Wofür',esc(q.d.title)]:null,q.d.due?['Fällig',dateStr(parseYmd(q.d.due))]:null].filter(Boolean);
+    if(!q.d.person) q.miss.push('Name'); if(isNaN(amount)) q.miss.push('Betrag');
+  } else return null;
+  return q;
+}
+
+/* --- Einrichtung --- */
+function aiSetupSheet(){
+  if(!IS_APP){ openSheet({title:'KI-Assistent',left:'Schließen',body:'<div class="shero"><div class="aibig">'+SPARK+'</div><div class="sh-t">KI-Assistent</div><div class="sh-s" style="padding:0 16px">Die KI läuft komplett offline auf dem Handy – deshalb gibt es sie nur in der Android-App, nicht in dieser Vorschau.</div></div>'}); return; }
+  aiInfo(); try{ Android.aiTtsInit(); }catch(e){}
+  const body=()=>{
+    const A=aiSet(), m=aiModel(A.model), I=AI.info||{}, enough=(I.free||0)>m.size+300e6;
+    let b='<div class="shero"><div class="aibig">'+SPARK+'</div><div class="sh-t">KI-Assistent</div><div class="sh-s" style="padding:0 16px">Läuft komplett auf deinem Handy – nach dem Download offline und privat.</div></div>';
+    b+='<div class="sec" style="margin-top:22px"><div class="sh"><span>Modell</span></div><div class="segwrap">'+segHTML('aim',[{v:'e2b',n:'Schnell'},{v:'e4b',n:'Stark'}],A.model)+'</div><div class="sf">'+AIM[A.model].desc+'. Empfohlen: Schnell. „Stark“ braucht ein Handy mit 12 GB Arbeitsspeicher.</div></div>';
+    b+='<div class="sec"><div class="card">';
+    if(m.ready) b+='<div class="row"><div class="main"><div class="t">Heruntergeladen</div><div class="s">'+gb(m.bytes)+(I.loaded===A.model?' · geladen ('+esc(I.backend)+')':'')+'</div></div><span class="pill g" style="margin:0">Bereit</span></div>';
+    else if(m.downloading) b+='<div class="row" style="display:block"><div class="sumrow"><div class="t">Wird geladen …</div><div class="val" id="aiDlT">–</div></div><div class="mini2"><i id="aiDlB" style="width:0%"></i></div><div class="s" style="margin-top:8px;white-space:normal">Du kannst die App dabei schließen – der Download läuft im Hintergrund weiter (siehe Mitteilung).</div></div><button class="row tap" data-f="aicancel"><div class="main"><div class="t red">Download abbrechen</div></div></button>';
+    else b+='<div class="row"><div class="main"><div class="t">Noch nicht heruntergeladen</div><div class="s">'+gb(AIM[A.model].size)+' · am besten im WLAN</div></div></div>';
+    b+='</div>'+(!m.ready&&!m.downloading&&!enough?'<div class="sf red">Zu wenig Speicher frei ('+gb(I.free||0)+'). Bitte etwas Platz schaffen.</div>':'')+'</div>';
+    if(!m.ready&&!m.downloading) b+='<div class="btnrow"><button class="btn primary" data-f="aidl"'+(enough?'':' disabled style="opacity:.4"')+'>Herunterladen ('+gb(AIM[A.model].size)+')</button></div>';
+    if(m.ready) b+='<div class="btnrow"><button class="btn primary" data-f="aiopen">KI öffnen</button></div>';
+    b+='<div class="sec"><div class="sh"><span>Beschleunigung</span></div><div class="segwrap">'+segHTML('aiacc',[{v:'auto',n:'Automatisch'},{v:'gpu',n:'Grafik (GPU)'},{v:'cpu',n:'Prozessor'}],A.accel)+'</div><div class="sf">Automatisch nutzt die Grafikeinheit, wenn das Handy es kann – sonst den Prozessor.</div></div>';
+    b+='<div class="sec"><div class="card"><button class="row" data-f="aispeak"><div class="main"><div class="t">Antworten vorlesen</div></div><span class="sw'+(A.speak?' on':'')+'"></span></button></div>'+
+      (I.tts===-1?'<div class="sf orange">Auf dem Handy ist keine deutsche Sprachausgabe eingerichtet. Installiere eine Sprachausgabe-App (z. B. RHVoice aus F-Droid) und wähle sie in den Android-Einstellungen unter „Sprachausgabe“.</div>':'<div class="sf">Nutzt die Sprachausgabe des Handys.</div>')+'</div>';
+    if(m.ready) b+='<div class="btnrow" style="margin-top:24px"><button class="btn danger" data-f="aidel">Modell löschen ('+gb(m.bytes)+')</button></div>';
+    return b;
+  };
+  const re=()=>{ aiInfo(); const st=shB.scrollTop; shB.innerHTML=body(); shB.scrollTop=st; bind(); };
+  const tick=()=>{
+    if(!sh.classList.contains('open')||!document.getElementById('aiDlB')){ return; }
+    try{
+      const s=JSON.parse(Android.aiDlState(aiSet().model));
+      const p=s.total?Math.min(100,s.bytes/s.total*100):0;
+      document.getElementById('aiDlB').style.width=p+'%';
+      document.getElementById('aiDlT').textContent=gb(s.bytes)+' von '+gb(s.total);
+      if(s.state==='done'){ toast('KI-Modell ist bereit'); re(); }
+      else if(s.state==='failed'||s.state==='none'){ toast('Download fehlgeschlagen – bitte erneut versuchen'); re(); }
+    }catch(e){}
+  };
+  const bind=()=>{
+    shB.querySelectorAll('[data-f]').forEach(btn=>btn.onclick=e=>{
+      e.preventDefault(); const a=btn.dataset.f, v=btn.dataset.v, A=aiSet();
+      if(a==='aim'){ A.model=v; save(); }
+      if(a==='aiacc'){ A.accel=v; save(); try{ Android.aiUnload(); }catch(err){} AI.loaded=null; }
+      if(a==='aispeak'){ A.speak=!A.speak; save(); }
+      if(a==='aidl'){ Android.aiDownload(A.model); toast('Download gestartet'); }
+      if(a==='aicancel'){ Android.aiCancelDownload(A.model); toast('Abgebrochen'); }
+      if(a==='aiopen'){ aiChat(); return; }
+      if(a==='aidel'){ confirmSheet('KI-Modell löschen?','Es kann jederzeit wieder heruntergeladen werden.','Löschen',()=>{ Android.aiDelete(A.model); AI.loaded=null; toast('Gelöscht'); }); return; }
+      setTimeout(re,150);
+    });
+    tick();
+  };
+  clearInterval(AI.poll); AI.poll=setInterval(tick,1000);
+  openSheet({title:'',left:'Schließen',onLeft:()=>{ clearInterval(AI.poll); closeSheet(); render(); },body:body(),init:()=>{ sh.querySelector('.sheet').classList.add('tall'); bind(); }});
+}
+window.onAiInfo=()=>{ aiInfo(); };
+
+/* --- Chat --- */
+function aiChat(){
+  if(!IS_APP){ aiSetupSheet(); return; }
+  clearInterval(AI.poll);
+  aiInfo();
+  const A=aiSet(), m=aiModel(A.model);
+  if(!m.ready){ aiSetupSheet(); return; }
+  AI.msgs=AI.msgs.slice(-30);
+  const sugg=['Was habe ich morgen?','Was muss ich diesen Monat noch zahlen?','Wer schuldet mir Geld?','Trag Freitag 10 Uhr Zahnarzt ein'];
+  openSheet({title:'KI-Assistent',left:'Schließen',right:'Neu',onLeft:()=>{ aiStopAll(); closeSheet(); render(); },onRight:()=>{ aiStopAll(); AI.msgs=[]; AI.dirty=true; aiDraw(); },
+    body:'<div id="aiMsgs" class="aimsgs"></div><div class="aibar"><div class="aiin"><textarea id="aiT" rows="1" placeholder="Frag mich etwas …" maxlength="600"></textarea><button id="aiMic" class="aimic" aria-label="Sprechen">'+MIC+'</button></div><button id="aiGo" class="aigo" aria-label="Senden">'+SEND+'</button></div>',
+    init:()=>{
+      sh.querySelector('.sheet').classList.add('tall');
+      AI.sugg=sugg; aiDraw();
+      const T=document.getElementById('aiT');
+      T.addEventListener('input',()=>{ T.style.height='auto'; T.style.height=Math.min(120,T.scrollHeight)+'px'; aiBtns(); });
+      T.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); aiSubmit(); } });
+      document.getElementById('aiGo').onclick=()=>{ if(AI.streaming){ try{ Android.aiStop(); }catch(e){} } else aiSubmit(); };
+      document.getElementById('aiMic').onclick=aiMicTap;
+      aiBtns();
+      aiEnsure();
+    }});
+}
+function aiStopAll(){ try{ if(AI.rec){ Android.aiRecStop(false,''); AI.rec=false; } if(AI.streaming) Android.aiStop(); Android.aiStopSpeak(); }catch(e){} sh.querySelector('.sheet').classList.remove('tall'); }
+function aiEnsure(){
+  const A=aiSet();
+  if(AI.loaded===A.model&&!AI.loading) return true;
+  if(!AI.loading){ AI.loading=true; aiDraw(); Android.aiLoad(A.model,A.accel); }
+  return false;
+}
+window.onAiLoaded=(ok,backend,err)=>{
+  AI.loading=false;
+  if(ok){ AI.loaded=aiSet().model; AI.backend=backend; AI.dirty=true; if(AI.pending){ const p=AI.pending; AI.pending=null; aiSendNow(p.text,p.voice); } }
+  else { AI.loaded=null; AI.msgs.push({r:'sys',t:'Die KI konnte nicht geladen werden: '+err+(aiSet().model==='e4b'?' – versuch das Modell „Schnell“.':'')}); AI.pending=null; }
+  aiDraw();
+};
+function aiBtns(){
+  const go=document.getElementById('aiGo'), T=document.getElementById('aiT'), mic=document.getElementById('aiMic'); if(!go) return;
+  go.innerHTML=AI.streaming?STOPI:SEND;
+  go.classList.toggle('stop',AI.streaming);
+  go.disabled=!AI.streaming&&!T.value.trim();
+  mic.classList.toggle('on',AI.rec);
+  mic.style.display=T.value.trim()?'none':'flex';
+}
+function aiDraw(){
+  const box=document.getElementById('aiMsgs'); if(!box) return;
+  let h='';
+  if(!AI.msgs.length&&!AI.loading) h+='<div class="aiempty"><div class="aibig">'+SPARK+'</div><div class="sh-t" style="font-size:20px">Wie kann ich helfen?</div><div class="sh-s">Frag nach Terminen, Zahlungen oder Schulden – oder lass mich etwas eintragen. Tippe aufs Mikrofon zum Sprechen.</div><div class="qex" style="justify-content:center;padding-top:16px">'+(AI.sugg||[]).map(x=>'<button data-sg="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div></div>';
+  AI.msgs.forEach((m,i)=>{
+    if(m.r==='u') h+='<div class="aiu">'+(m.voice?'<span class="aiv">'+MIC+'</span>':'')+esc(m.t)+'</div>';
+    else if(m.r==='sys') h+='<div class="aisys">'+esc(m.t)+'</div>';
+    else {
+      h+='<div class="aia">'+(m.t?esc(m.t).replace(/\n/g,'<br>'):'')+(m.live?'<span class="aicur"></span>':'')+'</div>';
+      if(m.q){
+        const q=m.q, [n,c,ic]=QTYPES[q.type];
+        h+='<div class="card aicard"><div class="row ind"><span class="cicon" style="background:'+c+'">'+IC[ic]+'</span><div class="main"><div class="t" style="font-weight:600">'+n+'</div><div class="s">'+(m.doneMsg?'<span class="green">'+m.doneMsg+'</span>':q.miss.length?'<span class="orange">Fehlt: '+q.miss.join(', ')+'</span>':'Bitte kurz prüfen')+'</div></div></div>'+
+          q.rows.map(r=>'<div class="row"><div class="main"><div class="t subc" style="font-size:15px">'+r[0]+'</div></div><div class="val" style="color:var(--text);max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+r[1]+'</div></div>').join('')+
+          (m.doneMsg?'':'<div class="aiacts"><button class="btn plain" data-ae="'+i+'">Bearbeiten</button><button class="btn primary" data-ag="'+i+'"'+(q.miss.length?' disabled style="opacity:.4"':'')+'>Eintragen</button></div>')+'</div>';
+      }
+    }
+  });
+  if(AI.loading) h+='<div class="aisys"><span class="aispin"></span>KI wird geladen … (beim ersten Mal bis zu 20 Sekunden)</div>';
+  if(AI.rec) h+='<div class="aisys"><span class="ailvl" id="aiLvl"></span>Ich höre zu … tippe nochmal aufs Mikrofon zum Senden</div>';
+  box.innerHTML=h;
+  box.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>{ document.getElementById('aiT').value=b.dataset.sg; aiSubmit(); });
+  box.querySelectorAll('[data-ag]').forEach(b=>b.onclick=()=>{ const m=AI.msgs[+b.dataset.ag]; if(!m||!m.q||m.q.miss.length) return; m.doneMsg=quickCreate(m.q); save(); vib(); AI.dirty=true; aiDraw(); render(); });
+  box.querySelectorAll('[data-ae]').forEach(b=>b.onclick=()=>{ const m=AI.msgs[+b.dataset.ae]; if(m&&m.q){ aiStopAll(); quickEdit(m.q); } });
+  aiBtns();
+  requestAnimationFrame(()=>{ shB.scrollTop=shB.scrollHeight; });
+}
+function aiSubmit(){
+  const T=document.getElementById('aiT'); const text=T.value.trim(); if(!text||AI.streaming) return;
+  T.value=''; T.style.height='auto';
+  AI.msgs.push({r:'u',t:text});
+  aiSendNow(text,false);
+}
+function aiSendNow(text,voice){
+  if(!aiEnsure()){ AI.pending={text,voice}; aiDraw(); return; }
+  if(AI.dirty){ Android.aiNewChat(aiSystem()); AI.dirty=false; }
+  AI.streaming=true; AI.buf=''; AI.voice=voice;
+  AI.msgs.push({r:'a',t:'',live:true});
+  aiDraw();
+  try{ Android.aiStopSpeak(); }catch(e){}
+  if(voice) Android.aiRecStop(true,'Das war eine Sprachnachricht des Nutzers. Schreib in die erste Zeile genau „DU: “ und dahinter wörtlich, was der Nutzer gesagt hat. Antworte danach darauf wie auf eine normale Nachricht.');
+  else Android.aiSend(text);
+}
+function aiLive(){ return AI.msgs.length&&AI.msgs[AI.msgs.length-1].r==='a'?AI.msgs[AI.msgs.length-1]:null; }
+function aiShown(raw){
+  let t=raw;
+  if(AI.voice){ const m=t.match(/^\s*DU\s*:\s*(.*)(\n|$)/i); if(m){ t=t.slice(m[0].length); const u=AI.msgs[AI.msgs.length-2]; if(u&&u.r==='u'&&u.voice) u.t=m[1].trim()||u.t; } else if(/^\s*D(U\s*:?)?\s*$/i.test(t)) t=''; }
+  return aiSplit(t);
+}
+let aiRaf=0;
+window.onAiChunk=s=>{
+  AI.buf+=s; const m=aiLive(); if(!m) return;
+  m.t=aiShown(AI.buf).text;
+  if(!aiRaf) aiRaf=requestAnimationFrame(()=>{ aiRaf=0; const box=document.getElementById('aiMsgs'); if(!box) return; const el=box.querySelector('.aia:last-of-type'); const all=box.querySelectorAll('.aia'); const last=all[all.length-1]; if(last){ last.innerHTML=esc(m.t).replace(/\n/g,'<br>')+'<span class="aicur"></span>'; shB.scrollTop=shB.scrollHeight; } });
+};
+window.onAiDone=()=>{
+  const m=aiLive(); AI.streaming=false;
+  if(m){
+    const r=aiShown(AI.buf); m.live=false; m.t=r.text||(r.act?'':'(keine Antwort)');
+    if(r.act){ const q=aiToQ(r.act); if(q){ m.q=q; if(!m.t) m.t='Soll ich das so eintragen?'; } }
+    else if(r.partial&&!m.t) m.t='Das habe ich nicht ganz verstanden – formulier es bitte etwas anders.';
+    if(aiSet().speak&&m.t) try{ Android.aiSpeak(m.t); }catch(e){}
+  }
+  aiDraw();
+};
+window.onAiError=msg=>{
+  AI.streaming=false; const m=aiLive(); if(m&&m.live&&!m.t) AI.msgs.pop(); else if(m) m.live=false;
+  const long=/token|context|kontext|too long|exceed/i.test(msg||'');
+  AI.msgs.push({r:'sys',t:long?'Das Gespräch ist zu lang geworden – ich starte frisch. Bitte frag nochmal.':'Fehler: '+msg});
+  AI.dirty=true; aiDraw();
+};
+/* --- Sprechen --- */
+function aiMicTap(){
+  if(AI.streaming) return;
+  if(AI.rec){ AI.rec=false; AI.msgs.push({r:'u',t:'Sprachnachricht …',voice:true}); aiSendNow('',true); return; }
+  try{ if(!Android.aiMicGranted()){ Android.aiMicRequest(); return; } }catch(e){ return; }
+  aiRecBegin();
+}
+function aiRecBegin(){
+  if(!aiEnsure()) toast('KI lädt noch – du kannst trotzdem schon sprechen');
+  try{ Android.aiStopSpeak(); }catch(e){}
+  if(Android.aiRecStart()){ AI.rec=true; vib(); aiDraw(); } else toast('Mikrofon nicht verfügbar');
+}
+window.onAiMicPerm=ok=>{ if(ok) aiRecBegin(); else toast('Ohne Mikrofon-Erlaubnis geht Sprechen nicht'); };
+window.onAiLevel=v=>{ const e=document.getElementById('aiLvl'); if(e) e.style.transform='scale('+(1+v*1.6)+')'; const mic=document.getElementById('aiMic'); if(mic) mic.style.boxShadow='0 0 0 '+Math.round(v*10)+'px rgba(255,59,48,.25)'; };
 
 /* --- Auswahl „Neu“ --- */
 function chooser(which){
@@ -1421,6 +1734,8 @@ app.addEventListener('click',async e=>{
   else if(a==='new') newItem(b.dataset.w);
   else if(a==='edit') editSheet(b.dataset.id);
   else if(a==='homeset') homeSheet();
+  else if(a==='ai') aiChat();
+  else if(a==='aisetup') aiSetupSheet();
   else if(a==='selday'){ UI.sel=+b.dataset.d; render(); }
   else if(a==='geldseg'){ UI.geld=b.dataset.v; render(); }
   else if(a==='dseg'){ UI.dseg=b.dataset.v; render(); }
@@ -1455,7 +1770,7 @@ window.onResume=()=>{
   if(!sh.classList.contains('open')) render();
   scheduleSoon();
 };
-window.appBack=()=>{ if(sh.classList.contains('open')){ closeSheet(); return true; } if(UI.tab!=='heute'){ UI.tab='heute'; scrollTo(0,0); render(); return true; } return false; };
+window.appBack=()=>{ if(sh.classList.contains('open')){ if(sh.querySelector('.sheet.tall')) aiStopAll(); clearInterval(AI.poll); closeSheet(); return true; } if(UI.tab!=='heute'){ UI.tab='heute'; scrollTo(0,0); render(); return true; } return false; };
 
 /* ================= In-App-Update ================= */
 function appVersion(){ try{ return 'Version '+Android.version(); }catch(e){ return ''; } }
