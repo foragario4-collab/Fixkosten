@@ -8,6 +8,8 @@ import android.media.AudioRecord;
 import android.media.MediaRecorder;
 import android.net.Uri;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import android.os.Bundle;
 
 import com.google.ai.edge.litertlm.Backend;
 import com.google.ai.edge.litertlm.Content;
@@ -430,6 +432,12 @@ final class AiAssistant {
                 if (status == TextToSpeech.SUCCESS) {
                     int r = tts.setLanguage(Locale.GERMAN);
                     ttsState = (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) ? -1 : 1;
+                    tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                        @Override public void onStart(String id) { js.run("window.onAiSpeakStart&&onAiSpeakStart()"); }
+                        @Override public void onDone(String id) { js.run("window.onAiSpeakDone&&onAiSpeakDone()"); }
+                        @Override public void onError(String id) { js.run("window.onAiSpeakDone&&onAiSpeakDone()"); }
+                        @Override public void onStop(String id, boolean interrupted) { js.run("window.onAiSpeakDone&&onAiSpeakDone(true)"); }
+                    });
                 } else {
                     ttsState = -1;
                 }
@@ -442,8 +450,10 @@ final class AiAssistant {
 
     void speak(String text) {
         if (tts == null) { ttsInit(); return; }
-        if (ttsState != 1) return;
-        tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "ai");
+        if (ttsState != 1) { js.run("window.onAiSpeakDone&&onAiSpeakDone()"); return; }
+        Bundle b = new Bundle();
+        b.putString(TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID, "ai");
+        tts.speak(text, TextToSpeech.QUEUE_FLUSH, b, "ai");
     }
 
     void stopSpeak() {

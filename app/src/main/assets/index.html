@@ -305,18 +305,66 @@ html.dark #toast{background:rgba(60,60,64,.92)}
 .aimic svg{width:22px;height:22px}.aimic.on{color:#fff;background:var(--red)}
 .aigo{width:44px;height:44px;border-radius:22px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
 .aigo svg{width:22px;height:22px}.aigo[disabled]{opacity:.35}.aigo.stop{background:var(--text);color:var(--bg)}
+:root{--lvl:0}
+/* Kugel */
+.orb{position:relative;border-radius:50%;display:block;flex:none;background:radial-gradient(circle at 35% 30%,#fff 0,rgba(255,255,255,.0) 32%),conic-gradient(from 0deg,#0A84FF,#5E5CE6,#BF5AF2,#FF375F,#FF9F0A,#30D158,#64D2FF,#0A84FF);box-shadow:0 8px 30px rgba(94,92,230,.35)}
+.orb i{position:absolute;inset:8%;border-radius:50%;mix-blend-mode:screen;filter:blur(6px);opacity:.85}
+.orb i:nth-child(1){background:radial-gradient(circle at 30% 70%,#64D2FF,transparent 60%);animation:orbA 6s linear infinite}
+.orb i:nth-child(2){background:radial-gradient(circle at 70% 30%,#FF375F,transparent 60%);animation:orbA 8s linear infinite reverse}
+.orb i:nth-child(3){background:radial-gradient(circle at 50% 50%,#BF5AF2,transparent 55%);animation:orbB 5s ease-in-out infinite}
+@keyframes orbA{to{transform:rotate(360deg)}}
+@keyframes orbB{50%{transform:scale(.7)}}
+.orb.small{width:44px;height:44px;margin:-14px auto 0;box-shadow:0 4px 14px rgba(94,92,230,.45),0 0 0 4px var(--bg)}
+.orbtab{flex:0 0 64px!important;justify-content:flex-start;padding-top:0}
+.orbtab:active .orb{transform:scale(.92)}
+/* Vollbild */
+#voice{position:fixed;inset:0;z-index:70;display:none;flex-direction:column;background:var(--bg);opacity:0;transition:opacity .3s;padding-top:var(--st);padding-bottom:var(--sb)}
+#voice.on{display:flex}#voice.show{opacity:1}
+html.dark #voice{background:#000}
+.vtop{display:flex;justify-content:space-between;padding:14px 18px 0}
+.vtop button{width:44px;height:44px;border-radius:22px;background:var(--fill);color:var(--text);display:flex;align-items:center;justify-content:center}
+.vtop svg{width:20px;height:20px}
+.vtxt{flex:1;overflow-y:auto;padding:18px 30px 12px;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;-webkit-mask-image:linear-gradient(transparent,#000 14%);mask-image:linear-gradient(transparent,#000 14%)}
+.vhello{font-family:"InterDisplayApp","InterApp",sans-serif;font-size:32px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.vhint{font-size:16px;color:var(--sub);line-height:1.4}
+.vuser{align-self:flex-end;max-width:85%;font-size:17px;color:var(--sub);text-align:right;line-height:1.35}
+.vans{font-family:"InterDisplayApp","InterApp",sans-serif;font-size:26px;font-weight:600;letter-spacing:-.015em;line-height:1.25;animation:fadeIn .25s ease}
+.vcard{margin:4px -6px 0}
+.vbottom{display:flex;flex-direction:column;align-items:center;gap:14px;padding:12px 0 28px}
+.orb.big{width:118px;height:118px;transition:transform .12s ease-out;transform:scale(calc(1 + var(--lvl)*.28))}
+#voice[data-st=idle] .orb.big{animation:breathe 3.2s ease-in-out infinite}
+#voice[data-st=think] .orb.big{animation:breathe 1s ease-in-out infinite}
+#voice[data-st=think] .orb.big i{animation-duration:1.4s}
+@keyframes breathe{50%{transform:scale(.93)}}
+.vst{font-size:15px;color:var(--sub);min-height:20px}
+/* Leuchten am Rand wie bei Apple */
+.vglow{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .5s;z-index:1}
+#voice[data-st=listen] .vglow,#voice[data-st=speak] .vglow,#voice[data-st=think] .vglow{opacity:1}
+#voice[data-st=think] .vglow{opacity:.55}
+.vglow i{position:absolute;inset:0;border-radius:44px;padding:calc(2.5px + var(--lvl)*2.5px);background:conic-gradient(from var(--ga,0deg),#0A84FF,#BF5AF2,#FF375F,#FF9F0A,#30D158,#64D2FF,#0A84FF);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:glowSpin 4s linear infinite}
+.vglow i:nth-child(2){padding:calc(6px + var(--lvl)*12px);filter:blur(calc(8px + var(--lvl)*10px));opacity:.75}
+@property --ga{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes glowSpin{to{--ga:360deg}}
+.vbottom,.vtxt,.vtop{position:relative;z-index:2}
 .note{font-size:15px;line-height:1.4;white-space:pre-wrap;-webkit-user-select:text;user-select:text}
 </style>
 
 <nav class="tabbar" id="tabbar">
   <button data-tab="heute" class="on"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 14 4.5l9.5 8"/><path d="M7 10.5V23h14V10.5"/><path d="M12 23v-6h4v6"/></svg>Heute</button>
   <button data-tab="kalender"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="20" height="18" rx="3.5"/><path d="M4 11h20M9.5 3.5v4M18.5 3.5v4"/><circle cx="10" cy="16" r=".6" fill="currentColor"/><circle cx="14" cy="16" r=".6" fill="currentColor"/><circle cx="18" cy="16" r=".6" fill="currentColor"/><circle cx="10" cy="19.5" r=".6" fill="currentColor"/><circle cx="14" cy="19.5" r=".6" fill="currentColor"/></svg>Kalender</button>
+  <button class="orbtab" id="orbTab" aria-label="KI-Assistent – sprechen"><span class="orb small"><i></i><i></i><i></i></span></button>
   <button data-tab="geld"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="20" height="16" rx="3.5"/><path d="M4 11h20M9 16h4"/></svg>Geld</button>
   <button data-tab="schulden"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.5h17M18 5.5l4 4-4 4"/><path d="M23 18.5H6M10 14.5l-4 4 4 4"/></svg>Schulden</button>
   <button data-tab="einstellungen"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="14" r="3.4"/><path d="M14 3.5v2.6M14 21.9v2.6M24.5 14h-2.6M6.1 14H3.5M21.4 6.6l-1.8 1.8M8.4 19.6l-1.8 1.8M21.4 21.4l-1.8-1.8M8.4 8.4L6.6 6.6"/></svg>Mehr</button>
 </nav>
 <div id="sheet"><div class="sheet-bd"></div><div class="sheet"><div class="grab"></div><div class="shead"><button id="shL">Abbrechen</button><div class="tt" id="shT"></div><button class="r" id="shR"></button></div><div class="sbody" id="shB"></div></div></div>
 <div id="toast"></div>
+<div id="voice" data-st="idle" aria-live="polite">
+  <div class="vglow"><i></i><i></i></div>
+  <div class="vtop"><button id="vX" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><button id="vK" aria-label="Zum Text-Chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M8 14h8"/></svg></button></div>
+  <div class="vtxt" id="vTxt"></div>
+  <div class="vbottom"><button class="orb big" id="vOrb" aria-label="Sprechen"><i></i><i></i><i></i></button><div class="vst" id="vSt">Tippe auf die Kugel und sprich</div></div>
+</div>
 
 <script>
 {
@@ -660,7 +708,7 @@ function dayBody(x){
 const dayCount = x => x.E.length+x.P.length+x.I.length+x.D.length;
 function vHeute(){
   const t=today(), H=S.settings.home, DAYS=rangeDays()+1; mlCache={};
-  let h=nav('Heute','all','<button class="act aibtn" data-act="ai" aria-label="KI-Assistent">'+SPARK+'<span>KI</span></button>')+'<div class="lt">Heute</div><div class="lsub">'+dateStr(t,true)+'</div>';
+  let h=nav('Heute','all')+'<div class="lt">Heute</div><div class="lsub">'+dateStr(t,true)+'</div>';
   if(S.sample) h+='<div class="sample"><span>Das sind Beispieldaten zum Ausprobieren.</span><button data-act="clearsample">Entfernen</button></div>';
   const over=H.pay?payWindow().filter(o=>o.st==='over'):[], od=H.debt?S.debts.filter(d=>dInfo(d).over):[];
   if(over.length||od.length) h+='<div class="dsec"><div class="dh red"><b>Überfällig</b><span>'+(over.length?eur(over.reduce((s,o)=>s+o.amount,0)):'')+'</span></div><div class="card dl">'+over.map(o=>occRow(o)).join('')+od.map(debtRow).join('')+'</div></div>';
@@ -1259,6 +1307,7 @@ function aiEnsure(){
 }
 window.onAiLoaded=(ok,backend,err)=>{
   AI.loading=false;
+  if(V.open) vSet(V.state);
   if(ok){ AI.loaded=aiSet().model; AI.backend=backend; AI.dirty=true; if(AI.pending){ const p=AI.pending; AI.pending=null; aiSendNow(p.text,p.voice); } }
   else { AI.loaded=null; AI.msgs.push({r:'sys',t:'Die KI konnte nicht geladen werden: '+err+(aiSet().model==='e4b'?' – versuch das Modell „Schnell“.':'')}); AI.pending=null; }
   aiDraw();
@@ -1322,7 +1371,7 @@ function aiShown(raw){
 let aiRaf=0;
 window.onAiChunk=s=>{
   AI.buf+=s; const m=aiLive(); if(!m) return;
-  m.t=aiShown(AI.buf).text;
+  m.t=aiShown(AI.buf).text; vOnChunk();
   if(!aiRaf) aiRaf=requestAnimationFrame(()=>{ aiRaf=0; const box=document.getElementById('aiMsgs'); if(!box) return; const el=box.querySelector('.aia:last-of-type'); const all=box.querySelectorAll('.aia'); const last=all[all.length-1]; if(last){ last.innerHTML=esc(m.t).replace(/\n/g,'<br>')+'<span class="aicur"></span>'; shB.scrollTop=shB.scrollHeight; } });
 };
 window.onAiDone=()=>{
@@ -1331,15 +1380,15 @@ window.onAiDone=()=>{
     const r=aiShown(AI.buf); m.live=false; m.t=r.text||(r.act?'':'(keine Antwort)');
     if(r.act){ const q=aiToQ(r.act); if(q){ m.q=q; if(!m.t) m.t='Soll ich das so eintragen?'; } }
     else if(r.partial&&!m.t) m.t='Das habe ich nicht ganz verstanden – formulier es bitte etwas anders.';
-    if(aiSet().speak&&m.t) try{ Android.aiSpeak(m.t); }catch(e){}
+    if(aiSet().speak&&m.t&&!V.open) try{ Android.aiSpeak(m.t); }catch(e){}
   }
-  aiDraw();
+  aiDraw(); vOnDone();
 };
 window.onAiError=msg=>{
   AI.streaming=false; const m=aiLive(); if(m&&m.live&&!m.t) AI.msgs.pop(); else if(m) m.live=false;
   const long=/token|context|kontext|too long|exceed/i.test(msg||'');
   AI.msgs.push({r:'sys',t:long?'Das Gespräch ist zu lang geworden – ich starte frisch. Bitte frag nochmal.':'Fehler: '+msg});
-  AI.dirty=true; aiDraw();
+  AI.dirty=true; aiDraw(); vOnError();
 };
 /* --- Sprechen --- */
 function aiMicTap(){
@@ -1353,8 +1402,110 @@ function aiRecBegin(){
   try{ Android.aiStopSpeak(); }catch(e){}
   if(Android.aiRecStart()){ AI.rec=true; vib(); aiDraw(); } else toast('Mikrofon nicht verfügbar');
 }
-window.onAiMicPerm=ok=>{ if(ok) aiRecBegin(); else toast('Ohne Mikrofon-Erlaubnis geht Sprechen nicht'); };
-window.onAiLevel=v=>{ const e=document.getElementById('aiLvl'); if(e) e.style.transform='scale('+(1+v*1.6)+')'; const mic=document.getElementById('aiMic'); if(mic) mic.style.boxShadow='0 0 0 '+Math.round(v*10)+'px rgba(255,59,48,.25)'; };
+window.onAiMicPerm=ok=>{ if(V.open){ if(ok) vListen(); else toast('Ohne Mikrofon-Erlaubnis geht Sprechen nicht'); return; } if(ok) aiRecBegin(); else toast('Ohne Mikrofon-Erlaubnis geht Sprechen nicht'); };
+window.onAiLevel=v=>{ vOnLevel(v); const e=document.getElementById('aiLvl'); if(e) e.style.transform='scale('+(1+v*1.6)+')'; const mic=document.getElementById('aiMic'); if(mic) mic.style.boxShadow='0 0 0 '+Math.round(v*10)+'px rgba(255,59,48,.25)'; };
+
+/* ================= Sprachmodus (wie Siri) ================= */
+const V={open:false,state:'idle',heard:false,t0:0,lastLoud:0,loudN:0,timer:null,answer:'',user:'',noTts:false};
+function vEl(id){ return document.getElementById(id); }
+function voiceOpen(){
+  if(!IS_APP){ aiSetupSheet(); return; }
+  aiInfo();
+  if(!aiModel(aiSet().model).ready){ aiSetupSheet(); return; }
+  try{ Android.aiTtsInit(); Android.keepAwake(true); }catch(e){}
+  V.open=true; V.state='idle'; V.answer=''; V.user=''; V.q=null;
+  const el=vEl('voice'); el.classList.add('on');
+  requestAnimationFrame(()=>el.classList.add('show'));
+  vDraw();
+  aiEnsure();
+  setTimeout(()=>{ if(V.open&&V.state==='idle') vListen(); },450);
+}
+function voiceClose(){
+  V.open=false; clearTimeout(V.timer);
+  try{ if(V.state==='listen') Android.aiRecStop(false,''); if(AI.streaming) Android.aiStop(); Android.aiStopSpeak(); Android.keepAwake(false); }catch(e){}
+  AI.rec=false; V.state='idle';
+  const el=vEl('voice'); el.classList.remove('show'); setTimeout(()=>{ if(!V.open) el.classList.remove('on'); },350);
+  document.documentElement.style.setProperty('--lvl','0');
+  render();
+}
+const VSTATUS={idle:'Tippe auf die Kugel und sprich',listen:'Ich höre zu …',think:'Einen Moment …',speak:'',load:'KI wird geladen …'};
+function vSet(s){ V.state=s; const el=vEl('voice'); if(!el) return; el.dataset.st=s; const st=vEl('vSt'); if(st) st.textContent=AI.loading&&s!=='listen'?VSTATUS.load:VSTATUS[s]; }
+function vDraw(){
+  const box=vEl('vTxt'); if(!box) return;
+  let h='';
+  if(V.user) h+='<div class="vuser">'+esc(V.user)+'</div>';
+  if(V.answer) h+='<div class="vans">'+esc(V.answer).replace(/\n/g,'<br>')+'</div>';
+  else if(!V.user) h+='<div class="vhello">Wie kann ich helfen?</div><div class="vhint">Frag z. B. „Was habe ich morgen?“ oder sag „Trag Freitag 10 Uhr Zahnarzt ein“.</div>';
+  if(V.q){ const q=V.q, [n,c,ic]=QTYPES[q.type];
+    h+='<div class="card vcard"><div class="row ind"><span class="cicon" style="background:'+c+'">'+IC[ic]+'</span><div class="main"><div class="t" style="font-weight:600">'+n+'</div><div class="s">'+(V.qDone?'<span class="green">'+V.qDone+'</span>':q.miss.length?'<span class="orange">Fehlt: '+q.miss.join(', ')+'</span>':'Bitte kurz prüfen')+'</div></div></div>'+
+      q.rows.map(r=>'<div class="row"><div class="main"><div class="t subc" style="font-size:15px">'+r[0]+'</div></div><div class="val" style="color:var(--text);max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+r[1]+'</div></div>').join('')+
+      (V.qDone?'':'<div class="aiacts"><button class="btn plain" id="vQe">Bearbeiten</button><button class="btn primary" id="vQg"'+(q.miss.length?' disabled style="opacity:.4"':'')+'>Eintragen</button></div>')+'</div>'; }
+  box.innerHTML=h;
+  const g=vEl('vQg'), e=vEl('vQe');
+  if(g) g.onclick=()=>{ V.qDone=quickCreate(V.q); save(); vib(); AI.dirty=true; vDraw(); };
+  if(e) e.onclick=()=>{ const q=V.q; voiceClose(); setTimeout(()=>quickEdit(q),360); };
+  box.scrollTop=box.scrollHeight;
+}
+function vListen(){
+  if(!V.open) return;
+  try{ if(!Android.aiMicGranted()){ V.wantMic=true; Android.aiMicRequest(); return; } }catch(e){ return; }
+  try{ Android.aiStopSpeak(); }catch(e){}
+  if(!Android.aiRecStart()){ toast('Mikrofon nicht verfügbar'); return; }
+  AI.rec=true; V.heard=false; V.loudN=0; V.t0=Date.now(); V.lastLoud=Date.now();
+  vSet('listen'); vib();
+  clearTimeout(V.timer); V.timer=setTimeout(vCheck,200);
+}
+function vCheck(){
+  if(!V.open||V.state!=='listen') return;
+  const now=Date.now();
+  if(!V.heard&&now-V.t0>7000){ vCancel(); return; }          // nichts gesagt
+  if(V.heard&&now-V.lastLoud>1300){ vSend(); return; }        // Pause nach dem Sprechen
+  if(now-V.t0>40000){ vSend(); return; }                      // höchstens 40 s
+  V.timer=setTimeout(vCheck,150);
+}
+function vCancel(){ try{ Android.aiRecStop(false,''); }catch(e){} AI.rec=false; vSet('idle'); document.documentElement.style.setProperty('--lvl','0'); }
+function vSend(){
+  clearTimeout(V.timer); AI.rec=false;
+  document.documentElement.style.setProperty('--lvl','0');
+  V.user='…'; V.answer=''; V.q=null; V.qDone=null; vDraw(); vSet('think');
+  AI.msgs.push({r:'u',t:'Sprachnachricht …',voice:true});
+  aiSendNow('',true);
+}
+function vTap(){
+  if(V.state==='idle') vListen();
+  else if(V.state==='listen'){ if(V.heard) vSend(); else vCancel(); }
+  else if(V.state==='think'){ try{ Android.aiStop(); }catch(e){} }
+  else if(V.state==='speak'){ try{ Android.aiStopSpeak(); }catch(e){} V.noAuto=true; vListen(); }
+}
+// Rückmeldungen der KI für den Sprachmodus
+function vOnLevel(v){
+  if(!V.open||V.state!=='listen') return;
+  document.documentElement.style.setProperty('--lvl',Math.min(1,v).toFixed(3));
+  if(v>0.12){ if(++V.loudN>=2){ V.heard=true; } V.lastLoud=Date.now(); } else if(v<0.06) V.loudN=0;
+}
+function vOnChunk(){ if(!V.open) return; const m=aiLive(); if(m){ V.answer=m.t; const u=AI.msgs[AI.msgs.length-2]; if(u&&u.voice&&u.t!=='Sprachnachricht …') V.user=u.t; vDraw(); } }
+function vOnDone(){
+  if(!V.open) return;
+  const m=AI.msgs[AI.msgs.length-1]; const u=AI.msgs[AI.msgs.length-2];
+  if(u&&u.r==='u') V.user=u.t==='Sprachnachricht …'?'':u.t;
+  if(m&&m.r==='a'){ V.answer=m.t; V.q=m.q||null; }
+  vDraw();
+  if(!V.answer){ vSet('idle'); return; }
+  aiInfo(); const ttsOk=AI.info&&AI.info.tts===1;
+  if(ttsOk){ vSet('speak'); V.speakT=Date.now(); V.noAuto=false; try{ Android.aiSpeak(V.answer); }catch(e){ vAfter(); } }
+  else { vSet('speak'); clearTimeout(V.timer); V.timer=setTimeout(vAfter,Math.min(6000,900+V.answer.length*35)); }
+}
+function vAfter(){
+  if(!V.open||V.state!=='speak') return;
+  document.documentElement.style.setProperty('--lvl','0');
+  if(V.q&&!V.qDone){ vSet('idle'); return; }   // erst bestätigen lassen
+  vListen();                                   // Gespräch geht weiter
+}
+function vOnError(){ if(V.open){ const m=AI.msgs[AI.msgs.length-1]; V.answer=m&&m.r==='sys'?m.t:'Da ist etwas schiefgegangen.'; vDraw(); vSet('idle'); } }
+window.onAiSpeakStart=()=>{ if(V.open) vSet('speak'); };
+window.onAiSpeakDone=(stopped)=>{ if(!V.open) return; if(stopped&&V.noAuto) return; setTimeout(vAfter,250); };
+// beim Sprechen pulsiert der Rand sanft
+setInterval(()=>{ if(V.open&&V.state==='speak'){ const t=Date.now()/1000; document.documentElement.style.setProperty('--lvl',(0.35+0.25*Math.sin(t*5.3)+0.15*Math.sin(t*8.1)).toFixed(3)); } },90);
 
 /* --- Auswahl „Neu“ --- */
 function chooser(which){
@@ -1718,7 +1869,7 @@ function partSheet(id){
 async function copyText(t){ try{ if(IS_APP&&Android.copy){ Android.copy(t); return true; } await navigator.clipboard.writeText(t); return true; }catch(e){ return false; } }
 
 /* ================= Ereignisse ================= */
-document.getElementById('tabbar').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; UI.tab=b.dataset.tab; if(UI.tab==='kalender'||UI.tab==='geld'){ /* Monat bleibt */ } scrollTo(0,0); render(); });
+document.getElementById('tabbar').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; if(b.id==='orbTab'){ voiceOpen(); return; } UI.tab=b.dataset.tab; if(UI.tab==='kalender'||UI.tab==='geld'){ /* Monat bleibt */ } scrollTo(0,0); render(); });
 app.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]'); if(!b) return;
   const a=b.dataset.act;
@@ -1770,7 +1921,7 @@ window.onResume=()=>{
   if(!sh.classList.contains('open')) render();
   scheduleSoon();
 };
-window.appBack=()=>{ if(sh.classList.contains('open')){ if(sh.querySelector('.sheet.tall')) aiStopAll(); clearInterval(AI.poll); closeSheet(); return true; } if(UI.tab!=='heute'){ UI.tab='heute'; scrollTo(0,0); render(); return true; } return false; };
+window.appBack=()=>{ if(V.open){ voiceClose(); return true; } if(sh.classList.contains('open')){ if(sh.querySelector('.sheet.tall')) aiStopAll(); clearInterval(AI.poll); closeSheet(); return true; } if(UI.tab!=='heute'){ UI.tab='heute'; scrollTo(0,0); render(); return true; } return false; };
 
 /* ================= In-App-Update ================= */
 function appVersion(){ try{ return 'Version '+Android.version(); }catch(e){ return ''; } }
@@ -1789,6 +1940,7 @@ window.onUpdateInstalling=()=>{ const s=document.getElementById('uSt'); if(s) s.
 window.onUpdateNeedsPermission=()=>{ const s=document.getElementById('uSt'); if(s) s.textContent='Erlaube „Unbekannte Apps installieren“ und tippe dann erneut.'; const b=document.getElementById('uGo'); if(b){ b.disabled=false; b.textContent='Jetzt aktualisieren'; } };
 window.onUpdateError=m=>{ toast(m||'Update fehlgeschlagen'); const b=document.getElementById('uGo'); if(b){ b.disabled=false; b.textContent='Erneut versuchen'; } };
 
+vEl('vOrb').onclick=vTap; vEl('vX').onclick=voiceClose; vEl('vK').onclick=()=>{ voiceClose(); setTimeout(aiChat,380); };
 render();
 scheduleSoon();
 if(IS_APP) setTimeout(()=>{ try{ Android.checkUpdate(false); }catch(e){} },1500);

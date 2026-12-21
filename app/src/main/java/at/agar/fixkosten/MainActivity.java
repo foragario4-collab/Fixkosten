@@ -593,6 +593,14 @@ public class MainActivity extends Activity {
         public void aiStopSpeak() { ai.stopSpeak(); }
 
         @JavascriptInterface
+        public void keepAwake(final boolean on) {
+            runOnUiThread(() -> {
+                if (on) getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                else getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            });
+        }
+
+        @JavascriptInterface
         public void testNotif() {
             ReminderScheduler.set(getApplicationContext(), 7, System.currentTimeMillis() + 5000,
                     "Test-Erinnerung", "So sehen deine Erinnerungen aus.");
