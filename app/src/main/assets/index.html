@@ -276,6 +276,10 @@ html.dark #toast{background:rgba(60,60,64,.92)}
 .tm small{display:block;font-size:12px;font-weight:500;color:var(--sub);line-height:1.2}
 .tm small:first-child{margin-bottom:1px}
 .btn svg{flex:none}
+.qrow{gap:10px}.qsp{width:20px;height:20px;color:var(--blue);flex:none}
+.qex{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 0}
+.qex button{height:34px;padding:0 12px;border-radius:17px;background:var(--card);font-size:14px;color:var(--blue);box-shadow:inset 0 0 0 .5px var(--sep);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn[disabled]{pointer-events:none}
 .note{font-size:15px;line-height:1.4;white-space:pre-wrap;-webkit-user-select:text;user-select:text}
 </style>
 
@@ -906,14 +910,180 @@ function homeSheet(){
   }});
 }
 
+/* --- Schlaue Eingabe (ohne KI, erkennt Muster) --- */
+const WDN={sonntag:0,montag:1,dienstag:2,mittwoch:3,donnerstag:4,freitag:5,samstag:6,so:0,mo:1,di:2,mi:3,do:4,fr:5,sa:6};
+const MONN={'jänner':0,januar:0,jan:0,'jän':0,februar:1,feber:1,feb:1,'märz':2,maerz:2,'mär':2,april:3,apr:3,mai:4,juni:5,jun:5,juli:6,jul:6,august:7,aug:7,september:8,sep:8,sept:8,oktober:9,okt:9,november:10,nov:10,dezember:11,dez:11};
+const capFirst = s => s ? s.charAt(0).toUpperCase()+s.slice(1) : s;
+function guessCat(s){
+  const r=[['wohnen',/miete|wohnung|betriebskosten|hausverwaltung/],['energie',/strom|gas\b|energie|fernwärme|heizung|wien energie/],['versich',/versicherung/],
+    ['mobil',/auto|kfz|vignette|garage|parkplatz|öffi|jahreskarte|ticket|tanken/],['komm',/handy|internet|telefon|mobilfunk|vertrag|wlan/],
+    ['abo',/abo|netflix|spotify|disney|youtube|prime|streaming|icloud|zeitung/],['kredit',/kredit|rate\b|raten|leasing|darlehen/]];
+  for(const [c,re] of r) if(re.test(s)) return c; return 'sonst';
+}
+function parseQuick(raw){
+  const t=today(); let s=' '+String(raw||'').trim()+' '; const low=()=>s.toLowerCase();
+  const out={type:'ev', d:{}, rows:[], miss:[]};
+  if(!raw||!raw.trim()) return null;
+  const take = re => { const m=s.match(re); if(m){ s=s.replace(m[0],' '); } return m; };
+  let L=low();
+  // --- Art erkennen ---
+  const isDebt=/schuldet|schulde\b|schulden|geliehen|leih|borg|bekommt\s+(noch\s+)?.*von mir|bekomme?\s+(noch\s+)?.*von\s+\w|muss mir/.test(L);
+  const recurM=/monatlich|jeden monat|pro monat|im monat|\bmtl\b/.test(L)&&!/zweimonatlich/.test(L), recurQ=/vierteljährlich|quartal/.test(L), recurH=/halbjährlich/.test(L), recurY=/jährlich|jedes jahr|pro jahr|im jahr/.test(L)&&!/halbjährlich|vierteljährlich/.test(L);
+  const recurW=/wöchentlich|jede woche|pro woche|jeden (montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)/.test(L), recur2W=/alle (2|zwei) wochen|14-tägig|zweiwöchentlich/.test(L);
+  const isInc=/lohn|gehalt|trinkgeld|einnahme|verdien|eingenommen|erhalten|bekommen\b|verkauf|prämie|bonus|provision|nebenjob|auszahlung|honorar|^\s*\+/.test(L)&&!isDebt;
+  const isBill=/rechnung|bezahlen|zahlen|überweisen|abo\b|miete|rate\b/.test(L)&&!isDebt&&!isInc;
+  const hasAmt=/\d\s*(€|euro\b|eur\b)|€\s*\d|\d,\d{2}\b/.test(L);
+  if(isDebt) out.type='debt';
+  else if(isInc) out.type='inc';
+  else if((recurM||recurQ||recurH||recurY)&&(hasAmt||isBill)) out.type='cost';
+  else if(isBill&&hasAmt) out.type='bill';
+  else if(hasAmt&&!/\b(um|ab|uhr)\b|\d:\d/.test(L)&&!/anruf|ruf|termin|treffen/.test(L)) out.type='bill';
+  // --- Link & Telefon ---
+  const url=take(/\s((?:https?:\/\/)?(?:[\w-]+\.)+[a-z]{2,}(?:\/\S*)?)\s/i);
+  let phone=null; { const m=s.match(/(\+?\d[\d \/-]{5,}\d)/); if(m&&m[1].replace(/\D/g,'').length>=7&&!/^\d{1,2}[.]\d{1,2}/.test(m[1])){ phone=m[1].trim(); s=s.replace(m[0],' '); } }
+  // --- Datum ---
+  let date=null, dayOfMonth=null; L=low();
+  const setD=d=>{ if(!date) date=d; };
+  let m;
+  if((m=take(/\s(übermorgen)\s/i))) setD(addDays(t,2));
+  if((m=take(/\s(heute)\s/i))) setD(t);
+  if((m=take(/\s(morgen)\s/i))) setD(addDays(t,1));
+  if((m=take(/\sin\s+(\d{1,3}|einer|einem|zwei|drei)\s+(tagen|tag|wochen|woche|monaten|monat)\s/i))){ const n={einer:1,einem:1,zwei:2,drei:3}[m[1].toLowerCase()]||+m[1]; const u=m[2].toLowerCase(); setD(u.startsWith('tag')?addDays(t,n):u.startsWith('woche')?addDays(t,7*n):new Date(t.getFullYear(),t.getMonth()+n,t.getDate())); }
+  if((m=take(/\s(\d{1,2})\.(\d{1,2})\.(\d{2,4})?\s/))){ let y=m[3]?(+m[3]<100?2000+ +m[3]:+m[3]):t.getFullYear(); let d=new Date(y,+m[2]-1,+m[1]); if(!m[3]&&d<t) d=new Date(y+1,+m[2]-1,+m[1]); setD(d); }
+  if((m=take(new RegExp('\\s(\\d{1,2})\\.?\\s*('+Object.keys(MONN).sort((a,b)=>b.length-a.length).join('|')+')\\.?(?:\\s+(\\d{4}))?\\s','i')))){ const mo=MONN[m[2].toLowerCase()]; let y=m[3]?+m[3]:t.getFullYear(); let d=new Date(y,mo,+m[1]); if(!m[3]&&d<t) d=new Date(y+1,mo,+m[1]); setD(d); }
+  let weekday=null;
+  if((m=take(/\s(?:am\s+|nächsten\s+|nächste\s+|kommenden\s+|jeden\s+|jede\s+)?(sonntag|montag|dienstag|mittwoch|donnerstag|freitag|samstag)s?\s/i))){ weekday=WDN[m[1].toLowerCase()]; let n=(weekday-t.getDay()+7)%7; if(n===0&&!/jeden|jede\s/i.test(m[0])) n=7; setD(addDays(t,n)); }
+  if((m=take(/\snächste\s+woche\s/i))){ setD(addDays(t,((1-t.getDay()+7)%7)||7)); }
+  if((m=take(/\s(?:am|jeden|zum)\s+(\d{1,2})\.(?!\d)\s/i))) dayOfMonth=Math.min(31,Math.max(1,+m[1]));
+  // --- Uhrzeit ---
+  let time='', end='', allDay=/ganztägig|ganzer tag|den ganzen tag/.test(low()), from=false;
+  const hm=(h,mi)=>{ h=+h; mi=+(mi||0); if(h>23||mi>59) return ''; return pad(h)+':'+pad(mi); };
+  if((m=take(/\s(?:von\s+)?(\d{1,2})(?:[:.](\d{2}))?\s*(?:uhr\s*)?(?:-|–|bis)\s*(\d{1,2})(?:[:.](\d{2}))?\s*uhr\s/i))||(m=take(/\svon\s+(\d{1,2})(?:[:.](\d{2}))?\s*(?:uhr\s*)?(?:-|–|bis)\s*(\d{1,2})(?:[:.](\d{2}))?(?:\s*uhr)?\s/i))){ time=hm(m[1],m[2]); end=hm(m[3],m[4]); }
+  if(!time&&(m=take(/\s(um|ab|gegen)\s+(\d{1,2})(?:[:.](\d{2}))?(?:\s*uhr)?\s/i))){ time=hm(m[2],m[3]); from=m[1].toLowerCase()==='ab'; }
+  if(!time&&(m=take(/\s(\d{1,2}):(\d{2})(?:\s*uhr)?\s/i))) time=hm(m[1],m[2]);
+  if(!time&&(m=take(/\s(\d{1,2})(?:\.(\d{2}))?\s*uhr\s/i))) time=hm(m[1],m[2]);
+  if(!time&&(m=take(/\shalb\s+(\d{1,2})\s/i))) time=hm((+m[1]+23)%24,30);
+  let dur=0;
+  if((m=take(/\s(\d+(?:[.,]5)?|eine|einer|zwei|drei)\s*(stunden|stunde|std\.?|h)\s/i))){ const n={eine:1,einer:1,zwei:2,drei:3}[m[1].toLowerCase()]||parseFloat(m[1].replace(',','.')); dur=Math.round(n*60); }
+  if((m=take(/\s(\d+)\s*(minuten|min\.?)\s/i))) dur+=+m[1];
+  if((m=take(/\s(?:eine\s+)?halbe\s+stunde\s/i))) dur=30;
+  if(time&&dur&&!end) end=addMin(time,dur);
+  // --- Betrag ---
+  let amount=NaN;
+  if((m=take(/\s(?:€\s*)?(\d{1,7}(?:[.,]\d{1,2})?)\s*(?:€|euro\b|eur\b)/i))||(m=take(/\s€\s*(\d{1,7}(?:[.,]\d{1,2})?)\s/i))) amount=parseAmt(m[1]);
+  if(isNaN(amount)&&out.type!=='ev'&&(m=take(/\s\+?(\d{1,7}(?:[.,]\d{1,2})?)\s/))) amount=parseAmt(m[1]);
+  // --- Personen & Titel bei Schulden ---
+  let person='', title='', dir='owed';
+  if(out.type==='debt'){
+    L=low();
+    let pm;
+    if((pm=s.match(/^\s*(?:ich\s+)?schulde\s+([\wÄÖÜäöüß-]+)/i))||(pm=s.match(/\bich\s+schulde\s+([\wÄÖÜäöüß-]+)/i))) { dir='owe'; person=pm[1]; }
+    else if((pm=s.match(/^\s*([\wÄÖÜäöüß-]+(?:\s+[A-ZÄÖÜ][\wäöüß-]+)?)\s+hat\s+mir\b/i))) { dir='owe'; person=pm[1]; }
+    else if((pm=s.match(/^\s*([\wÄÖÜäöüß-]+(?:\s+[A-ZÄÖÜ][\wäöüß-]+)?)\s+bekommt\b/i))) { dir='owe'; person=pm[1]; }
+    else if((pm=s.match(/^\s*([\wÄÖÜäöüß-]+(?:\s+[A-ZÄÖÜ][\wäöüß-]+)?)\s+(?:schuldet|muss)\s+mir\b/i))) { dir='owed'; person=pm[1]; }
+    else if((pm=s.match(/\bvon\s+([\wÄÖÜäöüß-]+)/i))) { dir='owed'; person=pm[1]; }
+    else if((pm=s.match(/\b(?:hab|habe)\s+([\wÄÖÜäöüß-]+)\b/i))) { dir='owed'; person=pm[1]; }
+    if(/^(ich|mir|mich|ihm|ihr|er|sie)$/i.test(person)) person='';
+    const tm=s.match(/\b(?:für|fürs|für das|für den|wegen)\s+(.+?)\s*$/i); if(tm) title=tm[1].replace(/\b(geliehen|zurück|noch)\b/gi,' ').replace(/\s+/g,' ').trim();
+    person=capFirst(person);
+  }
+  // --- Titel aus dem Rest ---
+  const STOP=/\b(am|um|ab|von|bis|uhr|ich|mir|mich|hab|habe|hat|ist|muss|soll|der|die|das|den|dem|des|bei|beim|zum|zur|für|fürs|nächsten|nächste|kommenden|jeden|jede|jedes|wöchentlich|monatlich|jährlich|vierteljährlich|halbjährlich|quartal|pro|im|monat|jahr|woche|mtl|euro|eur|termin|online|telefonisch|persönlich|ganztägig|ganzer|tag|bekommen|erhalten|eingenommen|einnahme|bezahlen|zahlen|überweisen|abbuchung|alle|wochen|zwei|noch|schuldet|schulde|geliehen|eine|ein|einen|einem|gegen)\b/gi;
+  let rest=s.replace(/[€,;!?]/g,' ').replace(STOP,' ').replace(/\s+/g,' ').trim();
+  rest=rest.replace(/^mit\s+/i,'').replace(/\s+mit$/i,'');
+  rest=rest.replace(/^(ruf|rufe)\s+(.+?)\s+an$/i,'Anruf $2').replace(/^anrufen\s+(.+)$/i,'$1 anrufen').replace(/^(\+|-|–|·)\s*/,'');
+  if(out.type!=='debt') title=capFirst(rest);
+  // --- Ergebnis je Art ---
+  const via = phone||/anruf|\bruf|telefon/.test(low()+' '+raw.toLowerCase()) ? 'phone' : (url||/\bonline\b|zoom|teams|meet\b/i.test(raw)) ? 'online' : 'person';
+  if(out.type==='ev'){
+    const d=date||t;
+    const e={title:title||'Termin', date:ymdOf(d), allDay:allDay||!time, time:allDay?'':(time||''), endTime:allDay||from?'':end, via, phone:phone||'', link:url?url[1]:'', repeat:/jeden (montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)|wöchentlich|jede woche/i.test(raw)?'week':/monatlich|jeden monat/i.test(raw)?'month':/(^|\s)jährlich|jedes jahr/i.test(raw)?'year':'none'};
+    if(e.allDay) e.remind=0;
+    out.d=e;
+    out.rows=[['Titel',esc(e.title)],['Datum',dateStr(d)],['Zeit',e.allDay?'Ganztägig':e.endTime?e.time+' – '+e.endTime:'ab '+e.time],
+      via==='phone'?['Telefon',esc(phone||'– keine Nummer –')]:via==='online'?['Online',esc(url?url[1]:'– kein Link –')]:null,
+      e.repeat!=='none'?['Wiederholen',repStr(e)]:null].filter(Boolean);
+    if(!title) out.miss.push('Titel');
+  } else if(out.type==='inc'){
+    const kind=recur2W?'2week':recurW||weekday!=null&&/jeden/i.test(raw)?'week':recurM?'month':'once';
+    const d=date||t;
+    const i={name:title||'Einnahme', amount, kind, date:kind==='once'?ymdOf(d):'', start:kind==='month'?ymOf(t):kind==='once'?'':ymdOf(d), day:dayOfMonth||d.getDate(), end:''};
+    out.d=i;
+    out.rows=[['Wofür',esc(i.name)],['Betrag',isNaN(amount)?'–':'+'+eur(amount)],['Wie oft',kind==='once'?'einmalig am '+dateStr(d):kind==='month'?'monatlich am '+i.day+'.':incKindStr(i)]];
+    if(isNaN(amount)) out.miss.push('Betrag');
+  } else if(out.type==='cost'||out.type==='bill'){
+    const interval=recurQ?3:recurH?6:recurY?12:1;
+    let d=date||(dayOfMonth?new Date(t.getFullYear(),t.getMonth(),dayOfMonth):t);
+    const once=out.type==='bill';
+    if(once&&!date&&dayOfMonth&&d<t) d=new Date(t.getFullYear(),t.getMonth()+1,dayOfMonth);
+    const c={name:title||'Rechnung', amount, cat:guessCat((title+' '+raw).toLowerCase()), day:dayOfMonth||d.getDate(), mode:/überweis|zahlen|rechnung/i.test(raw)||once?'manual':'auto', interval, start:ymOf(once?d:(dayOfMonth&&dayOfMonth<t.getDate()?new Date(t.getFullYear(),t.getMonth()+1,1):d)), end:once?ymOf(d):''};
+    if(once) c.day=d.getDate();
+    out.d=c;
+    out.rows=[['Name',esc(c.name)],['Betrag',isNaN(amount)?'–':eur(amount)],[once?'Fällig':'Wie oft',once?dateStr(d):intStr(c)+' am '+c.day+'.'],['Kategorie',CAT[c.cat].n],['Zahlungsart',modeStr(c)]];
+    if(isNaN(amount)) out.miss.push('Betrag');
+  } else {
+    const x={dir, person, title, amount, date:ymdOf(t), due:date?ymdOf(date):''};
+    out.d=x;
+    out.rows=[[dir==='owe'?'Du schuldest':'Schuldet dir',esc(person||'–')],['Betrag',isNaN(amount)?'–':eur(amount)],title?['Wofür',esc(title)]:null,x.due?['Fällig',dateStr(date)]:null].filter(Boolean);
+    if(!person) out.miss.push('Name'); if(isNaN(amount)) out.miss.push('Betrag');
+  }
+  return out;
+}
+const QTYPES={ev:['Termin','#007AFF','ev'],inc:['Einnahme','#34C759','inc'],cost:['Fixkosten','#FF9500','cost'],bill:['Rechnung','#FF9500','cost'],debt:['Schulden','#5856D6','debt']};
+function quickCreate(q){
+  const id=uid();
+  if(q.type==='ev'){ const e=Object.assign({id,title:'',date:ymdOf(today()),time:'',endTime:'',allDay:false,via:'person',place:'',phone:'',link:'',repeat:'none',remind:60,note:''},q.d); S.events.push(e); return 'Termin eingetragen'; }
+  if(q.type==='inc'){ S.incomes.push(Object.assign({id,name:'',amount:NaN,kind:'once',day:1,start:'',date:'',end:'',note:''},q.d)); return 'Einnahme eingetragen'; }
+  if(q.type==='cost'||q.type==='bill'){ S.costs.push(Object.assign({id,name:'',amount:NaN,cat:'sonst',day:1,mode:'manual',interval:1,start:ymOf(today()),end:'',account:'',note:''},q.d)); return q.type==='bill'?'Rechnung eingetragen':'Fixkosten eingetragen'; }
+  S.debts.push(Object.assign({id,dir:'owed',person:'',title:'',amount:NaN,date:ymdOf(today()),due:'',note:'',payments:[],done:false},q.d)); return 'Schulden eingetragen';
+}
+function quickEdit(q){
+  if(q.type==='ev') evSheet(null,q.d); else if(q.type==='inc') incSheet(null,q.d); else if(q.type==='debt') debtSheet(null,q.d); else editSheet(null,q.d);
+}
+const QEX=['Morgen 10 Uhr Zahnarzt','Freitag 9:30 Versicherung anrufen 0664 1234567','Markus schuldet mir 40 € fürs Essen','Netflix 13,99 € monatlich am 18.','Trinkgeld 35 € heute','Stromrechnung 120 € bis 15.1.'];
+window.__parseQuick=parseQuick;
+
 /* --- Auswahl „Neu“ --- */
 function chooser(which){
   const opts=[['ev','Termin','Mit Erinnerung','#007AFF'],['inc','Einnahme','Einmalig oder regelmäßig','#34C759'],['cost','Fixkosten','Miete, Strom, Abos …','#FF9500'],['debt','Schulden','Wer wem was schuldet','#5856D6']]
     .filter(o=>which==='all'||(which==='money'&&(o[0]==='inc'||o[0]==='cost')));
-  openSheet({title:'Neu',left:'Abbrechen',body:'<div class="sec" style="margin-top:10px"><div class="card">'+opts.map(([w,n,s,c])=>'<button class="row ind tap" data-pick="'+w+'"><span class="cicon" style="background:'+c+'">'+IC[w]+'</span><div class="main"><div class="t">'+n+'</div><div class="s">'+s+'</div></div>'+CHEV+'</button>').join('')+'</div></div>',
-    init:()=>shB.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>newItem(b.dataset.pick))});
+  let q=null, forced=null;
+  const preview=()=>{
+    const box=document.getElementById('qP'); if(!box) return;
+    const txt=document.getElementById('qI').value;
+    q=parseQuick(txt);
+    if(!q){ box.innerHTML='<div class="qex">'+QEX.map(x=>'<button data-qex="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div>'; box.querySelectorAll('[data-qex]').forEach(b=>b.onclick=()=>{ const i=document.getElementById('qI'); i.value=b.dataset.qex; forced=null; preview(); i.focus(); }); return; }
+    if(forced&&forced!==q.type){ q=retype(txt,forced); }
+    const [n,c,ic]=QTYPES[q.type];
+    box.innerHTML='<div class="segwrap" style="margin-top:12px">'+segHTML('qt',[{v:'ev',n:'Termin'},{v:'inc',n:'Einnahme'},{v:(q.type==='bill'?'bill':'cost'),n:q.type==='bill'?'Rechnung':'Fixkosten'},{v:'debt',n:'Schulden'}],q.type)+'</div>'+
+      '<div class="card" style="margin-top:10px"><div class="row ind"><span class="cicon" style="background:'+c+'">'+IC[ic]+'</span><div class="main"><div class="t" style="font-weight:600">'+n+'</div><div class="s">'+(q.miss.length?'<span class="orange">Fehlt: '+q.miss.join(', ')+'</span>':'Erkannt – bitte kurz prüfen')+'</div></div></div>'+
+      q.rows.map(r=>'<div class="row"><div class="main"><div class="t subc" style="font-size:15px">'+r[0]+'</div></div><div class="val" style="color:var(--text);max-width:64%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+r[1]+'</div></div>').join('')+'</div>'+
+      '<div class="btnrow"><button class="btn plain" id="qE">Genauer bearbeiten</button><button class="btn primary" id="qG"'+(q.miss.length?' disabled style="opacity:.4"':'')+'>Eintragen</button></div>';
+    box.querySelectorAll('[data-f=qt]').forEach(b=>b.onclick=e=>{ e.preventDefault(); forced=b.dataset.v; preview(); });
+    document.getElementById('qE').onclick=()=>quickEdit(q);
+    document.getElementById('qG').onclick=()=>{ if(q.miss.length) return; const msg=quickCreate(q); save(); vib(); closeSheet(); toast(msg); render(); };
+  };
+  openSheet({title:'Neu',left:'Abbrechen',body:
+    '<div class="sec" style="margin-top:10px"><div class="card"><div class="row qrow">'+SV('<path d="M12 3.5 13.6 9l5.4 1.6-5.4 1.6L12 17.5l-1.6-5.3L5 10.6 10.4 9z"/>').replace('<svg ','<svg class="qsp" ')+'<input id="qI" class="inp" placeholder="Einfach schreiben …" autocomplete="off" enterkeyhint="done" maxlength="200"></div></div>'+
+    '<div id="qP"></div></div>'+
+    '<div class="sec"><div class="sh"><span>Oder auswählen</span></div><div class="card">'+opts.map(([w,n,s,c])=>'<button class="row ind tap" data-pick="'+w+'"><span class="cicon" style="background:'+c+'">'+IC[w]+'</span><div class="main"><div class="t">'+n+'</div><div class="s">'+s+'</div></div>'+CHEV+'</button>').join('')+'</div></div>',
+    init:()=>{
+      shB.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>newItem(b.dataset.pick));
+      const i=document.getElementById('qI');
+      i.addEventListener('input',()=>{ forced=null; preview(); });
+      i.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); i.blur(); } });
+      preview();
+      setTimeout(()=>i.focus(),400);
+    }});
 }
-function newItem(w){ if(w==='ev') evSheet(null); else if(w==='inc') incSheet(null); else if(w==='cost') editSheet(null); else if(w==='debt') debtSheet(null); else chooser(w); }
+function retype(txt,type){
+  // Art von Hand gewechselt: Text erneut mit Hinweiswort auswerten
+  const hint={ev:' termin',inc:' einnahme',cost:' monatlich',bill:' rechnung',debt:' schuldet mir'}[type];
+  let q=parseQuick(type==='debt'&&!/schuld|geliehen/i.test(txt)?txt.replace(/^(\S+)/,'$1 schuldet mir'):txt+hint);
+  if(q.type!==type){ q=parseQuick(txt); q.type=type; if(type==='ev'&&q.d&&!q.d.date){ q=parseQuick(txt+' heute'); } }
+  return q;
+}
+function newItem(w){ /* manuell */  if(w==='ev') evSheet(null); else if(w==='inc') incSheet(null); else if(w==='cost') editSheet(null); else if(w==='debt') debtSheet(null); else chooser(w); }
 
 /* --- Fixkosten --- */
 function findOcc(k){ const [id,ym]=k.split('|'); const c=S.costs.find(x=>x.id===id); return c?occ(c,ym):null; }
@@ -957,10 +1127,11 @@ function occSheet(k){
     });
   }});
 }
-function editSheet(id){
+function editSheet(id,pre){
   const ex=id?S.costs.find(c=>c.id===id):null;
   const t=today();
   const f=ex?JSON.parse(JSON.stringify(ex)):{id:uid(),name:'',amount:NaN,cat:'wohnen',day:t.getDate(),mode:'auto',interval:1,start:ymOf(t),end:'',account:'',note:''};
+  if(!ex&&pre) Object.assign(f,JSON.parse(JSON.stringify(pre)));
   const body=()=>{
     let b=amtHTML(f.amount);
     b+='<div class="sec" style="margin-top:14px"><div class="card"><label class="row"><input id="fN" class="inp" placeholder="Name, z. B. Miete" value="'+esc(f.name)+'" maxlength="60"></label><label class="row"><input id="fK" class="inp" placeholder="Konto oder Karte (optional)" value="'+esc(f.account)+'" maxlength="40"></label></div></div>';
@@ -1004,9 +1175,10 @@ function editSheet(id){
 }
 
 /* --- Einnahmen --- */
-function incSheet(id){
+function incSheet(id,pre){
   const ex=id?S.incomes.find(i=>i.id===id):null, t=today();
   const f=ex?JSON.parse(JSON.stringify(ex)):{id:uid(),name:'',amount:NaN,kind:'once',day:t.getDate(),start:ymdOf(t),date:ymdOf(t),end:'',note:''};
+  if(!ex&&pre) Object.assign(f,JSON.parse(JSON.stringify(pre)));
   if(f.kind==='month'&&!/^\d{4}-\d{2}$/.test(f.start||'')) f.start=ymOf(t);
   if((f.kind==='week'||f.kind==='2week')&&!/^\d{4}-\d{2}-\d{2}$/.test(f.start||'')) f.start=ymdOf(t);
   const body=()=>{
@@ -1091,11 +1263,12 @@ function evDetail(id, ds){
   b+='<div class="btnrow"'+((ev.via==='phone'&&tel)||(ev.via==='online'&&link)?'':' style="margin-top:24px"')+'><button class="btn plain" id="eE">Bearbeiten</button></div>';
   openSheet({title:'',left:'Schließen',body:b,init:()=>{ document.getElementById('eE').onclick=()=>evSheet(id); }});
 }
-function evSheet(id){
+function evSheet(id,pre){
   const ex=id?S.events.find(e=>e.id===id):null, t=today();
   const baseDate = UI.tab==='kalender' ? (()=>{ const [y,m]=UI.ym.split('-').map(Number); return new Date(y,m-1,UI.sel); })() : t;
   const nh=new Date(); const nextHour=pad(Math.min(23,nh.getHours()+1))+':00';
   const f=ex?JSON.parse(JSON.stringify(ex)):{id:uid(),title:'',date:ymdOf(baseDate<t?t:baseDate),time:nextHour,endTime:'',allDay:false,via:'person',place:'',phone:'',link:'',repeat:'none',remind:60,note:''};
+  if(!ex&&pre) Object.assign(f,JSON.parse(JSON.stringify(pre)));
   f.via=f.via||'person'; f.phone=f.phone||''; f.link=f.link||''; f.endTime=f.endTime||'';
   let mode=evMode(f);
   const body=()=>{
@@ -1147,9 +1320,10 @@ function evSheet(id){
 }
 
 /* --- Schulden --- */
-function debtSheet(id){
+function debtSheet(id,pre){
   const ex=id?S.debts.find(d=>d.id===id):null, t=today();
   const f=ex?JSON.parse(JSON.stringify(ex)):{id:uid(),dir:'owed',person:'',title:'',amount:NaN,date:ymdOf(t),due:'',note:'',payments:[],done:false};
+  if(!ex&&pre) Object.assign(f,JSON.parse(JSON.stringify(pre)));
   const people=[...new Set(S.debts.map(d=>d.person).filter(Boolean))].slice(0,8);
   const body=()=>{
     let b='<div class="segtop" style="padding-top:8px">'+segHTML('dir',[{v:'owed',n:'Schuldet mir'},{v:'owe',n:'Ich schulde'}],f.dir)+'</div>';
