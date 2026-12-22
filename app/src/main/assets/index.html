@@ -315,6 +315,12 @@ html.dark #toast{background:rgba(60,60,64,.92)}
 .hck{width:24px;height:24px;border-radius:12px;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}.hck svg{width:14px;height:14px}.hck.skip{background:var(--sub)}
 .dhl{font-size:16px;color:var(--blue);padding:6px 0 6px 12px;margin:-6px 0}.row.done .tm{color:var(--sub)}
 .row.ind.tap,.evb,.row .main{-webkit-touch-callout:none}
+.trl{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:15px}.trl b{font-weight:600}.trl span+b+span{color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.trd{width:9px;height:9px;border-radius:5px;flex:none;background:var(--blue)}.trd.g{background:var(--green)}.trd.o{background:var(--orange)}.trd.r{background:var(--red)}
+.trb{padding:16px 16px 14px}.trx{font-size:17px;font-weight:600;line-height:1.3;margin-top:14px;overflow-wrap:anywhere}.trp{font-size:14px;color:var(--sub);margin-top:3px}
+.trs{--c:var(--blue);display:flex;gap:5px}.trs.g{--c:var(--green)}.trs.o{--c:var(--orange)}.trs.r{--c:var(--red)}.trs>div{flex:1 1 0;min-width:0;text-align:center}.trs i{display:block;height:5px;border-radius:3px;background:var(--fill)}.trs .on i{background:var(--c)}.trs span{display:block;font-size:12px;color:var(--sub);margin-top:6px;white-space:nowrap}.trs .cur span{color:var(--text);font-weight:600}
+.trb+.row{position:relative}.trb+.row::before{content:"";position:absolute;left:16px;right:0;top:0;height:.5px;background:var(--sep)}.tre .t{font-size:15px;white-space:normal;line-height:1.3}
+.trn{width:24px;height:24px;border-radius:12px;background:var(--fill2);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none}
 .cbig svg{width:36px;height:36px;display:block}.csm svg{width:22px;height:22px;display:block}
 .note{font-size:15px;line-height:1.4;white-space:pre-wrap;-webkit-user-select:text;user-select:text}
 </style>
@@ -440,7 +446,7 @@ function sampleRaw(){
       {id:uid(),dir:'owed',person:'Markus',title:'Konzertkarte',amount:65,date:ymdOf(addDays(t,-12)),due:ymdOf(addDays(t,3)),note:'',payments:[],done:false},
       {id:uid(),dir:'owe',person:'Sandra',title:'Umzug geliehen',amount:300,date:ymdOf(addDays(t,-40)),due:'',note:'',payments:[{id:uid(),date:ymdOf(addDays(t,-10)),amount:100}],done:false}
     ],
-    settings:{autoPaid:true,theme:'auto',notif:false,payRemind:'1',remindTime:'09:00',debtRemind:true,pkgRemind:true,conRemind:true,home:{n:6,u:'w',ev:true,pay:true,inc:true,debt:true,task:true,pkg:true,con:true,list:true}}};
+    settings:{autoPaid:true,theme:'auto',notif:false,payRemind:'1',remindTime:'09:00',debtRemind:true,pkgRemind:true,conRemind:true,track:true,home:{n:6,u:'w',ev:true,pay:true,inc:true,debt:true,task:true,pkg:true,con:true,list:true}}};
   out.costs.forEach(c=>{ for(let k=ymIdx(c.start);k<ci;k++){ const ym=idxYm(k); if(occursIn(c,ym)) pays[c.id+'|'+ym]={s:'paid',d:ym+'-'+pad(Math.min(c.day,28))}; } });
   SKEYS.forEach(k=>out[k].forEach(x=>x.smp=1));
   return out;
@@ -457,7 +463,7 @@ const OSTATES=['way','here','toreturn','returned','refunded'];
 function migrate(d){
   ['expenses','contracts','notes'].forEach(k=>{ if(!Array.isArray(d[k])) d[k]=[]; }); if(!Array.isArray(d.lists)) d.lists=[{id:uid(),name:'Einkauf',color:'#34C759',items:[]}];
   d.evSt=d.evSt&&typeof d.evSt==='object'?d.evSt:{}; d.pays=d.pays||{}; d.incPays=d.incPays||{}; d.projects=Array.isArray(d.projects)?d.projects:[]; d.orders=Array.isArray(d.orders)?d.orders.filter(o=>o&&OSTATES.includes(o.status)):[]; d.costs=d.costs||[]; d.events=d.events||[]; d.debts=d.debts||[];
-  d.settings=Object.assign({autoPaid:true,theme:'auto',notif:false,payRemind:'1',remindTime:'09:00',debtRemind:true,pkgRemind:true,conRemind:true}, d.settings||{});
+  d.settings=Object.assign({autoPaid:true,theme:'auto',notif:false,payRemind:'1',remindTime:'09:00',debtRemind:true,pkgRemind:true,conRemind:true,track:true}, d.settings||{});
   delete d.settings.ai;
   d.settings.home=Object.assign({n:6,u:'w',ev:true,pay:true,inc:true,debt:true,task:true,pkg:true,con:true,list:true}, d.settings.home||{});
   if(d.settings.home.range!=null){ const m={7:[1,'w'],14:[2,'w'],21:[3,'w'],42:[6,'w'],31:[1,'m'],61:[2,'m'],92:[3,'m'],183:[6,'m'],366:[1,'y'],731:[2,'y'],1096:[3,'y']}[d.settings.home.range]||[6,'w']; d.settings.home.n=m[0]; d.settings.home.u=m[1]; delete d.settings.home.range; }
@@ -480,7 +486,7 @@ function save(){
   S.own=hasOwn();
   const j=JSON.stringify(S);
   try{ if(IS_APP) Android.save(j); else localStorage.setItem(KEY,j); }catch(e){}
-  scheduleSoon();
+  scheduleSoon(); trSoon();
 }
 
 /* ================= Fixkosten ================= */
@@ -1013,13 +1019,13 @@ function orderCard(o){
   const back=OST[o.status].seg==='back', nr=back&&o.rtrack?o.rtrack:(o.track||o.nr), lab=back&&o.rtrack?'Retoure':(o.track?(carrName(o.carrier)||'Sendung'):'Bestellnr.');
   return '<div class="pcard" role="button" tabindex="0" data-act="order" data-id="'+o.id+'">'+
     '<div class="ptop">'+pIcon({name:o.shop,color:AVC[hash(String(o.shop).toLowerCase())%AVC.length]})+'<div class="main"><div class="t">'+esc(o.shop)+'</div>'+(o.item?'<div class="s">'+esc(o.item)+'</div>':'')+'</div>'+(o.amount?'<div class="oamt'+(o.status==='refunded'?' green':'')+'">'+eur(o.status==='refunded'?oInfo(o).refund:o.amount)+'</div>':'')+CHEV+'</div>'+
-    '<div class="pmeta">'+oWhen(o)+'</div>'+
+    trPill(o)+'<div class="pmeta">'+oWhen(o)+'</div>'+
     (nr?'<div class="pnext"><span class="olab">'+esc(lab)+'</span><span class="pn num">'+esc(nr)+'</span><button class="ocopy" data-act="copynr" data-nr="'+esc(nr)+'" aria-label="Nummer kopieren">'+COPYI+'</button></div>':'')+
   '</div>';
 }
 function orderRow(o){
   const i=oInfo(o);
-  return '<button class="row ind tap" data-act="order" data-id="'+o.id+'">'+oIcon+'<div class="main"><div class="t">'+esc(oTitle(o))+'</div><div class="s'+(i.over?' red':'')+'">'+(o.status==='way'?(i.over?'Paket verspätet':'Paket soll ankommen'):(i.over?'Rückgabefrist abgelaufen':'Spätestens zurückschicken'))+'</div></div>'+(o.amount?'<div class="right"><div class="t">'+eur(o.amount)+'</div>'+(i.over?'<div class="s red">'+rel(i.date)+'</div>':'')+'</div>':'')+CHEV+'</button>';
+  return '<button class="row ind tap" data-act="order" data-id="'+o.id+'">'+oIcon+'<div class="main"><div class="t">'+esc(oTitle(o))+'</div><div class="s'+(i.over?' red':'')+'">'+(o.status==='way'?(trRes(o)&&trRes(o).s?TST[trRes(o).s][0]+(trRes(o).e2?' · '+esc(trRes(o).e2)+' Uhr':''):i.over?'Paket verspätet':'Paket soll ankommen'):(i.over?'Rückgabefrist abgelaufen':'Spätestens zurückschicken'))+'</div></div>'+(o.amount?'<div class="right"><div class="t">'+eur(o.amount)+'</div>'+(i.over?'<div class="s red">'+rel(i.date)+'</div>':'')+'</div>':'')+CHEV+'</button>';
 }
 const orderOn = d => S.orders.filter(o=>{ const x=oInfo(o).date; return x&&diffDays(x,d)===0; });
 const overdueOrders = () => S.orders.filter(o=>oInfo(o).over);
@@ -1064,6 +1070,7 @@ function orderDetail(id){
     returned:go('refunded','Geld ist zurück','good')+go('toreturn','Doch noch nicht abgeschickt','plain'),
     refunded:go('returned','Geld ist doch noch offen','plain')
   })[o.status]+'</div>';
+  b+=trBox(o);
   const nums=(i.isBack?nrRow('Retouren-Sendungsnummer',o.rtrack,carrName(o.rcarrier)):'')+nrRow('Sendungsnummer',o.track,carrName(o.carrier))+nrRow('Bestellnummer',o.nr);
   const url=i.isBack?trackUrl(o.rtrack,o.rcarrier):trackUrl(o.track,o.carrier);
   const missing=i.isBack?!o.rtrack:!o.track;
@@ -1079,8 +1086,10 @@ function orderDetail(id){
     shB.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>{ const s=x.dataset.go; setOrder(o,s); render(); orderDetail(o.id); toast(({here:'Angekommen',toreturn:'Zum Zurückschicken vorgemerkt',returned:'Zurückgesendet – Geld noch offen',refunded:'Geld ist zurück'})[s]); });
     shB.querySelectorAll('[data-cp]').forEach(x=>x.onclick=()=>copyNr(x.dataset.cp));
     document.getElementById('oE').onclick=()=>orderSheet(o.id);
+    trBind(o);
     const a=document.getElementById('oAdd'); if(a) a.onclick=()=>orderSheet(o.id,null,i.isBack?'oRT':'oT');
   }});
+  odOpen=id;
 }
 async function copyNr(nr){ const ok=await copyText(nr); vib(); toast(ok?'Nummer kopiert':'Kopieren nicht möglich'); }
 function orderSheet(id,pre,focus){
@@ -1125,10 +1134,12 @@ function orderSheet(id,pre,focus){
       if(a==='del'){ confirmSheet('Bestellung löschen?','„'+oTitle(f)+'“ wird mit allen Nummern entfernt.','Löschen',()=>{ S.orders=S.orders.filter(o=>o.id!==f.id); save(); toast('Gelöscht'); render(); }); return; }
       rerender();
     });
+    [['oT','carrier'],['oRT','rcarrier']].forEach(([i,k])=>{ const el=document.getElementById(i); if(el) el.addEventListener('input',()=>{ const g=trGuess(el.value); if(g&&f[k]!==g){ f[k]=g; shB.querySelectorAll('[data-f='+(k==='carrier'?'car':'rcar')+']').forEach(b=>b.classList.toggle('on',b.dataset.v===g)); } }); });
     [['oD1','ordered'],['oD2','eta'],['oD3','arrivedAt'],['oD4','retBy'],['oD5','sentAt'],['oD6','refAt']].forEach(([i,k])=>{ const el=document.getElementById(i); if(el) el.addEventListener('change',e=>{ f[k]=e.target.value||''; rerender(); }); });
   };
   openSheet({title:ex?'Bestellung':'Neue Bestellung',right:ex?'Sichern':'Hinzufügen',onLeft:()=>{ if(ex) orderDetail(ex.id); else closeSheet(); },body:body(),onRight:()=>{
     grab(); if(!f.shop){ toast('Bitte Shop oder Absender eingeben'); return; }
+    if(!f.carrier) f.carrier=trGuess(f.track); if(!f.rcarrier) f.rcarrier=trGuess(f.rtrack);
     if(isNaN(f.amount)) f.amount=null;
     const o=ex||f, st=f.status, refund=f.refund;
     if(ex) Object.assign(ex,f); else S.orders.push(f);
@@ -1466,6 +1477,96 @@ function vVerlauf(){
   app.addEventListener('contextmenu',e=>{ if(!e.target.closest('a')) e.preventDefault(); });
 }
 
+/* ================= Paketverfolgung (Post, DHL, UPS) ================= */
+const TRKC=['post','dhl','ups'];
+const TST={pre:['Angekündigt','b',0],transit:['Unterwegs','b',1],out:['In Zustellung','o',2],pickup:['Abholbereit','g',2],delivered:['Zugestellt','g',3],problem:['Problem','r',1],unknown:['Unterwegs','b',1]};
+let TR={res:{},dhl:false,ups:false}, trBusy='', odOpen=null;
+/* Paketdienst an der Form der Nummer erkennen */
+function trGuess(nr){
+  nr=String(nr||'').replace(/[\s.-]/g,'').toUpperCase();
+  if(/^1Z[A-Z0-9]{16}$/.test(nr)) return 'ups';
+  if(/^10\d{20}$/.test(nr)||/^[A-Z]{2}\d{9}AT$/.test(nr)) return 'post';
+  if(/^00340\d{15}$/.test(nr)||/^JJD/.test(nr)||/^[A-Z]{2}\d{9}DE$/.test(nr)) return 'dhl';
+  return '';
+}
+/* Welche Nummer einer Bestellung gerade verfolgt wird: Lieferung oder Rücksendung */
+function trOf(o){
+  const back=o.status==='returned', nr=String((back?o.rtrack:o.status==='way'?o.track:'')||'').replace(/\s/g,'').toUpperCase(); if(!nr) return null;
+  const c=(back?o.rcarrier:o.carrier)||trGuess(nr);
+  return {nr,c,ok:TRKC.includes(c),back};
+}
+function trRes(o){
+  const t=trOf(o); if(!t||!t.ok||!S.settings.track) return null;
+  if(o.smp){ const h=n=>Date.now()-n*36e5; return t.back?{s:'transit',x:'Sendung ist im Verteilzentrum',p:'Wien',t:h(20),at:h(.2),ev:[]}:{s:'transit',x:'In der Zustellbasis angekommen',p:'Wien',t:h(3),at:h(.2),e:o.eta,e2:'14:00–16:30',ev:[{t:h(3),x:'In der Zustellbasis angekommen',p:'Wien'},{t:h(26),x:'Im Paketzentrum bearbeitet',p:'Linz'},{t:h(40),x:'Vom Absender angekündigt',p:''}]}; }
+  const r=TR.res[o.id]; return r&&r.nr===t.nr?r:null;
+}
+const trTime=ms=>{ const d=new Date(ms), n=diffDays(today(),new Date(d.getFullYear(),d.getMonth(),d.getDate())); return (n===0?'Heute':n===-1?'Gestern':dateStr(d))+', '+pad(d.getHours())+':'+pad(d.getMinutes()); };
+const trErr=(r,c)=>({nokey:c==='ups'?'UPS-Zugang fehlt noch':'DHL-Schlüssel fehlt noch',auth:c==='post'?'Die Post lässt die Abfrage gerade nicht zu':(c==='ups'?'UPS':'DHL')+' nimmt den Schlüssel nicht an',notfound:'Diese Nummer ist beim Paketdienst noch nicht bekannt',limit:'Zu viele Abfragen, später wieder',net:'Keine Verbindung zum Paketdienst',parse:'Stand nicht lesbar'})[r.err]||'';
+function trPill(o){
+  const r=trRes(o); if(!r||!r.s) return '';
+  const s=TST[r.s]||TST.unknown;
+  return '<div class="trl"><span class="trd '+s[1]+'"></span><b>'+(trOf(o).back&&r.s==='delivered'?'Beim Shop angekommen':s[0])+'</b>'+(r.s==='out'&&r.e2?'<span>'+esc(r.e2)+' Uhr</span>':r.p?'<span>'+esc(r.p)+'</span>':'')+'</div>';
+}
+function trBox(o){
+  const t=trOf(o); if(!t||!t.ok||!S.settings.track) return '';
+  const r=trRes(o), n=carrName(t.c), need=!o.smp&&((t.c==='dhl'&&!TR.dhl)||(t.c==='ups'&&!TR.ups));
+  let b='';
+  if(r&&r.s){
+    const s=TST[r.s]||TST.unknown, st=['Angekündigt','Unterwegs',r.s==='pickup'?'Abholbereit':'Zustellung','Da'];
+    b+='<div class="trb"><div class="trs '+s[1]+'">'+st.map((x,i)=>'<div class="'+(i<=s[2]?'on':'')+(i===s[2]?' cur':'')+'"><i></i><span>'+x+'</span></div>').join('')+'</div><div class="trx">'+esc(r.x||s[0])+'</div><div class="trp">'+[r.p?esc(r.p):'',r.t?trTime(r.t):''].filter(Boolean).join(' · ')+'</div>'+(r.e&&r.s!=='delivered'?'<div class="trp">Voraussichtlich '+dateStr(parseYmd(r.e))+(r.e2?', '+esc(r.e2)+' Uhr':'')+'</div>':r.e2?'<div class="trp">Voraussichtlich heute, '+esc(r.e2)+' Uhr</div>':'')+'</div>';
+    const ev=(r.ev||[]).slice(1,odMore?20:4);
+    b+=ev.map(e=>'<div class="row tre"><div class="main"><div class="t">'+esc(e.x)+'</div><div class="s">'+[e.p?esc(e.p):'',trTime(e.t)].filter(Boolean).join(' · ')+'</div></div></div>').join('');
+    if((r.ev||[]).length>4&&!odMore) b+='<button class="row tap" data-tr="more"><div class="main"><div class="t blue">Alle Schritte anzeigen</div></div></button>';
+  } else if(!need) b+='<div class="row"><div class="main"><div class="t subc" style="font-size:16px;white-space:normal">'+(!IS_APP?'Den Stand zeigt die App auf dem Handy.':r&&r.err?trErr(r,t.c):'Wird gleich abgefragt …')+'</div></div></div>';
+  if(need) b+='<button class="row tap" data-tr="keys"><div class="main"><div class="t blue">'+(t.c==='ups'?'UPS-Zugang eintragen':'DHL-Schlüssel eintragen')+'</div><div class="s">Nur einmal nötig</div></div>'+CHEV+'</button>';
+  else if(IS_APP&&!o.smp) b+='<button class="row tap" data-tr="now"'+(trBusy===o.id?' disabled':'')+'><div class="main"><div class="t blue">'+(trBusy===o.id?'Wird geprüft …':'Jetzt prüfen')+'</div></div>'+(r&&r.at?'<div class="val" style="font-size:14px">'+trTime(r.at)+'</div>':'')+'</button>';
+  return '<div class="sec"><div class="sh"><span>'+(t.back?'Wo ist die Rücksendung?':'Wo ist das Paket?')+'</span><span class="r">'+n+'</span></div><div class="card">'+b+'</div>'+(r&&r.s&&r.err&&!need?'<div class="sf orange">'+trErr(r,t.c)+'. Das ist der letzte bekannte Stand.</div>':'')+'</div>';
+}
+let odMore=false;
+function trBind(o){
+  shB.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>{ const a=b.dataset.tr;
+    if(a==='more'){ odMore=true; odRefresh(); }
+    if(a==='keys') keySheet(trOf(o).c,()=>orderDetail(o.id));
+    if(a==='now'){ trBusy=o.id; odRefresh(); Android.trackCheck(0,o.id); } });
+}
+function odRefresh(){ if(!odOpen||!sh.classList.contains('open')) return; const y=shB.scrollTop; orderDetail(odOpen); shB.scrollTop=y; }
+/* Offene Sendungen an den Hintergrunddienst geben */
+function trSync(min){
+  if(!IS_APP||!Android.trackSet) return;
+  const l=S.settings.track?S.orders.filter(o=>!o.smp).map(o=>({o,t:trOf(o)})).filter(x=>x.t&&x.t.ok&&!((x.t.c==='dhl'&&!TR.dhl)||(x.t.c==='ups'&&!TR.ups))).map(({o,t})=>({id:o.id,c:t.c,nr:t.nr,t:oTitle(o)})):[];
+  const j=JSON.stringify({n:!!(S.settings.notif&&S.settings.pkgRemind),l}), neu=j!==trLast; trLast=j;
+  try{ if(neu) Android.trackSet(j); if(l.length&&(neu||min!=null)) Android.trackCheck(min==null?30:min,''); }catch(e){}
+}
+let trLast='', trT=null;
+const trSoon=()=>{ clearTimeout(trT); trT=setTimeout(()=>trSync(),700); };
+/* Ergebnisse übernehmen: Lieferdatum setzen, zugestellte Pakete als angekommen eintragen */
+function trMerge(){
+  if(!IS_APP||!Android.trackInfo) return false;
+  TR=Object.assign({res:{},dhl:false,ups:false},jget('trackInfo')); let ch=false; const here=[];
+  S.orders.forEach(o=>{ const r=trRes(o); if(!r||o.smp||o.status!=='way') return;
+    const e=r.s==='out'?ymdOf(new Date(r.t||Date.now())):r.e;
+    if(e&&e!==o.eta&&r.s!=='delivered'){ o.eta=e; ch=true; }
+    if(r.s==='delivered'&&o.trDone!==r.nr){ o.trDone=r.nr; o.arrivedAt=r.d||ymdOf(today()); const g=UI.oseg; setOrder(o,'here'); UI.oseg=g; here.push(oTitle(o)); ch=true; } });
+  if(ch) save(); if(here.length) toast(here.length===1?here[0]+' ist angekommen':here.length+' Pakete sind angekommen');
+  return ch;
+}
+window.onTrack=()=>{ const b=trBusy; trBusy=''; trMerge(); if(b){ const r=TR.res[b], o=S.orders.find(x=>x.id===b); if(r&&r.err&&o) toast(trErr(r,(trOf(o)||{}).c)); } if(odOpen&&sh.classList.contains('open')) odRefresh(); else if(!sh.classList.contains('open')) render(); };
+/* Zugangsschlüssel: bleiben auf dem Handy, stehen nicht in Sicherungen */
+function keySheet(c,after){
+  const ups=c==='ups', have=ups?TR.ups:TR.dhl, url=ups?'https://developer.ups.com':'https://developer.dhl.com';
+  const inp=(i,p)=>'<label class="row"><input id="'+i+'" class="inp" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="'+p+'" maxlength="200"></label>';
+  const st=ups?['Öffne developer.ups.com und melde dich mit einem UPS-Konto an.','Leg eine App an und wähle „Tracking“ aus.','Kopiere Client ID und Client Secret hierher.']:['Öffne developer.dhl.com und registriere dich.','Leg eine App an und wähle „Shipment Tracking – Unified“ aus.','Kopiere den API Key hierher. Die Freischaltung kann etwas dauern.'];
+  const back=()=>{ if(after) after(); else closeSheet(); };
+  openSheet({title:ups?'UPS-Zugang':'DHL-Schlüssel',right:'Sichern',onLeft:back,body:'<div class="sec" style="margin-top:10px"><div class="card">'+(ups?inp('kA','Client ID')+inp('kB','Client Secret'):inp('kA','API Key'))+'</div><div class="sf">'+(have?'Es ist schon etwas eingetragen. Neu eintragen ersetzt es.':'Bleibt nur auf diesem Handy und kommt in keine Sicherung.')+'</div></div><div class="sec"><div class="sh"><span>So bekommst du ihn</span></div><div class="card">'+st.map((x,i)=>'<div class="row"><span class="trn">'+(i+1)+'</span><div class="main"><div class="t" style="white-space:normal;font-size:16px">'+x+'</div></div></div>').join('')+'<a class="row tap" style="text-decoration:none" href="'+url+'" target="_blank" rel="noopener"><div class="main"><div class="t blue">Seite öffnen</div></div></a></div></div>'+(have?'<div class="btnrow" style="margin-top:24px"><button class="btn danger" id="kD">'+(ups?'Zugang':'Schlüssel')+' entfernen</button></div>':''),
+    onRight:()=>{ const a=document.getElementById('kA').value.trim(), b=ups?document.getElementById('kB').value.trim():''; if(!a||(ups&&!b)){ toast('Bitte alles eintragen'); return; } if(!Android.trackKeys(JSON.stringify(ups?{ups:a,upsS:b}:{dhl:a}))){ toast('Konnte nicht gespeichert werden'); return; } trMerge(); trSync(0); toast('Gespeichert'); render(); back(); },
+    init:()=>{ sh.querySelector('.sheet').classList.add('tall'); const A=[...shB.querySelectorAll('input')], u=()=>{ shR.disabled=A.some(x=>!x.value.trim()); }; A.forEach(x=>x.addEventListener('input',u)); u();
+      const d=document.getElementById('kD'); if(d) d.onclick=()=>{ Android.trackKeys(JSON.stringify(ups?{ups:'',upsS:''}:{dhl:''})); trMerge(); trSync(); toast('Entfernt'); render(); back(); }; }});
+}
+function vTrackSet(){
+  const on=S.settings.track, k=(c,n,h)=>'<button class="row tap" data-act="trkey" data-v="'+c+'"><div class="main"><div class="t">'+n+'</div></div><div class="val">'+(h?'Eingetragen':'Fehlt')+'</div>'+CHEV+'</button>';
+  return '<div class="sec"><div class="sh"><span>Paketverfolgung</span></div><div class="card"><button class="row" data-act="trkon"><div class="main"><div class="t">Stand automatisch prüfen</div></div><span class="sw'+(on?' on':'')+'"></span></button>'+(on&&IS_APP?'<div class="row"><div class="main"><div class="t">Österreichische Post</div></div><div class="val">Bereit</div></div>'+k('dhl','DHL-Schlüssel',TR.dhl)+k('ups','UPS-Zugang',TR.ups):'')+'</div><div class="sf">An den Paketdienst geht nur die Sendungsnummer. Geprüft wird beim Öffnen und alle paar Stunden im Hintergrund.</div></div>';
+}
+
 /* ================= Bildschirm: Einstellungen ================= */
 function vEinstellungen(){
   const s=S.settings;
@@ -1486,7 +1587,7 @@ function vEinstellungen(){
   } else {
     h+='<div class="sec"><div class="sh"><span>Erinnerungen</span></div><div class="card">'+emptyRow('Mitteilungen gibt es in der Android-App.')+'</div></div>';
   }
-  h+=vSafe();
+  h+=vTrackSet()+vSafe();
   h+=sec('Startseite','<button class="row tap" data-act="homeset"><div class="main"><div class="t">Vorschau & Anzeige</div><div class="s">'+rangeName()+' · '+(HOMEK.filter(k=>S.settings.home[k[0]]).map(k=>k[1]).join(', ')||'nichts')+'</div></div>'+CHEV+'</button>');
   h+='<div class="sec"><div class="sh"><span>Abbuchungen</span></div><div class="card"><button class="row" data-act="autopaid"><div class="main"><div class="t">Automatisch als erledigt</div></div><span class="sw'+(s.autoPaid?' on':'')+'"></span></button></div><div class="sf">Fixkosten mit Zahlungsart „Abbuchung“ werden am Fälligkeitstag abgehakt. Überweisungen hakst du selbst ab.</div></div>';
   h+='<div class="sec"><div class="sh"><span>Darstellung</span></div><div class="segwrap"><div class="segc">'+[['auto','Automatisch'],['light','Hell'],['dark','Dunkel']].map(([v,n])=>'<button data-act="theme" data-v="'+v+'" class="'+(s.theme===v?'on':'')+'">'+n+'</button>').join('')+'</div></div></div>';
@@ -1522,7 +1623,7 @@ function vib(){ try{ navigator.vibrate&&navigator.vibrate(8); }catch(e){} }
 const sh=document.getElementById('sheet'), shL=document.getElementById('shL'), shR=document.getElementById('shR'), shT=document.getElementById('shT'), shB=document.getElementById('shB');
 let shRight=null, shLeftFn=null;
 function openSheet(o){
-  clearTimeout(shTm);
+  odOpen=null; clearTimeout(shTm);
   sh.querySelector('.sheet').classList.remove('tall');
   wheelOpen={};
   shT.textContent=o.title||''; shL.textContent=o.left||'Abbrechen'; shR.textContent=o.right||''; shR.style.visibility=o.right?'visible':'hidden'; shR.disabled=false;
@@ -1531,7 +1632,7 @@ function openSheet(o){
   o.init&&o.init();
 }
 let shTm=null;
-function closeSheet(){ sh.classList.remove('show'); clearTimeout(shTm); shTm=setTimeout(()=>{ if(!sh.classList.contains('show')){ sh.classList.remove('open'); shB.innerHTML=''; } },380); }
+function closeSheet(){ odOpen=null; odMore=false; sh.classList.remove('show'); clearTimeout(shTm); shTm=setTimeout(()=>{ if(!sh.classList.contains('show')){ sh.classList.remove('open'); shB.innerHTML=''; } },380); }
 const dismiss=()=>{ shLeftFn?shLeftFn():closeSheet(); };
 shL.onclick=dismiss;
 shR.onclick=()=>{ if(shRight) shRight(); };
@@ -1796,7 +1897,7 @@ function quickCreate(q){
   if(q.type==='exp'){ S.expenses.push(Object.assign({id},q.d)); return 'Ausgabe eingetragen'; }
   if(q.type==='list'){ addItems(shopList(),q.d.text); return 'Auf der Einkaufsliste'; }
   if(q.type==='note'){ const z=new Date().toISOString(); S.notes.push({id,text:q.d.text,created:z,updated:z}); return 'Notiz gespeichert'; }
-  if(q.type==='order'){ const o=Object.assign({id,shop:'',item:'',amount:null,nr:'',track:'',carrier:'',ordered:'',eta:'',arrivedAt:'',retBy:'',sentAt:'',refAt:'',refund:null,rtrack:'',rcarrier:'',note:''},q.d); S.orders.push(o); const seg=UI.oseg; setOrder(o,o.status); if(UI.tab!=='pakete') UI.oseg=seg; return 'Bestellung eingetragen'; }
+  if(q.type==='order'){ if(!q.d.carrier) q.d.carrier=trGuess(q.d.track); const o=Object.assign({id,shop:'',item:'',amount:null,nr:'',track:'',carrier:'',ordered:'',eta:'',arrivedAt:'',retBy:'',sentAt:'',refAt:'',refund:null,rtrack:'',rcarrier:'',note:''},q.d); S.orders.push(o); const seg=UI.oseg; setOrder(o,o.status); if(UI.tab!=='pakete') UI.oseg=seg; return 'Bestellung eingetragen'; }
   S.debts.push(Object.assign({id,dir:'owed',person:'',title:'',amount:NaN,date:ymdOf(today()),due:'',note:'',payments:[],done:false},q.d)); return 'Schulden eingetragen';
 }
 const shopName=()=>(S.lists.find(x=>/einkauf/i.test(x.name))||{name:'Einkauf'}).name;
@@ -2175,6 +2276,8 @@ app.addEventListener('click',async e=>{
   const a=b.dataset.act;
   if(a==='prevm'||a==='nextm'){ UI.ym=idxYm(ymIdx(UI.ym)+(a==='prevm'?-1:1)); UI.sel=UI.ym===ymOf(today())?today().getDate():1; render(); }
   else if(a==='thism'){ UI.ym=ymOf(today()); UI.sel=today().getDate(); render(); }
+  else if(a==='trkon'){ S.settings.track=!S.settings.track; save(); render(); }
+  else if(a==='trkey') keySheet(b.dataset.v);
   else if(a==='hist') histMenu(b.dataset.k);
   else if(a==='verlauf'){ UI.hfrom='heute'; UI.hseg='all'; UI.hmax=60; UI.tab='verlauf'; scrollTo(0,0); render(); }
   else if(a==='hseg'){ UI.hseg=b.dataset.v; UI.hmax=60; render(); }
@@ -2240,8 +2343,8 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&!sh.clas
 window.onResume=()=>{
   if(IS_APP&&!S.settings.notif){ /* nichts */ }
   else if(IS_APP){ try{ if(Android.notifState()!=='granted'){ S.settings.notif=false; save(); } }catch(e){} }
-  if(!sh.classList.contains('open')) render();
-  scheduleSoon();
+  trMerge(); if(!sh.classList.contains('open')) render(); else odRefresh();
+  scheduleSoon(); trSync(30);
 };
 window.appBack=()=>{ if(sh.classList.contains('open')){ dismiss(); return true; } if(UI.tab!=='heute'){ UI.tab=UI.tab==='verlauf'?UI.hfrom||'einstellungen':UI.tab==='listen'||UI.tab==='fristen'?'einstellungen':'heute'; scrollTo(0,0); render(); return true; } return false; };
 
@@ -2262,8 +2365,10 @@ window.onUpdateInstalling=()=>{ const s=document.getElementById('uSt'); if(s) s.
 window.onUpdateNeedsPermission=()=>{ const s=document.getElementById('uSt'); if(s) s.textContent='Erlaube „Unbekannte Apps installieren“ und tippe dann erneut.'; const b=document.getElementById('uGo'); if(b){ b.disabled=false; b.textContent='Jetzt aktualisieren'; } };
 window.onUpdateError=m=>{ toast(m||'Update fehlgeschlagen'); const b=document.getElementById('uGo'); if(b){ b.disabled=false; b.textContent='Erneut versuchen'; } };
 
+trMerge();
 render();
 scheduleSoon();
+if(IS_APP) setTimeout(()=>trSync(30),900);
 if(IS_APP) setTimeout(()=>{ try{ Android.checkUpdate(false); }catch(e){} },1500);
 }
 </script>

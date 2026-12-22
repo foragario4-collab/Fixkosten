@@ -11,6 +11,7 @@ Android-App (APK) als Organizer fürs Leben: Termine mit Erinnerung, Einnahmen, 
 - **Listen & Notizen:** Einkaufsliste, eigene Listen, Merkzettel
 - **App-Sperre** mit Fingerabdruck oder Handy-PIN
 - **Automatische Sicherung:** einmal am Tag in einen selbst gewählten Ordner
+- **Paketverfolgung:** Stand von Post, DHL und UPS automatisch abfragen (DHL und UPS mit eigenem Schlüssel, der nur auf dem Handy bleibt)
 - **Projekte:** woran man dran ist und was man vorhat, mit Aufgaben zum Abhaken
 - **Schnell-Eingabe:** einfach schreiben, z. B. „Morgen Termin 16 Uhr“ (offline, ohne KI-Modell)
 - **Termine:** ganztägig oder mit Uhrzeit, wiederholend, Erinnerung als Mitteilung (auch nach Neustart)
