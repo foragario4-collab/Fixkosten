@@ -350,7 +350,23 @@ public class MainActivity extends Activity {
         });
     }
 
+    /** Navigation zur Adresse: zuerst direkt starten, sonst Karten-App, sonst Karte im Browser. */
+    private void openNavigation(String url) {
+        int q = url.indexOf("q=");
+        String addr = q < 0 ? "" : url.substring(q + 2);
+        if (addr.isEmpty()) return;
+        String[] tries = { "google.navigation:q=" + addr, "geo:0,0?q=" + addr };
+        for (String u : tries) {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                return;
+            } catch (Exception ignored) { }
+        }
+        openExternal("https://www.google.com/maps/dir/?api=1&destination=" + addr);
+    }
+
     private void openExternal(String url) {
+        if (url.startsWith("geo:")) { openNavigation(url); return; }
         try {
             Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

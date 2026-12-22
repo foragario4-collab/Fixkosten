@@ -678,7 +678,7 @@ function incRow(o, showDate=true){
 }
 const PHONE_SVG='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>';
 function evRow(o, tile=true){
-  const ev=o.ev, n=diffDays(today(),o.d), tel=ev.via==='phone'?telClean(ev.phone):'', link=ev.via==='online'?linkFix(ev.link):'';
+  const ev=o.ev, n=diffDays(today(),o.d), tel=ev.via==='phone'?telClean(ev.phone):'', link=ev.via==='online'?linkFix(ev.link):'', nav=(ev.via||'person')==='person'?navUrl(ev.place):'';
   const left = tile ? '<div class="dtile"><span>'+WD[o.d.getDay()]+'</span><b>'+o.d.getDate()+'</b></div>'
     : (ev.allDay?'<div class="tm ic" aria-label="ganztägig">'+IC.ev+'</div>':'<div class="tm">'+esc(ev.time)+(ev.endTime?'<small>'+esc(ev.endTime)+'</small>':'')+'</div>');
   const parts=[];
@@ -687,7 +687,8 @@ function evRow(o, tile=true){
   const vs=evViaStr(ev); if(vs) parts.push(vs);
   if(ev.repeat&&ev.repeat!=='none') parts.push(repStr(ev));
   const act = tel ? '<a class="callb" href="tel:'+esc(tel)+'" aria-label="'+esc(ev.phone)+' anrufen">'+PHONE_SVG+'</a>'
-            : link ? '<a class="callb on" href="'+esc(link)+'" target="_blank" rel="noopener" aria-label="Link öffnen">'+SV('<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>')+'</a>' : '';
+            : link ? '<a class="callb on" href="'+esc(link)+'" target="_blank" rel="noopener" aria-label="Link öffnen">'+SV('<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>')+'</a>'
+            : nav ? '<a class="callb on" href="'+esc(nav)+'" target="_blank" rel="noopener" aria-label="Navigation zu '+esc(ev.place)+' starten">'+NAV_SVG+'</a>' : '';
   return '<div class="row evr"><button class="evb" data-act="ev" data-id="'+ev.id+'" data-d="'+ymdOf(o.d)+'">'+left+'<div class="main"><div class="t">'+esc(ev.title)+'</div>'+(parts.length?'<div class="s">'+parts.join(' · ')+'</div>':'')+'</div>'+
     (tile&&!act?'<div class="val'+(n===0?' blue':'')+'" style="font-size:15px">'+rel(o.d)+'</div>':'')+(act?'':CHEV)+'</button>'+act+'</div>';
 }
@@ -1545,6 +1546,13 @@ function parseQuick(raw,force){
   else if(isBill&&hasAmt) out.type='bill';
   else if(!/\b(um|ab|uhr)\b|\d:\d/.test(L)&&!/anruf|\bruf|termin|treffen/.test(L)&&(hasAmt||/\s\d{1,4}\s*$/.test(L)&&['fuel','food'].includes(guessX(L)))) out.type='exp';
   if(force) out.type=force;
+  // --- Adresse ---
+  let place='';
+  if(out.type==='ev'){
+    const ST='(?:straße|strasse|str\\.|gasse|platz|weg|allee|ring|gürtel|kai|zeile|promenade|steig|damm|ufer)', W='[a-zäöüß-]';
+    const am=s.match(new RegExp('\\s(?:(?:in|bei|an|auf)\\s+(?:der\\s+|dem\\s+)?|adresse:?\\s+)?((?:'+W+'{2,}er\\s+(?:haupt|bundes|land)?'+ST+'|'+W+'{2,}'+ST+')\\s*\\d{1,4}[a-z]?(?:[/-]\\d{1,4})*(?![\\w:/-]|\\.\\d|\\s*uhr)(?:,?\\s+\\d{4,5}(?!\\d)(?:\\s+(?!am\\s|um\\s|ab\\s|von\\s|heute|morgen)'+W+'{3,})?|,?\\s+(?:wien|graz|linz|salzburg|innsbruck|klagenfurt)(?!'+W+'))?)','i'));
+    if(am){ place=am[1].trim().replace(/\s+/g,' ').split(' ').map(capFirst).join(' '); s=s.replace(am[0],' '); }
+  }
   // --- Link & Telefon ---
   const url=take(/\s((?:https?:\/\/)?(?:[\w-]+\.)+[a-z]{2,}(?:\/\S*)?)\s/i);
   let track='';
@@ -1606,14 +1614,14 @@ function parseQuick(raw,force){
   rest=rest.replace(/^(ruf|rufe)\s+(.+?)\s+an$/i,'Anruf $2').replace(/^anrufen\s+(.+)$/i,'$1 anrufen').replace(/^(\+|-|–|·)\s*/,'');
   if(out.type!=='debt') title=capFirst(rest);
   // --- Ergebnis je Art ---
-  const via = phone||/anruf|\bruf|telefon/.test(low()+' '+raw.toLowerCase()) ? 'phone' : (url||/\bonline\b|zoom|teams|meet\b/i.test(raw)) ? 'online' : 'person';
+  const via = place&&!phone?'person':phone||/anruf|\bruf|telefon/.test(low()+' '+raw.toLowerCase()) ? 'phone' : (url||/\bonline\b|zoom|teams|meet\b/i.test(raw)) ? 'online' : 'person';
   if(out.type==='ev'){
     const d=date||t;
-    const e={title:title||'Termin', date:ymdOf(d), allDay:allDay||!time, time:allDay?'':(time||''), endTime:allDay||from?'':end, via, phone:phone||'', link:url?url[1]:'', repeat:/jeden (montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)|wöchentlich|jede woche/i.test(raw)?'week':/monatlich|jeden monat/i.test(raw)?'month':/(^|\s)jährlich|jedes jahr/i.test(raw)?'year':'none'};
+    const e={title:title||'Termin', date:ymdOf(d), allDay:allDay||!time, time:allDay?'':(time||''), endTime:allDay||from?'':end, via, place, phone:phone||'', link:url?url[1]:'', repeat:/jeden (montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)|wöchentlich|jede woche/i.test(raw)?'week':/monatlich|jeden monat/i.test(raw)?'month':/(^|\s)jährlich|jedes jahr/i.test(raw)?'year':'none'};
     if(e.allDay) e.remind=0;
     out.d=e;
     out.rows=[['Titel',esc(e.title)],['Datum',dateStr(d)],['Zeit',e.allDay?'Ganztägig':e.endTime?e.time+' – '+e.endTime:'ab '+e.time],
-      via==='phone'?['Telefon',esc(phone||'– keine Nummer –')]:via==='online'?['Online',esc(url?url[1]:'– kein Link –')]:null,
+      via==='phone'?['Telefon',esc(phone||'– keine Nummer –')]:via==='online'?['Online',esc(url?url[1]:'– kein Link –')]:place?['Adresse',esc(place)]:null,
       e.repeat!=='none'?['Wiederholen',repStr(e)]:null].filter(Boolean);
   } else if(out.type==='inc'){
     const kind=recur2W?'2week':recurW||weekday!=null&&/jeden/i.test(raw)?'week':recurM?'month':'once';
@@ -1676,7 +1684,7 @@ function quickEdit(q){
   if(q.type==='exp'){ expSheet(null,q.d); return; } if(q.type==='note'){ noteSheet(null,q.d.text); return; } if(q.type==='list'){ addItems(shopList(),q.d.text); save(); render(); listDetail(shopList().id); return; }
   if(q.type==='ev') evSheet(null,q.d); else if(q.type==='inc') incSheet(null,q.d); else if(q.type==='debt') debtSheet(null,q.d); else if(q.type==='order') orderSheet(null,q.d); else editSheet(null,q.d);
 }
-const QEX=['Morgen Termin 16 Uhr','Billa 23,50','Milch, Brot kaufen','Paket von Amazon kommt Freitag 49,90 €','Freitag 9:30 Versicherung anrufen 0664 1234567','Markus schuldet mir 40 € fürs Essen','Netflix 13,99 € monatlich am 18.','Trinkgeld 35 € heute','Stromrechnung 120 € bis 15.1.'];
+const QEX=['Morgen Termin 16 Uhr','Billa 23,50','Milch, Brot kaufen','Morgen 14 Uhr Kunde Praterstraße 5','Paket von Amazon kommt Freitag 49,90 €','Freitag 9:30 Versicherung anrufen 0664 1234567','Markus schuldet mir 40 € fürs Essen','Netflix 13,99 € monatlich am 18.','Trinkgeld 35 € heute','Stromrechnung 120 € bis 15.1.'];
 window.__parseQuick=parseQuick;
 
 /* --- Auswahl „Neu“ --- */
@@ -1866,6 +1874,8 @@ const TMODES=[{v:'allday',n:'Ganztägig'},{v:'from',n:'Ab Uhrzeit'},{v:'range',n
 const evMode = ev => ev.allDay?'allday':ev.endTime?'range':'from';
 const telClean = s => String(s||'').replace(/[^0-9+*#]/g,'');
 const linkFix = s => { s=String(s||'').trim(); if(!s) return ''; return /^[a-z][a-z0-9+.-]*:/i.test(s)?s:'https://'+s; };
+const navUrl = a => { a=String(a||'').trim(); return !a?'':IS_APP?'geo:0,0?q='+encodeURIComponent(a):'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(a); };
+const NAV_SVG='<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M20.2 3.8 3.8 10.8l7.3 2.1 2.1 7.3z"/></svg>';
 const evTimeStr = ev => ev.allDay?'Ganztägig':ev.endTime?esc(ev.time)+' – '+esc(ev.endTime):'ab '+esc(ev.time);
 function addMin(t,m){ const [h,mi]=(t||'09:00').split(':').map(Number); const x=Math.min(23*60+59,h*60+mi+m); return pad(Math.floor(x/60))+':'+pad(x%60); }
 function durStr(a,b){ if(!a||!b) return ''; const [h1,m1]=a.split(':').map(Number),[h2,m2]=b.split(':').map(Number); const d=(h2*60+m2)-(h1*60+m1); if(d<=0) return ''; const h=Math.floor(d/60), m=d%60; return (h?h+' Std.':'')+(h&&m?' ':'')+(m?m+' Min.':''); }
@@ -1877,7 +1887,7 @@ function evViaStr(ev){
 function evDetail(id, ds){
   const ev=S.events.find(e=>e.id===id); if(!ev) return;
   const d=ds?parseYmd(ds):parseYmd(ev.date);
-  const tel=telClean(ev.phone), link=linkFix(ev.link);
+  const tel=telClean(ev.phone), link=linkFix(ev.link), nav=(ev.via||'person')==='person'?navUrl(ev.place):'';
   const viaN=(VIA.find(x=>x.v===(ev.via||'person'))||VIA[0]).n;
   let b='<div class="shero"><div class="bigtile"><span>'+MONS[d.getMonth()]+'</span><b>'+d.getDate()+'</b></div><div class="sh-t">'+esc(ev.title)+'</div><div class="sh-s">'+viaN+(ev.repeat&&ev.repeat!=='none'?' · '+repStr(ev):'')+'</div>'+
     '<div class="sh-a" style="font-size:30px">'+evTimeStr(ev)+'</div>'+(ev.endTime?'<span class="pill b">'+durStr(ev.time,ev.endTime)+'</span>':'')+'</div>';
@@ -1885,13 +1895,14 @@ function evDetail(id, ds){
     '<div class="row"><div class="main"><div class="t">Datum</div></div><div class="val">'+dateStr(d,true)+'</div></div>'+
     (ev.via==='phone'&&ev.phone?'<div class="row"><div class="main"><div class="t">Nummer</div></div><div class="val" style="-webkit-user-select:text;user-select:text">'+esc(ev.phone)+'</div></div>':'')+
     (ev.via==='online'&&ev.link?'<div class="row"><div class="main"><div class="t">Link</div></div><div class="val" style="max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(ev.link)+'</div></div>':'')+
-    ((ev.via||'person')==='person'&&ev.place?'<div class="row"><div class="main"><div class="t">Ort</div></div><div class="val" style="max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(ev.place)+'</div></div>':'')+
+    ((ev.via||'person')==='person'&&ev.place?'<div class="row"><div class="main"><div class="t">Adresse</div></div><div class="val" style="max-width:70%;white-space:normal;overflow-wrap:anywhere;text-align:right;-webkit-user-select:text;user-select:text">'+esc(ev.place)+'</div></div>':'')+
     '<div class="row"><div class="main"><div class="t">Erinnerung</div></div><div class="val">'+((remOpts(ev.allDay).find(o=>o.v===ev.remind)||{n:'Keine'}).n)+'</div></div>'+
   '</div></div>';
   if(ev.note) b+=sec('Notiz','<div class="row"><div class="main"><div class="note">'+esc(ev.note)+'</div></div></div>');
   if(ev.via==='phone'&&tel) b+='<div class="btnrow" style="margin-top:24px"><a class="btn good" style="text-decoration:none" href="tel:'+esc(tel)+'">'+SV('<path d="M5 4h3.5l1.8 4.5-2.3 1.4a11 11 0 0 0 6.1 6.1l1.4-2.3L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.6 1.5 1.5 0 0 1 5 4z"/>').replace('<svg ','<svg width="20" height="20" ')+'Jetzt anrufen</a></div>';
   if(ev.via==='online'&&link) b+='<div class="btnrow" style="margin-top:24px"><a class="btn primary" style="text-decoration:none" href="'+esc(link)+'" target="_blank" rel="noopener">Link öffnen</a></div>';
-  b+='<div class="btnrow"'+((ev.via==='phone'&&tel)||(ev.via==='online'&&link)?'':' style="margin-top:24px"')+'><button class="btn plain" id="eE">Bearbeiten</button></div>';
+  if(nav) b+='<div class="btnrow" style="margin-top:24px"><a class="btn primary" style="text-decoration:none" href="'+esc(nav)+'" target="_blank" rel="noopener">'+NAV_SVG.replace('<svg ','<svg width="19" height="19" ')+'Navigation starten</a></div>';
+  b+='<div class="btnrow"'+(nav||(ev.via==='phone'&&tel)||(ev.via==='online'&&link)?'':' style="margin-top:24px"')+'><button class="btn plain" id="eE">Bearbeiten</button></div>';
   openSheet({title:'',left:'Schließen',body:b,init:()=>{ document.getElementById('eE').onclick=()=>evSheet(id); }});
 }
 function evSheet(id,pre){
@@ -1908,8 +1919,8 @@ function evSheet(id,pre){
       '<div class="card" style="margin-top:10px">'+
       (f.via==='phone'?'<label class="row"><input id="fTel" class="inp" type="tel" inputmode="tel" autocomplete="off" placeholder="Telefonnummer" value="'+esc(f.phone)+'" maxlength="30"></label>':
        f.via==='online'?'<label class="row"><input id="fL" class="inp" inputmode="url" autocomplete="off" placeholder="Link (z. B. Zoom, Teams, Meet)" value="'+esc(f.link)+'" maxlength="300"></label>':
-       '<label class="row"><input id="fP" class="inp" placeholder="Ort (optional)" value="'+esc(f.place)+'" maxlength="80"></label>')+
-      '</div>'+(f.via==='phone'?'<div class="sf">In der Übersicht kannst du dann direkt auf Anrufen tippen.</div>':'')+'</div>';
+       '<label class="row"><input id="fP" class="inp" autocomplete="off" placeholder="Adresse oder Ort (optional)" value="'+esc(f.place)+'" maxlength="160"></label>')+
+      '</div>'+(f.via==='phone'?'<div class="sf">In der Übersicht kannst du dann direkt auf Anrufen tippen.</div>':f.via==='person'?'<div class="sf">In der Übersicht kannst du dann direkt die Navigation starten.</div>':'')+'</div>';
     b+='<div class="sec"><div class="sh"><span>Wann</span></div><div class="segwrap">'+segHTML('tm',TMODES,mode)+'</div><div class="card" style="margin-top:10px">'+
       dateRowHTML('fD','Datum',f.date)+
       (mode==='allday'?'':dateRowHTML('fH',mode==='range'?'Von':'Ab',f.time,'','time'))+
