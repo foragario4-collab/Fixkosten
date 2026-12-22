@@ -280,73 +280,8 @@ html.dark #toast{background:rgba(60,60,64,.92)}
 .qex{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 0}
 .qex button{height:34px;padding:0 12px;border-radius:17px;background:var(--card);font-size:14px;color:var(--blue);box-shadow:inset 0 0 0 .5px var(--sep);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .btn[disabled]{pointer-events:none}
-.aibtn{gap:5px;font-weight:600;font-size:16px;padding:0 10px}.aibtn svg{width:20px;height:20px}
-.aibig{width:64px;height:64px;border-radius:20px;margin:0 auto;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#5E5CE6,#BF5AF2)}.aibig svg{width:34px;height:34px}
 .sheet.tall{height:calc(100% - var(--st) - 10px)}
-.sheet.tall .sbody{flex:1;display:flex;flex-direction:column;padding-bottom:0}
-.aimsgs{flex:1;padding:8px 16px 12px;display:flex;flex-direction:column;gap:10px}
-.aiempty{text-align:center;padding:32px 8px 8px}.aiempty .sh-s{color:var(--sub);font-size:15px;margin-top:6px;line-height:1.4}
-.aiu{align-self:flex-end;max-width:82%;background:var(--blue);color:#fff;padding:9px 14px;border-radius:18px 18px 6px 18px;font-size:16px;line-height:1.38;white-space:pre-wrap;word-wrap:break-word}
-.aiv{display:inline-flex;vertical-align:-3px;margin-right:6px}.aiv svg{width:16px;height:16px}
-.aia{align-self:flex-start;max-width:86%;background:var(--card);padding:10px 14px;border-radius:18px 18px 18px 6px;font-size:16px;line-height:1.42;word-wrap:break-word;-webkit-user-select:text;user-select:text}
-.aia:empty{display:none}
-.aicur{display:inline-block;width:8px;height:16px;border-radius:2px;background:var(--blue);vertical-align:-2px;margin-left:3px;animation:blink 1s steps(1) infinite}
-.aisys{align-self:center;font-size:13px;color:var(--sub);text-align:center;padding:4px 12px;display:flex;align-items:center;gap:8px}
-.aispin{width:14px;height:14px;border-radius:50%;border:2px solid var(--fill);border-top-color:var(--blue);animation:spin .8s linear infinite;flex:none}
-@keyframes spin{to{transform:rotate(360deg)}}
-.ailvl{width:10px;height:10px;border-radius:50%;background:var(--red);flex:none;transition:transform .1s}
-.aicard{margin:0;align-self:stretch}
-.aiacts{display:flex;gap:10px;padding:10px 16px 14px;background:var(--card)}.aiacts .btn{height:44px;font-size:16px}
-.aibar{position:sticky;bottom:0;display:flex;align-items:flex-end;gap:8px;padding:8px 12px calc(10px + var(--sb));background:var(--bg);box-shadow:0 -.5px 0 var(--sep)}
-.aiin{flex:1;display:flex;align-items:flex-end;background:var(--card);border-radius:22px;box-shadow:inset 0 0 0 .5px var(--sep);min-height:44px}
-.aiin textarea{flex:1;border:0;outline:0;background:transparent;resize:none;font-size:17px;line-height:1.35;padding:11px 0 11px 16px;max-height:120px}
-.aiin textarea::placeholder{color:var(--ter)}
-.aimic{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;color:var(--blue);flex:none;transition:box-shadow .1s}
-.aimic svg{width:22px;height:22px}.aimic.on{color:#fff;background:var(--red)}
-.aigo{width:44px;height:44px;border-radius:22px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
-.aigo svg{width:22px;height:22px}.aigo[disabled]{opacity:.35}.aigo.stop{background:var(--text);color:var(--bg)}
-:root{--lvl:0}
-.aitab{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#0A84FF,#5E5CE6 45%,#BF5AF2 80%,#FF375F)}
-.aitab svg{width:19px;height:19px}
-.orbtab{color:var(--text)!important}
-.orbtab:active .aitab{transform:scale(.9)}
-/* Vollbild */
-#voice{position:fixed;inset:0;z-index:70;display:none;flex-direction:column;background:var(--bg);opacity:0;transition:opacity .3s;padding-top:var(--st);padding-bottom:var(--sb)}
-#voice.on{display:flex}#voice.show{opacity:1}
-html.dark #voice{background:#000}
-.vtop{display:flex;justify-content:space-between;padding:14px 18px 0}
-.vtop button{width:44px;height:44px;border-radius:22px;background:var(--fill);color:var(--text);display:flex;align-items:center;justify-content:center}
-.vtop svg{width:20px;height:20px}
-.vtxt{flex:1;overflow-y:auto;padding:18px 30px 12px;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;-webkit-mask-image:linear-gradient(transparent,#000 14%);mask-image:linear-gradient(transparent,#000 14%)}
-.vhello{font-family:"InterDisplayApp","InterApp",sans-serif;font-size:32px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
-.vhint{font-size:16px;color:var(--sub);line-height:1.4}
-.vuser{align-self:flex-end;max-width:85%;font-size:17px;color:var(--sub);text-align:right;line-height:1.35}
-.vans{font-family:"InterDisplayApp","InterApp",sans-serif;font-size:26px;font-weight:600;letter-spacing:-.015em;line-height:1.25;animation:fadeIn .25s ease}
-.vcard{margin:4px -6px 0}
-.vbottom{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 0 26px}
-.vwave{display:flex;align-items:center;justify-content:center;gap:5px;height:44px}
-.vwave i{width:5px;border-radius:3px;height:6px;background:linear-gradient(#5E5CE6,#BF5AF2);opacity:.25;transition:height .12s,opacity .3s}
-#voice[data-st=listen] .vwave i,#voice[data-st=speak] .vwave i{opacity:1;height:calc(6px + var(--lvl)*var(--f)*38px)}
-#voice[data-st=think] .vwave i{opacity:.8;animation:wv 1s ease-in-out infinite}
-.vwave i:nth-child(1){--f:.45;animation-delay:0s}.vwave i:nth-child(2){--f:.7;animation-delay:.1s}.vwave i:nth-child(3){--f:.9;animation-delay:.2s}.vwave i:nth-child(4){--f:1;animation-delay:.3s}.vwave i:nth-child(5){--f:.85;animation-delay:.4s}.vwave i:nth-child(6){--f:.65;animation-delay:.5s}.vwave i:nth-child(7){--f:.4;animation-delay:.6s}
-@keyframes wv{50%{height:22px}}
-.vbtn{width:68px;height:68px;border-radius:34px;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#0A84FF,#5E5CE6 55%,#BF5AF2);box-shadow:0 6px 20px rgba(94,92,230,.35);transition:transform .15s,background .3s}
-.vbtn:active{transform:scale(.92)}
-.vbtn .vi{display:none}.vbtn svg{width:28px;height:28px}
-#voice[data-st=idle] .vmic{display:flex}
-#voice[data-st=listen] .vstop,#voice[data-st=speak] .vstop{display:flex}
-#voice[data-st=listen] .vbtn{background:#FF3B30;box-shadow:0 6px 20px rgba(255,59,48,.35)}
-#voice[data-st=think] .vspin{display:block;width:26px;height:26px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .8s linear infinite}
-.vst{font-size:15px;color:var(--sub);min-height:20px}
-/* Leuchten am Rand wie bei Apple */
-.vglow{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .5s;z-index:1}
-#voice[data-st=listen] .vglow,#voice[data-st=speak] .vglow,#voice[data-st=think] .vglow{opacity:1}
-#voice[data-st=think] .vglow{opacity:.55}
-.vglow i{position:absolute;inset:0;border-radius:44px;padding:calc(2.5px + var(--lvl)*2.5px);background:conic-gradient(from var(--ga,0deg),#0A84FF,#BF5AF2,#FF375F,#FF9F0A,#30D158,#64D2FF,#0A84FF);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:glowSpin 4s linear infinite}
-.vglow i:nth-child(2){padding:calc(6px + var(--lvl)*12px);filter:blur(calc(8px + var(--lvl)*10px));opacity:.75}
-@property --ga{syntax:'<angle>';inherits:false;initial-value:0deg}
-@keyframes glowSpin{to{--ga:360deg}}
-.vbottom,.vtxt,.vtop{position:relative;z-index:2}
+.sheet.tall .sbody{flex:1}
 .plist{display:flex;flex-direction:column;gap:12px;margin:16px 16px 0}
 .pcard{background:var(--card);border-radius:16px;padding:14px 16px;text-align:left;width:100%;display:block}
 .pcard:active{opacity:.7}
@@ -369,25 +304,25 @@ html.dark #voice{background:#000}
 .pdate{position:relative;flex:none;height:32px;min-width:32px;padding:0 8px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--blue);font-size:13px;font-weight:500;background:var(--fill2)}
 .pdate svg{width:18px;height:18px}.pdate.on{background:var(--tint)}
 .paddb{width:32px;height:32px;border-radius:16px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}.paddb svg{width:18px;height:18px}
+.oamt{font-size:17px;font-weight:600;flex:none;font-variant-numeric:tabular-nums}
+.olab{font-size:13px;color:var(--sub);flex:none}
+.ocopy{width:44px;height:44px;margin:-8px -10px -8px 0;border-radius:22px;color:var(--blue);display:flex;align-items:center;justify-content:center;flex:none}.ocopy svg{width:20px;height:20px}.ocopy:active{background:var(--fill)}
+.onr{white-space:normal!important;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+.qchip.pl{padding:0 14px}
+.seg5 .segc button{font-size:13px;letter-spacing:-.02em}
 .note{font-size:15px;line-height:1.4;white-space:pre-wrap;-webkit-user-select:text;user-select:text}
 </style>
 
 <nav class="tabbar" id="tabbar">
   <button data-tab="heute" class="on"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 14 4.5l9.5 8"/><path d="M7 10.5V23h14V10.5"/><path d="M12 23v-6h4v6"/></svg>Heute</button>
   <button data-tab="kalender"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="20" height="18" rx="3.5"/><path d="M4 11h20M9.5 3.5v4M18.5 3.5v4"/><circle cx="10" cy="16" r=".6" fill="currentColor"/><circle cx="14" cy="16" r=".6" fill="currentColor"/><circle cx="18" cy="16" r=".6" fill="currentColor"/><circle cx="10" cy="19.5" r=".6" fill="currentColor"/><circle cx="14" cy="19.5" r=".6" fill="currentColor"/></svg>Kalender</button>
-  <button class="orbtab" id="orbTab" aria-label="KI-Assistent – sprechen"><span class="aitab"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c.4 3.9 1.7 6 5.6 7.2l1.9.5-1.9.5c-3.9 1.2-5.2 3.3-5.6 7.2-.4-3.9-1.7-6-5.6-7.2l-1.9-.5 1.9-.5c3.9-1.2 5.2-3.3 5.6-7.2zM19 15.5c.2 1.6.8 2.4 2.4 2.8-1.6.4-2.2 1.2-2.4 2.8-.2-1.6-.8-2.4-2.4-2.8 1.6-.4 2.2-1.2 2.4-2.8z"/></svg></span>KI</button>
   <button data-tab="geld"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="20" height="16" rx="3.5"/><path d="M4 11h20M9 16h4"/></svg>Geld</button>
+  <button data-tab="pakete"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4 23.5 8.8v10.4L14 24l-9.5-4.8V8.8z"/><path d="M4.8 9 14 13.7 23.2 9M14 13.7V24M9.3 6.5l9.2 4.7"/></svg>Pakete</button>
   <button data-tab="projekte"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5a2.5 2.5 0 0 1 2.5-2.5h4.5l2.5 2.5h8a2.5 2.5 0 0 1 2.5 2.5v9.5a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 4 20.5z"/><path d="M10 15.5l2.6 2.5 5.4-5"/></svg>Projekte</button>
   <button data-tab="einstellungen"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="14" r="3.4"/><path d="M14 3.5v2.6M14 21.9v2.6M24.5 14h-2.6M6.1 14H3.5M21.4 6.6l-1.8 1.8M8.4 19.6l-1.8 1.8M21.4 21.4l-1.8-1.8M8.4 8.4L6.6 6.6"/></svg>Mehr</button>
 </nav>
 <div id="sheet"><div class="sheet-bd"></div><div class="sheet"><div class="grab"></div><div class="shead"><button id="shL">Abbrechen</button><div class="tt" id="shT"></div><button class="r" id="shR"></button></div><div class="sbody" id="shB"></div></div></div>
 <div id="toast"></div>
-<div id="voice" data-st="idle" aria-live="polite">
-  <div class="vglow"><i></i><i></i></div>
-  <div class="vtop"><button id="vX" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><button id="vK" aria-label="Zum Text-Chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M8 14h8"/></svg></button></div>
-  <div class="vtxt" id="vTxt"></div>
-  <div class="vbottom"><div class="vwave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="vst" id="vSt">Tippe auf das Mikrofon und sprich</div><button class="vbtn" id="vOrb" aria-label="Sprechen"><span class="vi vmic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span><span class="vi vstop"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2.5"/></svg></span><span class="vi vspin"></span></button></div>
-</div>
 
 <script>
 {
@@ -420,6 +355,7 @@ const IC = {
   inc: SV('<path d="M12 5v14M5 12h14"/>'),
   cost: SV('<path d="M9 7h11M9 12h11M9 17h11"/><circle cx="4.5" cy="7" r=".9" fill="currentColor"/><circle cx="4.5" cy="12" r=".9" fill="currentColor"/><circle cx="4.5" cy="17" r=".9" fill="currentColor"/>'),
   proj: SV('<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>'),
+  pkg: SV('<path d="M12 3.2 20 7.3v9.4l-8 4.1-8-4.1V7.3z"/><path d="M4.2 7.4 12 11.5l7.8-4.1M12 11.5v9.2M8 5.3l8 4.2"/>'),
   debt: SV('<path d="M4 8h14M15 4.5 18.5 8 15 11.5"/><path d="M20 16H6M9 12.5 5.5 16 9 19.5"/>'),
   down: SV('<path d="M12 4v13M6.5 11.5 12 17l5.5-5.5"/><path d="M5 20.5h14"/>')
 };
@@ -448,6 +384,7 @@ function rel(d){ const n=diffDays(today(),d); if(n===0) return 'heute'; if(n===1
 function sampleData(){
   const t=today(), cur=ymOf(t), y=t.getFullYear();
   const C=(name,amount,cat,day,mode,interval=1,start=y+'-01',account='Girokonto')=>({id:uid(),name,amount,cat,day,mode,interval,start,end:'',account,note:''});
+  const O=o=>Object.assign({id:uid(),shop:'',item:'',amount:null,status:'way',nr:'',track:'',carrier:'',ordered:'',eta:'',arrivedAt:'',retBy:'',sentAt:'',refAt:'',refund:null,rtrack:'',rcarrier:'',note:''},o);
   const fri=addDays(t,((5-t.getDay())+7)%7-7);
   const pays={}, ci=ymIdx(cur);
   const out={v:2,sample:true,pays,incPays:{},
@@ -475,19 +412,36 @@ function sampleData(){
       {id:uid(),name:'Wohnung ausmalen',desc:'Wohnzimmer und Flur',status:'planned',color:'#FF9500',due:'',note:'',created:ymdOf(t),tasks:[{id:uid(),t:'Farbe aussuchen',done:false,due:''},{id:uid(),t:'Malerzeug kaufen',done:false,due:''}]},
       {id:uid(),name:'Steuerausgleich',desc:'',status:'done',color:'#34C759',due:'',note:'',created:ymdOf(addDays(t,-40)),tasks:[{id:uid(),t:'Belege sammeln',done:true,due:''},{id:uid(),t:'Antrag abschicken',done:true,due:''}]}
     ],
+    orders:[
+      O({shop:'Amazon',item:'Kopfhörer',amount:89.9,status:'way',nr:'302-1234567-7654321',track:'00340434161094000001',carrier:'dhl',ordered:ymdOf(addDays(t,-2)),eta:ymdOf(addDays(t,1))}),
+      O({shop:'IKEA',item:'Regal',amount:59.99,status:'way',nr:'1023456789',ordered:ymdOf(addDays(t,-4)),eta:ymdOf(addDays(t,6))}),
+      O({shop:'MediaMarkt',item:'Ladegerät',amount:24.99,status:'here',nr:'MM-558201',ordered:ymdOf(addDays(t,-9)),arrivedAt:ymdOf(addDays(t,-5)),retBy:ymdOf(addDays(t,9))}),
+      O({shop:'Zalando',item:'Winterjacke',amount:129.95,status:'toreturn',nr:'10203040506070',ordered:ymdOf(addDays(t,-12)),arrivedAt:ymdOf(addDays(t,-8)),retBy:ymdOf(addDays(t,3))}),
+      O({shop:'About You',item:'Schuhe',amount:79.9,status:'returned',nr:'AY-778812',rtrack:'1000000000000000000001',rcarrier:'post',ordered:ymdOf(addDays(t,-20)),arrivedAt:ymdOf(addDays(t,-16)),sentAt:ymdOf(addDays(t,-6))}),
+      O({shop:'H&M',item:'Pullover',amount:34.99,status:'refunded',nr:'HM-90021',ordered:ymdOf(addDays(t,-35)),arrivedAt:ymdOf(addDays(t,-31)),sentAt:ymdOf(addDays(t,-25)),refAt:ymdOf(addDays(t,-15))})
+    ],
     debts:[
       {id:uid(),dir:'owed',person:'Markus',title:'Konzertkarte',amount:65,date:ymdOf(addDays(t,-12)),due:ymdOf(addDays(t,3)),note:'',payments:[],done:false},
       {id:uid(),dir:'owe',person:'Sandra',title:'Umzug geliehen',amount:300,date:ymdOf(addDays(t,-40)),due:'',note:'',payments:[{id:uid(),date:ymdOf(addDays(t,-10)),amount:100}],done:false}
     ],
-    settings:{autoPaid:true,theme:'auto',notif:false,payRemind:'1',remindTime:'09:00',debtRemind:true,home:{n:6,u:'w',ev:true,pay:true,inc:true,debt:true,task:true},ai:{model:'e2b',accel:'auto',speak:false,place:'Wien'}}};
+    settings:{autoPaid:true,theme:'auto',notif:false,payRemind:'1',remindTime:'09:00',debtRemind:true,pkgRemind:true,home:{n:6,u:'w',ev:true,pay:true,inc:true,debt:true,task:true,pkg:true}}};
   out.costs.forEach(c=>{ for(let k=ymIdx(c.start);k<ci;k++){ const ym=idxYm(k); if(occursIn(c,ym)) pays[c.id+'|'+ym]={s:'paid',d:ym+'-'+pad(Math.min(c.day,28))}; } });
+  SKEYS.forEach(k=>out[k].forEach(x=>x.smp=1));
   return out;
 }
+const SKEYS=['costs','incomes','events','projects','orders','debts'];
+function dropSample(){
+  const own=SKEYS.some(k=>S[k].some(x=>x.smp));
+  SKEYS.forEach(k=>{ S[k]=own?S[k].filter(x=>!x.smp):[]; });
+  const ids=S.costs.concat(S.incomes).map(x=>x.id), keep=o=>Object.fromEntries(Object.entries(o).filter(([k])=>ids.includes(k.split('|')[0])));
+  S.pays=keep(S.pays); S.incPays=keep(S.incPays); S.sample=false;
+}
+const OSTATES=['way','here','toreturn','returned','refunded'];
 function migrate(d){
-  d.pays=d.pays||{}; d.incPays=d.incPays||{}; d.projects=Array.isArray(d.projects)?d.projects:[]; d.costs=d.costs||[]; d.events=d.events||[]; d.debts=d.debts||[];
-  d.settings=Object.assign({autoPaid:true,theme:'auto',notif:false,payRemind:'1',remindTime:'09:00',debtRemind:true}, d.settings||{});
-  d.settings.ai=Object.assign({model:'e2b',accel:'auto',speak:false,place:'Wien'}, d.settings.ai||{});
-  d.settings.home=Object.assign({n:6,u:'w',ev:true,pay:true,inc:true,debt:true,task:true}, d.settings.home||{});
+  d.pays=d.pays||{}; d.incPays=d.incPays||{}; d.projects=Array.isArray(d.projects)?d.projects:[]; d.orders=Array.isArray(d.orders)?d.orders.filter(o=>o&&OSTATES.includes(o.status)):[]; d.costs=d.costs||[]; d.events=d.events||[]; d.debts=d.debts||[];
+  d.settings=Object.assign({autoPaid:true,theme:'auto',notif:false,payRemind:'1',remindTime:'09:00',debtRemind:true,pkgRemind:true}, d.settings||{});
+  delete d.settings.ai;
+  d.settings.home=Object.assign({n:6,u:'w',ev:true,pay:true,inc:true,debt:true,task:true,pkg:true}, d.settings.home||{});
   if(d.settings.home.range!=null){ const m={7:[1,'w'],14:[2,'w'],21:[3,'w'],42:[6,'w'],31:[1,'m'],61:[2,'m'],92:[3,'m'],183:[6,'m'],366:[1,'y'],731:[2,'y'],1096:[3,'y']}[d.settings.home.range]||[6,'w']; d.settings.home.n=m[0]; d.settings.home.u=m[1]; delete d.settings.home.range; }
   if(!Array.isArray(d.incomes)){
     d.incomes=[];
@@ -641,6 +595,15 @@ function buildReminders(){
     const i=dInfo(d); if(i.done||!i.due) return;
     push('d|'+d.id+'|'+d.due, at(i.due,hh,mm), d.title||'Schulden', d.dir==='owe'?'Du schuldest '+d.person+' noch '+eur(i.rest)+' – heute fällig':d.person+' schuldet dir noch '+eur(i.rest)+' – heute fällig');
   });
+  if(S.settings.pkgRemind) S.orders.forEach(o=>{
+    const i=oInfo(o), T=oTitle(o);
+    if(o.status==='way'&&i.date) push('k|'+o.id+'|'+o.eta, at(i.date,hh,mm), T, 'Dein Paket sollte heute ankommen');
+    if(o.status==='toreturn'&&i.date){
+      push('r1|'+o.id+'|'+o.retBy, at(addDays(i.date,-1),hh,mm), T, 'Morgen läuft die Rückgabefrist ab');
+      push('r0|'+o.id+'|'+o.retBy, at(i.date,hh,mm), T, 'Heute ist der letzte Tag zum Zurückschicken');
+    }
+    if(o.status==='returned'&&o.sentAt) push('g|'+o.id+'|'+o.sentAt, at(addDays(parseYmd(o.sentAt),14),hh,mm), T, (o.amount?eur(o.amount)+' noch':'Geld noch')+' nicht zurückbekommen? Vor 14 Tagen abgeschickt.');
+  });
   return out.sort((a,b)=>a.at-b.at).slice(0,400);
 }
 function scheduleSoon(){
@@ -650,9 +613,9 @@ function scheduleSoon(){
 }
 
 /* ================= UI-Zustand & Theme ================= */
-const UI = {tab:'heute', ym:ymOf(today()), sel:today().getDate(), geld:'monat', dseg:'open', pseg:'active'};
+const UI = {tab:'heute', ym:ymOf(today()), sel:today().getDate(), geld:'monat', dseg:'open', pseg:'active', oseg:'way'};
 try{ const h=window.claude?.hot?.data; if(h&&h.tab) Object.assign(UI,h); }catch(e){}
-try{ window.claude?.hot?.snapshot?.(()=>({tab:UI.tab,ym:UI.ym,sel:UI.sel,geld:UI.geld,dseg:UI.dseg})); }catch(e){}
+try{ window.claude?.hot?.snapshot?.(()=>({tab:UI.tab,ym:UI.ym,sel:UI.sel,geld:UI.geld,dseg:UI.dseg,pseg:UI.pseg,oseg:UI.oseg})); }catch(e){}
 const app=document.getElementById('app');
 let sysDark=null;
 function applyTheme(){
@@ -722,7 +685,7 @@ let mlCache=null;
 function dayItems(d, filt){
   const H=filt?S.settings.home:{ev:1,pay:1,inc:1,debt:1}, ym=ymOf(d);
   let ml; if(mlCache){ ml=mlCache[ym]||(mlCache[ym]=monthList(ym)); } else ml=monthList(ym);
-  return {E:H.ev?evOccs(d,d):[], P:H.pay?ml.filter(o=>o.day===d.getDate()):[], I:H.inc?incOccs(d,d):[], D:H.debt?S.debts.filter(x=>{ const i=dInfo(x); return !i.done&&i.due&&diffDays(i.due,d)===0; }):[], T:H.task!==false?taskOccs(d):[]};
+  return {E:H.ev?evOccs(d,d):[], P:H.pay?ml.filter(o=>o.day===d.getDate()):[], I:H.inc?incOccs(d,d):[], D:H.debt?S.debts.filter(x=>{ const i=dInfo(x); return !i.done&&i.due&&diffDays(i.due,d)===0; }):[], T:H.task!==false?taskOccs(d):[], K:H.pkg!==false?orderOn(d):[]};
 }
 function dayLabel(n,d){
   if(n===0) return 'Heute'; if(n===1) return 'Morgen'; if(n===2) return 'Übermorgen';
@@ -732,18 +695,18 @@ function dayLabel(n,d){
 }
 function farRel(n){ const m=Math.round(n/30.44); if(m<12) return 'in '+(m<=1?'einem Monat':m+' Monaten'); const y=Math.floor(m/12), r=m%12; return 'in '+(y===1?'einem Jahr':y+' Jahren')+(r?' und '+(r===1?'einem Monat':r+' Monaten'):''); }
 function dayBody(x){
-  return x.E.map(o=>evRow(o,false)).join('')+(x.T||[]).map(taskRow).join('')+x.P.map(o=>occRow(o,false)).join('')+x.I.map(o=>incRow(o,false)).join('')+x.D.map(debtRow).join('');
+  return x.E.map(o=>evRow(o,false)).join('')+(x.T||[]).map(taskRow).join('')+x.K.map(orderRow).join('')+x.P.map(o=>occRow(o,false)).join('')+x.I.map(o=>incRow(o,false)).join('')+x.D.map(debtRow).join('');
 }
-const dayCount = x => x.E.length+x.P.length+x.I.length+x.D.length+(x.T||[]).length;
+const dayCount = x => x.E.length+x.P.length+x.I.length+x.D.length+(x.T||[]).length+x.K.length;
 function vHeute(){
   const t=today(), H=S.settings.home, DAYS=rangeDays()+1; mlCache={};
   let h=nav('Heute','all')+'<div class="lt">Heute</div><div class="lsub">'+dateStr(t,true)+'</div>';
   if(S.sample) h+='<div class="sample"><span>Das sind Beispieldaten zum Ausprobieren.</span><button data-act="clearsample">Entfernen</button></div>';
-  const over=H.pay?payWindow().filter(o=>o.st==='over'):[], od=H.debt?S.debts.filter(d=>dInfo(d).over):[], ot=H.task!==false?overdueTasks():[];
-  if(over.length||od.length||ot.length) h+='<div class="dsec"><div class="dh red"><b>Überfällig</b><span>'+(over.length?eur(over.reduce((s,o)=>s+o.amount,0)):'')+'</span></div><div class="card dl">'+ot.map(taskRow).join('')+over.map(o=>occRow(o)).join('')+od.map(debtRow).join('')+'</div></div>';
+  const over=H.pay?payWindow().filter(o=>o.st==='over'):[], od=H.debt?S.debts.filter(d=>dInfo(d).over):[], ot=H.task!==false?overdueTasks():[], ok=H.pkg!==false?overdueOrders():[];
+  if(over.length||od.length||ot.length||ok.length) h+='<div class="dsec"><div class="dh red"><b>Überfällig</b><span>'+(over.length?eur(over.reduce((s,o)=>s+o.amount,0)):'')+'</span></div><div class="card dl">'+ot.map(taskRow).join('')+ok.map(orderRow).join('')+over.map(o=>occRow(o)).join('')+od.map(debtRow).join('')+'</div></div>';
   // Heute: ohne Kopfzeile, steht einfach da
   const x0=dayItems(t,true);
-  h+='<div class="dsec" style="margin-top:'+(over.length||od.length||ot.length||S.sample?'26px':'16px')+'"><div class="card dl">'+(dayCount(x0)?dayBody(x0):emptyRow('Heute steht nichts an'))+'</div></div>';
+  h+='<div class="dsec" style="margin-top:'+(over.length||od.length||ot.length||ok.length||S.sample?'26px':'16px')+'"><div class="card dl">'+(dayCount(x0)?dayBody(x0):emptyRow('Heute steht nichts an'))+'</div></div>';
   let shown=0;
   for(let n=1;n<DAYS;n++){
     const d=addDays(t,n), x=dayItems(d,true), c=dayCount(x);
@@ -770,6 +733,8 @@ function vKalender(){
   P.forEach(o=>put(o.day,o.done?'var(--ter)':o.st==='over'?'var(--red)':'var(--orange)'));
   I.forEach(o=>put(o.d.getDate(),'var(--green)'));
   D.forEach(d=>put(dInfo(d).due.getDate(),'#AF52DE'));
+  const K=S.orders.filter(o=>{ const x=oInfo(o).date; return x&&x>=a&&x<=b; });
+  K.forEach(o=>put(oInfo(o).date.getDate(),OCOL));
   let h=nav(ymTitle(UI.ym),'ev')+monthHead(ymTitle(UI.ym));
   h+='<div class="cal"><div class="wd"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div><div class="gr">';
   for(let i=0;i<first;i++) h+='<div class="d x"></div>';
@@ -778,12 +743,12 @@ function vKalender(){
     h+='<button class="d'+(wd>4?' we':'')+(isCur&&d===t.getDate()?' td':'')+(d===UI.sel?' sel':'')+'" data-act="selday" data-d="'+d+'" aria-label="'+d+'. '+MON[m-1]+(cs.length?', '+cs.length+' Einträge':'')+'"><span class="n">'+d+'</span><span class="ds">'+cs.slice(0,4).map(c=>'<i style="background:'+c+'"></i>').join('')+'</span></button>';
   }
   h+='</div></div>';
-  h+='<div class="legend" style="padding:0 20px;margin-top:12px"><span><i style="background:var(--blue)"></i>Termin</span><span><i style="background:var(--orange)"></i>Zahlung</span><span><i style="background:var(--green)"></i>Einnahme</span><span><i style="background:#AF52DE"></i>Schulden</span></div>';
+  h+='<div class="legend" style="padding:0 20px;margin-top:12px"><span><i style="background:var(--blue)"></i>Termin</span><span><i style="background:var(--orange)"></i>Zahlung</span><span><i style="background:var(--green)"></i>Einnahme</span><span><i style="background:#AF52DE"></i>Schulden</span><span><i style="background:'+OCOL+'"></i>Paket</span></div>';
   const sd=new Date(y,m-1,UI.sel);
-  const dE=E.filter(o=>o.d.getDate()===UI.sel), dP=P.filter(o=>o.day===UI.sel), dI=I.filter(o=>o.d.getDate()===UI.sel), dD=D.filter(d=>dInfo(d).due.getDate()===UI.sel);
-  const any=dE.length+dP.length+dI.length+dD.length;
+  const dE=E.filter(o=>o.d.getDate()===UI.sel), dP=P.filter(o=>o.day===UI.sel), dI=I.filter(o=>o.d.getDate()===UI.sel), dD=D.filter(d=>dInfo(d).due.getDate()===UI.sel), dK=K.filter(o=>oInfo(o).date.getDate()===UI.sel);
+  const any=dE.length+dP.length+dI.length+dD.length+dK.length;
   h+='<div class="sec"><div class="sh"><span>'+dateStr(sd,true)+'</span><button class="link" data-act="new" data-w="ev">+ Termin</button></div><div class="card">'+
-    (any? dE.map(o=>evRow(o,false)).join('')+dP.map(o=>occRow(o,false)).join('')+dI.map(o=>incRow(o,false)).join('')+dD.map(debtRow).join('') : emptyRow('Nichts geplant'))+'</div></div>';
+    (any? dE.map(o=>evRow(o,false)).join('')+dK.map(orderRow).join('')+dP.map(o=>occRow(o,false)).join('')+dI.map(o=>incRow(o,false)).join('')+dD.map(debtRow).join('') : emptyRow('Nichts geplant'))+'</div></div>';
   const up=evOccs(addDays(t,1),addDays(t,120)).filter(o=>!(o.d.getFullYear()===y&&o.d.getMonth()===m-1&&o.d.getDate()===UI.sel)).slice(0,6);
   if(up.length) h+=sec('Demnächst', up.map(o=>evRow(o)).join(''));
   return h;
@@ -945,7 +910,7 @@ function projDetail(id){
     const T=(p.tasks||[]).slice().sort((a,c)=>(a.done-c.done)||((a.due||'9999').localeCompare(c.due||'9999')));
     b+=T.map(t=>{ const d=t.due?parseYmd(t.due):null, over=d&&!t.done&&diffDays(today(),d)<0;
       return '<div class="row'+(t.done?' done':'')+'"><button class="ck'+(t.done?' paid':'')+'" data-tk="'+t.id+'" aria-label="Abhaken">'+ICK+'</button><div class="main"><div class="t" style="white-space:normal">'+esc(t.t)+'</div>'+(d?'<div class="s'+(over?' red':'')+'">'+(t.done?dateStr(d):rel(d).replace(/^am /,'')+' · '+dateStr(d))+'</div>':'')+'</div><button class="xbtn" data-tx="'+t.id+'" aria-label="Aufgabe löschen">✕</button></div>'; }).join('');
-    b+='<div class="row padd"><span class="ck" style="opacity:.5"></span><input id="tN" class="inp" placeholder="Neue Aufgabe …" maxlength="120" enterkeyhint="done"><label class="pdate'+(pNewDue?' on':'')+'" aria-label="Datum">'+(pNewDue?esc(dateStr(parseYmd(pNewDue))):IC.ev)+'<input type="date" class="dpick" id="tD" value="'+esc(pNewDue)+'"></label><button class="paddb" id="tA" aria-label="Hinzufügen">'+SEND.replace('M12 19V5M6 11l6-6 6 6','M12 5v14M5 12h14')+'</button></div>';
+    b+='<div class="row padd"><span class="ck" style="opacity:.5"></span><input id="tN" class="inp" placeholder="Neue Aufgabe …" maxlength="120" enterkeyhint="done"><label class="pdate'+(pNewDue?' on':'')+'" aria-label="Datum">'+(pNewDue?esc(dateStr(parseYmd(pNewDue))):IC.ev)+'<input type="date" class="dpick" id="tD" value="'+esc(pNewDue)+'"></label><button class="paddb" id="tA" aria-label="Hinzufügen">'+IC.inc+'</button></div>';
     b+='</div>'+(T.length?'':'<div class="sf">Lege Schritte an, die du abhaken kannst. Aufgaben mit Datum erscheinen auch auf der Startseite.</div>')+'</div>';
     b+=sec('Notizen','<textarea id="pNo" class="ta" placeholder="Ideen, Links, Kontakte …" maxlength="3000">'+esc(p.note||'')+'</textarea>');
     b+='<div class="sec"><div class="sh"><span>Status</span></div><div class="segwrap">'+segHTML('pst',PSTAT,p.status)+'</div></div>';
@@ -977,6 +942,169 @@ function taskRow(o){
 }
 function overdueTasks(){ const t=today(), out=[]; S.projects.forEach(p=>{ if(p.status==='done') return; (p.tasks||[]).forEach(x=>{ if(!x.done&&x.due&&diffDays(t,parseYmd(x.due))<0) out.push({p,t:x}); }); }); return out; }
 
+/* ================= Bestellungen & Rücksendungen ================= */
+const OCOL='#A2845E';
+const OST={ // Stand -> Reiter, Name, Farbe der Pille
+  way:{seg:'way',n:'Unterwegs',c:'b'}, here:{seg:'here',n:'Angekommen',c:'g'},
+  toreturn:{seg:'back',n:'Zurückschicken',c:'o'}, returned:{seg:'back',n:'Zurückgesendet',c:'b'}, refunded:{seg:'back',n:'Geld zurück',c:'g'}
+};
+const OSEG=[{v:'way',n:'Unterwegs'},{v:'here',n:'Angekommen'},{v:'back',n:'Retouren'}];
+const CARR=[
+  {v:'post',n:'Post',u:'https://www.post.at/sv/sendungsdetails?snr='},
+  {v:'dhl',n:'DHL',u:'https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?lang=de&piececode='},
+  {v:'dpd',n:'DPD'},{v:'gls',n:'GLS'},{v:'hermes',n:'Hermes'},
+  {v:'ups',n:'UPS',u:'https://www.ups.com/track?tracknum='},
+  {v:'amazon',n:'Amazon'},{v:'other',n:'Andere'}
+];
+const carrName = v => { const c=CARR.find(x=>x.v===v); return c&&v!=='other'?c.n:''; };
+function trackUrl(nr,carrier){ nr=String(nr||'').replace(/\s/g,''); if(!nr) return ''; const c=CARR.find(x=>x.v===carrier); return (c&&c.u?c.u:'https://t.17track.net/de#nums=')+encodeURIComponent(nr); }
+const oTitle = o => o.shop+(o.item?' – '+o.item:'');
+/* Welches Datum zählt gerade? */
+function oInfo(o){
+  const t=today(), D=s=>s?parseYmd(s):null;
+  const date = o.status==='way'?D(o.eta):o.status==='toreturn'?D(o.retBy):null;
+  const wait = o.status==='returned'&&o.sentAt?diffDays(D(o.sentAt),t):0;
+  return {date, over:!!date&&diffDays(t,date)<0, wait, slow:wait>14, isBack:OST[o.status].seg==='back', refund:o.refund!=null?o.refund:(o.amount||0)};
+}
+function oWhen(o){
+  const i=oInfo(o), f=s=>dateStr(parseYmd(s));
+  if(o.status==='way') return o.eta?(i.over?'<span class="red">Verspätet – sollte '+rel(i.date)+' kommen</span>':'Kommt '+rel(i.date)):'Noch kein Lieferdatum';
+  if(o.status==='here'){ const n=o.retBy?diffDays(today(),parseYmd(o.retBy)):-1; return (o.arrivedAt?'Angekommen '+f(o.arrivedAt):'Angekommen')+(n>=0?'<span class="dot"></span>Rückgabe bis '+f(o.retBy):''); }
+  if(o.status==='toreturn') return o.retBy?(i.over?'<span class="red">Frist abgelaufen '+rel(i.date)+'</span>':'Abschicken bis '+f(o.retBy)+' ('+rel(i.date)+')'):'Noch abzuschicken';
+  if(o.status==='returned') return '<span class="'+(i.slow?'orange':'')+'">'+(i.wait>0?'Seit '+i.wait+(i.wait===1?' Tag':' Tagen')+' unterwegs zurück':'Heute abgeschickt')+' – Geld noch offen</span>';
+  return '<span class="green">'+(o.amount||o.refund?eur(i.refund)+' zurückbekommen':'Erledigt')+(o.refAt?' am '+f(o.refAt):'')+'</span>';
+}
+const oIcon = '<span class="cicon" style="background:'+OCOL+'">'+IC.pkg+'</span>';
+const COPYI = SV('<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 5.5A2 2 0 0 0 13.5 4H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 1.5 1.9"/>');
+function orderCard(o){
+  const back=OST[o.status].seg==='back', nr=back&&o.rtrack?o.rtrack:(o.track||o.nr), lab=back&&o.rtrack?'Retoure':(o.track?(carrName(o.carrier)||'Sendung'):'Bestellnr.');
+  return '<div class="pcard" role="button" tabindex="0" data-act="order" data-id="'+o.id+'">'+
+    '<div class="ptop">'+pIcon({name:o.shop,color:AVC[hash(String(o.shop).toLowerCase())%AVC.length]})+'<div class="main"><div class="t">'+esc(o.shop)+'</div>'+(o.item?'<div class="s">'+esc(o.item)+'</div>':'')+'</div>'+(o.amount?'<div class="oamt'+(o.status==='refunded'?' green':'')+'">'+eur(o.status==='refunded'?oInfo(o).refund:o.amount)+'</div>':'')+CHEV+'</div>'+
+    '<div class="pmeta">'+oWhen(o)+'</div>'+
+    (nr?'<div class="pnext"><span class="olab">'+esc(lab)+'</span><span class="pn num">'+esc(nr)+'</span><button class="ocopy" data-act="copynr" data-nr="'+esc(nr)+'" aria-label="Nummer kopieren">'+COPYI+'</button></div>':'')+
+  '</div>';
+}
+function orderRow(o){
+  const i=oInfo(o);
+  return '<button class="row ind tap" data-act="order" data-id="'+o.id+'">'+oIcon+'<div class="main"><div class="t">'+esc(oTitle(o))+'</div><div class="s'+(i.over?' red':'')+'">'+(o.status==='way'?(i.over?'Paket verspätet':'Paket soll ankommen'):(i.over?'Rückgabefrist abgelaufen':'Spätestens zurückschicken'))+'</div></div>'+(o.amount?'<div class="right"><div class="t">'+eur(o.amount)+'</div>'+(i.over?'<div class="s red">'+rel(i.date)+'</div>':'')+'</div>':'')+CHEV+'</button>';
+}
+const orderOn = d => S.orders.filter(o=>{ const x=oInfo(o).date; return x&&diffDays(x,d)===0; });
+const overdueOrders = () => S.orders.filter(o=>oInfo(o).over);
+function vPakete(){
+  const by=s=>S.orders.filter(o=>o.status===s), n=s=>S.orders.filter(o=>OST[o.status].seg===s&&o.status!=='refunded').length;
+  let h=nav('Bestellungen','order')+'<div class="lt">Bestellungen</div>';
+  if(!S.orders.length) return h+'<div class="empty"><b>Noch keine Bestellungen</b>Trag ein, was unterwegs ist und was du zurückschickst. So hast du jede Nummer parat und weißt, welches Geld noch fehlt.</div><div class="btnrow"><button class="btn primary" data-act="new" data-w="order">Bestellung eintragen</button></div>';
+  h+='<div class="segtop"><div class="segc">'+OSEG.map(s=>'<button data-act="oseg" data-v="'+s.v+'" class="'+(UI.oseg===s.v?'on':'')+'">'+s.n+(n(s.v)&&s.v!=='here'?' '+n(s.v):'')+'</button>').join('')+'</div></div>';
+  const grp=(t,L,r)=>L.length?'<div class="sec"><div class="sh"><span>'+t+'</span>'+(r?'<span class="r">'+r+'</span>':'')+'</div></div><div class="plist" style="margin-top:0">'+L.map(orderCard).join('')+'</div>':'';
+  const asc=k=>(a,b)=>(a[k]||'9999').localeCompare(b[k]||'9999'), desc=k=>(a,b)=>(b[k]||'').localeCompare(a[k]||'');
+  const none=(b,t)=>'<div class="empty" style="padding-top:48px"><b>'+b+'</b>'+t+'</div>';
+  if(UI.oseg==='way'){ const L=by('way').sort(asc('eta')); return h+(L.length?'<div class="plist">'+L.map(orderCard).join('')+'</div>':none('Nichts unterwegs','Gerade wartest du auf kein Paket.')); }
+  if(UI.oseg==='here'){ const L=by('here').sort(desc('arrivedAt')); return h+(L.length?'<div class="plist">'+L.map(orderCard).join('')+'</div>':none('Noch nichts angekommen','Hier landen Pakete, die du als angekommen markierst.')); }
+  const A=by('toreturn').sort(asc('retBy')), B=by('returned').sort(asc('sentAt')), C=by('refunded').sort(desc('refAt'));
+  if(!A.length&&!B.length&&!C.length) return h+none('Keine Retouren','Öffne eine Bestellung und tippe auf „Zurückschicken“.');
+  const open=A.concat(B).reduce((s,o)=>s+(o.amount||0),0), got=C.reduce((s,o)=>s+oInfo(o).refund,0);
+  h+='<div class="hero"><div class="l">Geld noch ausständig</div><div class="big">'+eur(open)+'</div><div class="cmp2"><div><span class="l2">Warte auf Geld</span><span class="v">'+B.length+'</span></div><div><span class="l2">Schon zurück</span><span class="v plus">'+eur(got)+'</span></div></div></div>';
+  return h+grp('Noch zurückschicken',A)+grp('Zurückgesendet – Geld offen',B)+grp('Geld zurückbekommen',C);
+}
+/* --- Stand ändern --- */
+function setOrder(o,st){
+  const t=ymdOf(today()); o.status=st;
+  if(st==='here'){ o.arrivedAt=o.arrivedAt||t; if(!o.retBy) o.retBy=ymdOf(addDays(parseYmd(o.arrivedAt),14)); }
+  if(st==='returned') o.sentAt=o.sentAt||t;
+  if(st==='refunded') o.refAt=o.refAt||t;
+  if(st==='way') o.arrivedAt='';
+  if(st==='way'||st==='here'||st==='toreturn') o.sentAt='';
+  if(st!=='refunded'){ o.refAt=''; o.refund=null; }
+  UI.oseg=OST[st].seg; save(); vib();
+}
+function orderDetail(id){
+  const o=S.orders.find(x=>x.id===id); if(!o) return;
+  const i=oInfo(o), row=(l,v)=>v?'<div class="row"><div class="main"><div class="t">'+l+'</div></div><div class="val">'+v+'</div></div>':'', f=s=>s?dateStr(parseYmd(s)):'';
+  const nrRow=(l,nr,sub)=>nr?'<div class="row"><div class="main"><div class="s" style="margin:0">'+l+(sub?' · '+esc(sub):'')+'</div><div class="t num onr">'+esc(nr)+'</div></div><button class="ocopy" data-cp="'+esc(nr)+'" aria-label="'+l+' kopieren">'+COPYI+'</button></div>':'';
+  let b='<div class="shero" style="padding-top:6px">'+pIcon({name:o.shop,color:AVC[hash(String(o.shop).toLowerCase())%AVC.length]},true)+'<div class="sh-t">'+esc(o.shop)+'</div>'+(o.item?'<div class="sh-s">'+esc(o.item)+'</div>':'')+(o.amount?'<div class="sh-a'+(o.status==='refunded'?' plus':'')+'">'+eur(o.status==='refunded'?i.refund:o.amount)+'</div>':'')+
+    '<span class="pill '+(i.over?'r':OST[o.status].c)+'">'+OST[o.status].n+'</span><div class="sh-s" style="margin-top:8px">'+oWhen(o)+'</div></div>';
+  const go=(s,n,c)=>'<div class="btnrow"><button class="btn '+c+'" data-go="'+s+'">'+n+'</button></div>';
+  b+='<div style="margin-top:20px">'+({
+    way:go('here','Ist angekommen','good')+go('toreturn','Geht zurück','plain'),
+    here:go('toreturn','Zurückschicken','primary'),
+    toreturn:go('returned','Habe ich abgeschickt','good')+go('here','Behalte ich doch','plain'),
+    returned:go('refunded','Geld ist zurück','good')+go('toreturn','Doch noch nicht abgeschickt','plain'),
+    refunded:go('returned','Geld ist doch noch offen','plain')
+  })[o.status]+'</div>';
+  const nums=(i.isBack?nrRow('Retouren-Sendungsnummer',o.rtrack,carrName(o.rcarrier)):'')+nrRow('Sendungsnummer',o.track,carrName(o.carrier))+nrRow('Bestellnummer',o.nr);
+  const url=i.isBack?trackUrl(o.rtrack,o.rcarrier):trackUrl(o.track,o.carrier);
+  const missing=i.isBack?!o.rtrack:!o.track;
+  b+='<div class="sec"><div class="sh"><span>Nummern</span></div><div class="card">'+nums+
+    (url?'<a class="row tap" style="text-decoration:none" href="'+esc(url)+'" target="_blank" rel="noopener"><div class="main"><div class="t blue">'+(i.isBack?'Rücksendung verfolgen':'Sendung verfolgen')+'</div></div></a>':'')+
+    (missing?'<button class="row tap" id="oAdd"><div class="main"><div class="t blue">'+(i.isBack?'Retouren-Nummer eintragen':'Sendungsnummer eintragen')+'</div></div></button>':'')+'</div></div>';
+  const rows=row('Bestellt am',f(o.ordered))+(o.status==='way'?row('Kommt voraussichtlich',f(o.eta)):'')+row('Angekommen am',f(o.arrivedAt))+(o.status!=='way'&&o.status!=='refunded'&&o.status!=='returned'?row('Rückgabe bis',f(o.retBy)):'')+row('Zurückgesendet am',f(o.sentAt))+row('Geld erhalten am',f(o.refAt))+(o.status==='refunded'&&o.refund!=null&&o.refund!==o.amount&&o.amount?row('Bezahlt hattest du',eur(o.amount)):'');
+  if(rows) b+=sec('Verlauf',rows);
+  if(o.note) b+=sec('Notiz','<div class="row"><div class="main"><div class="note">'+esc(o.note)+'</div></div></div>');
+  b+='<div class="btnrow" style="margin-top:24px"><button class="btn plain" id="oE">Bearbeiten</button></div>';
+  openSheet({title:'',left:'Schließen',onLeft:()=>{ closeSheet(); render(); },body:b,init:()=>{
+    sh.querySelector('.sheet').classList.add('tall');
+    shB.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>{ const s=x.dataset.go; setOrder(o,s); render(); orderDetail(o.id); toast(({here:'Angekommen',toreturn:'Zum Zurückschicken vorgemerkt',returned:'Zurückgesendet – Geld noch offen',refunded:'Geld ist zurück'})[s]); });
+    shB.querySelectorAll('[data-cp]').forEach(x=>x.onclick=()=>copyNr(x.dataset.cp));
+    document.getElementById('oE').onclick=()=>orderSheet(o.id);
+    const a=document.getElementById('oAdd'); if(a) a.onclick=()=>orderSheet(o.id,null,i.isBack?'oRT':'oT');
+  }});
+}
+async function copyNr(nr){ const ok=await copyText(nr); vib(); toast(ok?'Nummer kopiert':'Kopieren nicht möglich'); }
+function orderSheet(id,pre,focus){
+  const ex=id?S.orders.find(o=>o.id===id):null, t=ymdOf(today());
+  const f=Object.assign({id:uid(),shop:'',item:'',amount:NaN,status:ex||UI.tab!=='pakete'||UI.oseg!=='back'?'way':'toreturn',nr:'',track:'',carrier:'',ordered:t,eta:'',arrivedAt:'',retBy:'',sentAt:'',refAt:'',refund:null,rtrack:'',rcarrier:'',note:''},ex?JSON.parse(JSON.stringify(ex)):pre||{});
+  if(f.amount==null) f.amount=NaN;
+  const old=f.status;
+  const chips=(k,v)=>'<div class="qchips" style="margin-top:10px">'+CARR.map(c=>'<button class="qchip pl'+(v===c.v?' on':'')+'" data-f="'+k+'" data-v="'+c.v+'">'+c.n+'</button>').join('')+'</div>';
+  const inp=(i,p,v,m)=>'<label class="row"><input id="'+i+'" class="inp" autocomplete="off" placeholder="'+p+'" value="'+esc(v)+'" maxlength="'+(m||60)+'"></label>';
+  const nrf=(i,l,v)=>'<label class="row"><div class="main"><div class="s" style="margin:0 0 3px">'+l+'</div><input id="'+i+'" class="inp num" autocomplete="off" autocapitalize="characters" placeholder="Eintragen oder einfügen" value="'+esc(v)+'" maxlength="60"></div></label>';
+  const body=()=>{
+    const back=OST[f.status].seg==='back';
+    let b=amtHTML(f.amount);
+    b+='<div class="sec" style="margin-top:14px"><div class="card">'+inp('oS','Shop oder Absender, z. B. Amazon',f.shop,50)+inp('oI','Was ist drin? (optional)',f.item,80)+'</div></div>';
+    b+='<div class="sec"><div class="sh"><span>Stand</span></div><div class="segwrap">'+segHTML('seg',[OSEG[0],OSEG[1],{v:'back',n:'Retoure'}],OST[f.status].seg)+'</div>'+
+      (back?'<div class="segwrap" style="margin-top:8px">'+segHTML('st',[{v:'toreturn',n:'Noch da'},{v:'returned',n:'Abgeschickt'},{v:'refunded',n:'Geld zurück'}],f.status)+'</div>':'')+'</div>';
+    b+='<div class="sec"><div class="card">'+dateRowHTML('oD1','Bestellt am',f.ordered)+
+      (f.status==='way'?dateRowHTML('oD2','Kommt voraussichtlich',f.eta,'optional'):'')+
+      (f.status==='here'?dateRowHTML('oD3','Angekommen am',f.arrivedAt):'')+
+      (f.status==='here'||f.status==='toreturn'?dateRowHTML('oD4','Rückgabe bis',f.retBy,'Frist laut Shop'):'')+
+      (f.status==='returned'||f.status==='refunded'?dateRowHTML('oD5','Zurückgesendet am',f.sentAt):'')+
+      (f.status==='refunded'?dateRowHTML('oD6','Geld erhalten am',f.refAt)+'<label class="row"><div class="main"><div class="t">Erstattet</div></div><input id="oRf" class="inp r num" inputmode="decimal" placeholder="'+(amtStr(f.amount)||'Betrag')+'" value="'+amtStr(f.refund)+'" style="width:110px"><span class="subc">€</span></label>':'')+'</div></div>';
+    if(back) b+='<div class="sec"><div class="sh"><span>Rücksendung</span></div><div class="card">'+nrf('oRT','Retouren-Sendungsnummer',f.rtrack)+'</div>'+chips('rcar',f.rcarrier)+'</div>';
+    b+='<div class="sec"><div class="sh"><span>Lieferung</span></div><div class="card">'+nrf('oN','Bestellnummer',f.nr)+nrf('oT','Sendungsnummer',f.track)+'</div>'+chips('car',f.carrier)+'</div>';
+    b+=sec('Notiz','<textarea id="oNo" class="ta" placeholder="Abholcode, Paketbox, Ansprechpartner …" maxlength="500">'+esc(f.note)+'</textarea>');
+    if(ex) b+='<div class="btnrow" style="margin-top:24px"><button class="btn danger" data-f="del">Bestellung löschen</button></div>';
+    return b;
+  };
+  const grab=()=>{ const v=i=>{ const e=document.getElementById(i); return e?e.value.trim():null; }; if(v('oS')==null) return; f.amount=getAmt(); f.shop=v('oS'); f.item=v('oI'); f.nr=v('oN'); f.track=v('oT'); f.note=v('oNo'); if(v('oRT')!=null) f.rtrack=v('oRT'); if(v('oRf')!=null){ const r=parseAmt(v('oRf')); f.refund=isNaN(r)?null:r; } };
+  const upd=()=>{ shR.disabled=!f.shop; };
+  const rerender=()=>{ grab(); const st=shB.scrollTop; shB.innerHTML=body(); shB.scrollTop=st; bind(); upd(); };
+  const pick=s=>{ f.status=s; if(s==='here'){ f.arrivedAt=f.arrivedAt||t; f.retBy=f.retBy||ymdOf(addDays(parseYmd(f.arrivedAt),14)); } if(s==='returned'||s==='refunded') f.sentAt=f.sentAt||t; if(s==='refunded') f.refAt=f.refAt||t; };
+  const bind=()=>{
+    bindAmt(()=>{ grab(); upd(); });
+    document.getElementById('oS').addEventListener('input',()=>{ grab(); upd(); });
+    shB.querySelectorAll('[data-f]').forEach(x=>x.onclick=e=>{
+      e.preventDefault(); const a=x.dataset.f, v=x.dataset.v; grab();
+      if(a==='seg'&&v!==OST[f.status].seg) pick(v==='back'?'toreturn':v);
+      if(a==='st') pick(v);
+      if(a==='car') f.carrier=f.carrier===v?'':v;
+      if(a==='rcar') f.rcarrier=f.rcarrier===v?'':v;
+      if(a==='del'){ confirmSheet('Bestellung löschen?','„'+oTitle(f)+'“ wird mit allen Nummern entfernt.','Löschen',()=>{ S.orders=S.orders.filter(o=>o.id!==f.id); save(); toast('Gelöscht'); render(); }); return; }
+      rerender();
+    });
+    [['oD1','ordered'],['oD2','eta'],['oD3','arrivedAt'],['oD4','retBy'],['oD5','sentAt'],['oD6','refAt']].forEach(([i,k])=>{ const el=document.getElementById(i); if(el) el.addEventListener('change',e=>{ f[k]=e.target.value||''; rerender(); }); });
+  };
+  openSheet({title:ex?'Bestellung':'Neue Bestellung',right:ex?'Sichern':'Hinzufügen',onLeft:()=>{ if(ex) orderDetail(ex.id); else closeSheet(); },body:body(),onRight:()=>{
+    grab(); if(!f.shop){ toast('Bitte Shop oder Absender eingeben'); return; }
+    if(isNaN(f.amount)) f.amount=null;
+    const o=ex||f, st=f.status, refund=f.refund;
+    if(ex) Object.assign(ex,f); else S.orders.push(f);
+    if(!ex||st!==old){ setOrder(o,st); if(st==='refunded') o.refund=refund; }
+    save(); toast(ex?'Gespeichert':'Bestellung eingetragen'); render();
+    if(ex) orderDetail(ex.id); else closeSheet();
+  },init:()=>{ sh.querySelector('.sheet').classList.add('tall'); bind(); upd(); if(focus||!ex) setTimeout(()=>{ const a=document.getElementById(focus||'oS'); if(a){ a.focus(); if(focus) a.scrollIntoView({block:'center'}); } },400); }});
+}
+
 /* ================= Bildschirm: Einstellungen ================= */
 function vEinstellungen(){
   const s=S.settings;
@@ -986,14 +1114,14 @@ function vEinstellungen(){
     if(s.notif){
       h+='<div class="row"><div class="main"><div class="t">Zahlungen</div></div></div><div style="padding:0 16px 12px;background:var(--card)"><div class="segc">'+[['off','Aus'],['0','Am Tag'],['1','Am Vortag']].map(([v,n])=>'<button data-act="payrem" data-v="'+v+'" class="'+(s.payRemind===v?'on':'')+'">'+n+'</button>').join('')+'</div></div>'+
         '<button class="row" data-act="debtrem"><div class="main"><div class="t">Fällige Schulden</div></div><span class="sw'+(s.debtRemind?' on':'')+'"></span></button>'+
-        '<label class="row tap" style="position:relative"><div class="main"><div class="t">Uhrzeit</div><div class="s">für Zahlungen, Schulden, ganztägige Termine</div></div><div class="val">'+esc(s.remindTime)+' Uhr</div>'+CHEV+'<input type="time" class="dpick" id="remT" value="'+esc(s.remindTime)+'"></label>'+
+        '<button class="row" data-act="pkgrem"><div class="main"><div class="t">Pakete und Rückgabefristen</div></div><span class="sw'+(s.pkgRemind?' on':'')+'"></span></button>'+
+        '<label class="row tap" style="position:relative"><div class="main"><div class="t">Uhrzeit</div><div class="s">für alles ohne eigene Uhrzeit</div></div><div class="val">'+esc(s.remindTime)+' Uhr</div>'+CHEV+'<input type="time" class="dpick" id="remT" value="'+esc(s.remindTime)+'"></label>'+
         '<button class="row tap" data-act="testnotif"><div class="main"><div class="t blue">Test-Mitteilung in 5 Sekunden</div></div></button>';
     }
-    h+='</div><div class="sf">Termine erinnern dich so, wie du es beim Termin einstellst. Zahlungen und fällige Schulden zur gewählten Uhrzeit.</div></div>';
+    h+='</div><div class="sf">Termine erinnern dich so, wie du es beim Termin einstellst. Alles andere kommt zur gewählten Uhrzeit.</div></div>';
   } else {
     h+='<div class="sec"><div class="sh"><span>Erinnerungen</span></div><div class="card">'+emptyRow('Mitteilungen gibt es in der Android-App.')+'</div></div>';
   }
-  h+=sec('KI-Assistent','<button class="row ind tap" data-act="aisetup"><span class="cicon" style="background:linear-gradient(135deg,#5E5CE6,#BF5AF2)">'+SPARK.replace('<svg ','<svg width="17" height="17" ')+'</span><div class="main"><div class="t">Offline-KI</div><div class="s">'+(IS_APP?(()=>{ const i=aiInfo(); const m=i&&i.models?i.models.find(x=>x.id===S.settings.ai.model):null; return m&&m.ready?'Bereit · '+AIM[S.settings.ai.model].n:m&&m.downloading?'Wird heruntergeladen …':'Noch nicht eingerichtet'; })():'nur in der Android-App')+'</div></div>'+CHEV+'</button>');
   h+=sec('Startseite','<button class="row tap" data-act="homeset"><div class="main"><div class="t">Vorschau & Anzeige</div><div class="s">'+rangeName()+' · '+(HOMEK.filter(k=>S.settings.home[k[0]]).map(k=>k[1]).join(', ')||'nichts')+'</div></div>'+CHEV+'</button>');
   h+='<div class="sec"><div class="sh"><span>Abbuchungen</span></div><div class="card"><button class="row" data-act="autopaid"><div class="main"><div class="t">Automatisch als erledigt</div></div><span class="sw'+(s.autoPaid?' on':'')+'"></span></button></div><div class="sf">Fixkosten mit Zahlungsart „Abbuchung“ werden am Fälligkeitstag abgehakt. Überweisungen hakst du selbst ab.</div></div>';
   h+='<div class="sec"><div class="sh"><span>Darstellung</span></div><div class="segwrap"><div class="segc">'+[['auto','Automatisch'],['light','Hell'],['dark','Dunkel']].map(([v,n])=>'<button data-act="theme" data-v="'+v+'" class="'+(s.theme===v?'on':'')+'">'+n+'</button>').join('')+'</div></div></div>';
@@ -1012,7 +1140,7 @@ function vEinstellungen(){
 function render(){
   applyTheme();
   if(UI.tab==='schulden'){ UI.tab='geld'; UI.geld='debt'; }
-  const v={heute:vHeute,kalender:vKalender,geld:vGeld,projekte:vProjekte,einstellungen:vEinstellungen}[UI.tab]||vHeute;
+  const v={heute:vHeute,kalender:vKalender,geld:vGeld,pakete:vPakete,projekte:vProjekte,einstellungen:vEinstellungen}[UI.tab]||vHeute;
   app.innerHTML='<div class="screen wrap">'+v()+'<div style="height:24px"></div></div>';
   document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===UI.tab));
   onScroll();
@@ -1036,9 +1164,10 @@ function openSheet(o){
   o.init&&o.init();
 }
 function closeSheet(){ sh.classList.remove('show'); setTimeout(()=>{ if(!sh.classList.contains('show')){ sh.classList.remove('open'); shB.innerHTML=''; } },380); }
-shL.onclick=()=>{ shLeftFn?shLeftFn():closeSheet(); };
+const dismiss=()=>{ shLeftFn?shLeftFn():closeSheet(); };
+shL.onclick=dismiss;
 shR.onclick=()=>{ if(shRight) shRight(); };
-sh.querySelector('.sheet-bd').onclick=closeSheet;
+sh.querySelector('.sheet-bd').onclick=dismiss;
 function confirmSheet(title,text,btn,fn){
   openSheet({title:'',body:'<div class="shero"><div class="sh-t">'+esc(title)+'</div><div class="sh-s">'+esc(text)+'</div></div><div class="btnrow" style="margin-top:24px"><button class="btn" id="cY" style="background:var(--red);color:#fff">'+esc(btn)+'</button></div><div class="btnrow"><button class="btn plain" id="cN">Abbrechen</button></div>',init:()=>{
     document.getElementById('cY').onclick=()=>{ closeSheet(); fn(); };
@@ -1103,7 +1232,7 @@ function rangeDays(){ const H=S.settings.home, n=H.n, t=today();
   const months=H.u==='m'?n:n*12; return diffDays(t,new Date(t.getFullYear(),t.getMonth()+months,t.getDate())); }
 const unitName = (u,n) => { const x=UNITS.find(k=>k.u===u)||UNITS[1]; return n===1?x.one:x.many; };
 const rangeName = () => S.settings.home.n+' '+unitName(S.settings.home.u,S.settings.home.n);
-const HOMEK=[['ev','Termine','#007AFF'],['task','Aufgaben','#AF52DE'],['pay','Zahlungen','#FF9500'],['inc','Einnahmen','#34C759'],['debt','Schulden','#5856D6']];
+const HOMEK=[['ev','Termine','#007AFF'],['task','Aufgaben','#AF52DE'],['pkg','Pakete','#A2845E'],['pay','Zahlungen','#FF9500'],['inc','Einnahmen','#34C759'],['debt','Schulden','#5856D6']];
 function homeSheet(){
   const H=S.settings.home;
   const nums=Array.from({length:30},(_,i)=>String(i+1));
@@ -1155,15 +1284,19 @@ function parseQuick(raw){
   const recurW=/wöchentlich|jede woche|pro woche|jeden (montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)/.test(L), recur2W=/alle (2|zwei) wochen|14-tägig|zweiwöchentlich/.test(L);
   const isInc=/lohn|gehalt|trinkgeld|einnahme|verdien|eingenommen|erhalten|bekommen\b|verkauf|prämie|bonus|provision|nebenjob|auszahlung|honorar|^\s*\+/.test(L)&&!isDebt;
   const isBill=/rechnung|bezahlen|zahlen|überweisen|abo\b|miete|rate\b/.test(L)&&!isDebt&&!isInc;
+  const isPkg=/\b(paket|päckchen|bestellung|bestellt|lieferung|retoure|rücksendung|zurückgeschickt|zurückgesendet|zurückschicken|zurücksenden)\b/.test(L)&&!/\b(termin|abholen|treffen)\b/.test(L);
   const hasAmt=/\d\s*(€|euro\b|eur\b)|€\s*\d|\d,\d{2}\b/.test(L);
-  if(isDebt) out.type='debt';
+  if(isPkg) out.type='order';
+  else if(isDebt) out.type='debt';
   else if(isInc) out.type='inc';
   else if((recurM||recurQ||recurH||recurY)&&(hasAmt||isBill)) out.type='cost';
   else if(isBill&&hasAmt) out.type='bill';
   else if(hasAmt&&!/\b(um|ab|uhr)\b|\d:\d/.test(L)&&!/anruf|ruf|termin|treffen/.test(L)) out.type='bill';
   // --- Link & Telefon ---
   const url=take(/\s((?:https?:\/\/)?(?:[\w-]+\.)+[a-z]{2,}(?:\/\S*)?)\s/i);
-  let phone=null; { const m=s.match(/(\+?\d[\d \/-]{5,}\d)/); if(m&&m[1].replace(/\D/g,'').length>=7&&!/^\d{1,2}[.]\d{1,2}/.test(m[1])){ phone=m[1].trim(); s=s.replace(m[0],' '); } }
+  let track='';
+  if(isPkg){ const c=s.split(/\s+/).find(w=>/^[A-Z0-9-]{8,40}$/i.test(w)&&w.replace(/\D/g,'').length>=7); if(c){ track=c; s=s.replace(c,' '); } }
+  let phone=null; if(!isPkg){ const m=s.match(/(\+?\d[\d \/-]{5,}\d)/); if(m&&m[1].replace(/\D/g,'').length>=7&&!/^\d{1,2}[.]\d{1,2}/.test(m[1])){ phone=m[1].trim(); s=s.replace(m[0],' '); } }
   // --- Datum ---
   let date=null, dayOfMonth=null; L=low();
   const setD=d=>{ if(!date) date=d; };
@@ -1226,7 +1359,6 @@ function parseQuick(raw){
     out.rows=[['Titel',esc(e.title)],['Datum',dateStr(d)],['Zeit',e.allDay?'Ganztägig':e.endTime?e.time+' – '+e.endTime:'ab '+e.time],
       via==='phone'?['Telefon',esc(phone||'– keine Nummer –')]:via==='online'?['Online',esc(url?url[1]:'– kein Link –')]:null,
       e.repeat!=='none'?['Wiederholen',repStr(e)]:null].filter(Boolean);
-    if(!title) out.miss.push('Titel');
   } else if(out.type==='inc'){
     const kind=recur2W?'2week':recurW||weekday!=null&&/jeden/i.test(raw)?'week':recurM?'month':'once';
     const d=date||t;
@@ -1234,6 +1366,21 @@ function parseQuick(raw){
     out.d=i;
     out.rows=[['Wofür',esc(i.name)],['Betrag',isNaN(amount)?'–':'+'+eur(amount)],['Wie oft',kind==='once'?'einmalig am '+dateStr(d):kind==='month'?'monatlich am '+i.day+'.':incKindStr(i)]];
     if(isNaN(amount)) out.miss.push('Betrag');
+  } else if(out.type==='order'){
+    const st=/zurückgeschickt|zurückgesendet/i.test(raw)?'returned':/retoure|rücksendung|zurückschicken|zurücksenden/i.test(raw)?'toreturn':/angekommen|geliefert/i.test(raw)?'here':'way';
+    const CR=CARR.filter(c=>c.v!=='other'&&c.v!=='amazon'), car=CR.find(c=>new RegExp('\\b(mit|per|via)\\s+(der\\s+)?'+c.n+'\\b','i').test(raw));
+    let r=s; if(car) r=r.replace(new RegExp('\\b(mit|per|via)\\s+(der\\s+)?'+car.n+'\\b','i'),' ');
+    const words=x=>x.replace(/[€,;!?]/g,' ').replace(/\b(ein|eine|einen|mein|meine|das|die|der|den|dem|paket|päckchen|bestellung|bestellt|lieferung|retoure|rücksendung|zurückgeschickt|zurückgesendet|zurückschicken|zurücksenden|kommt|kommen|soll|sollte|angekommen|geliefert|an|am|bis|um|zu|zum|habe|hab|ich|ist|wurde|muss|heute|noch|nummer|sendungsnummer|euro|eur|für)\b/gi,' ').replace(/\s\.|\s-\s/g,' ').replace(/\s+/g,' ').trim();
+    let shop=''; const sm=r.match(/\b(?:von|vom|bei|beim|an)\s+([\wÄÖÜäöüß&.-]+)/i); if(sm&&words(sm[1])){ shop=sm[1]; r=r.replace(sm[0],' '); }
+    let item=words(r); if(!shop){ const w=item.split(' '); shop=w.shift()||''; item=w.join(' '); }
+    const o={shop:capFirst(shop),item:capFirst(item),amount:isNaN(amount)?null:amount,status:st,ordered:ymdOf(t),nr:'',track:st==='way'||st==='here'?track:'',rtrack:st==='toreturn'||st==='returned'?track:'',carrier:'',rcarrier:'',eta:'',retBy:'',sentAt:'',arrivedAt:''};
+    if(car) o[o.rtrack||OST[st].seg==='back'?'rcarrier':'carrier']=car.v;
+    if(date) o[({way:'eta',toreturn:'retBy',returned:'sentAt',here:'arrivedAt'})[st]]=ymdOf(date);
+    if(st==='returned'&&!date) o.sentAt=ymdOf(t); if(st==='here'&&!date) o.arrivedAt=ymdOf(t);
+    if(st!=='way') o.ordered='';
+    out.d=o;
+    out.rows=[['Shop',esc(o.shop||'–')],o.item?['Inhalt',esc(o.item)]:null,['Stand',OST[st].n],o.amount?['Betrag',eur(o.amount)]:null,date?[({way:'Kommt',toreturn:'Zurück bis',returned:'Abgeschickt',here:'Angekommen'})[st],dateStr(date)]:null,track?['Nummer',esc(track)]:null].filter(Boolean);
+    if(!o.shop) out.miss.push('Shop');
   } else if(out.type==='cost'||out.type==='bill'){
     const interval=recurQ?3:recurH?6:recurY?12:1;
     let d=date||(dayOfMonth?new Date(t.getFullYear(),t.getMonth(),dayOfMonth):t);
@@ -1252,488 +1399,24 @@ function parseQuick(raw){
   }
   return out;
 }
-const QTYPES={ev:['Termin','#007AFF','ev'],inc:['Einnahme','#34C759','inc'],cost:['Fixkosten','#FF9500','cost'],bill:['Rechnung','#FF9500','cost'],debt:['Schulden','#5856D6','debt']};
+const QTYPES={ev:['Termin','#007AFF','ev'],inc:['Einnahme','#34C759','inc'],cost:['Fixkosten','#FF9500','cost'],bill:['Rechnung','#FF9500','cost'],order:['Bestellung','#A2845E','pkg'],debt:['Schulden','#5856D6','debt']};
 function quickCreate(q){
   const id=uid();
   if(q.type==='ev'){ const e=Object.assign({id,title:'',date:ymdOf(today()),time:'',endTime:'',allDay:false,via:'person',place:'',phone:'',link:'',repeat:'none',remind:60,note:''},q.d); S.events.push(e); return 'Termin eingetragen'; }
   if(q.type==='inc'){ S.incomes.push(Object.assign({id,name:'',amount:NaN,kind:'once',day:1,start:'',date:'',end:'',note:''},q.d)); return 'Einnahme eingetragen'; }
   if(q.type==='cost'||q.type==='bill'){ S.costs.push(Object.assign({id,name:'',amount:NaN,cat:'sonst',day:1,mode:'manual',interval:1,start:ymOf(today()),end:'',account:'',note:''},q.d)); return q.type==='bill'?'Rechnung eingetragen':'Fixkosten eingetragen'; }
+  if(q.type==='order'){ const o=Object.assign({id,shop:'',item:'',amount:null,nr:'',track:'',carrier:'',ordered:'',eta:'',arrivedAt:'',retBy:'',sentAt:'',refAt:'',refund:null,rtrack:'',rcarrier:'',note:''},q.d); S.orders.push(o); const seg=UI.oseg; setOrder(o,o.status); if(UI.tab!=='pakete') UI.oseg=seg; return 'Bestellung eingetragen'; }
   S.debts.push(Object.assign({id,dir:'owed',person:'',title:'',amount:NaN,date:ymdOf(today()),due:'',note:'',payments:[],done:false},q.d)); return 'Schulden eingetragen';
 }
 function quickEdit(q){
-  if(q.type==='ev') evSheet(null,q.d); else if(q.type==='inc') incSheet(null,q.d); else if(q.type==='debt') debtSheet(null,q.d); else editSheet(null,q.d);
+  if(q.type==='ev') evSheet(null,q.d); else if(q.type==='inc') incSheet(null,q.d); else if(q.type==='debt') debtSheet(null,q.d); else if(q.type==='order') orderSheet(null,q.d); else editSheet(null,q.d);
 }
-const QEX=['Morgen 10 Uhr Zahnarzt','Freitag 9:30 Versicherung anrufen 0664 1234567','Markus schuldet mir 40 € fürs Essen','Netflix 13,99 € monatlich am 18.','Trinkgeld 35 € heute','Stromrechnung 120 € bis 15.1.'];
+const QEX=['Morgen Termin 16 Uhr','Paket von Amazon kommt Freitag 49,90 €','Freitag 9:30 Versicherung anrufen 0664 1234567','Markus schuldet mir 40 € fürs Essen','Netflix 13,99 € monatlich am 18.','Trinkgeld 35 € heute','Stromrechnung 120 € bis 15.1.'];
 window.__parseQuick=parseQuick;
-
-/* ================= KI-Assistent (offline, Gemma) ================= */
-const AIM={e2b:{n:'Schnell',size:2583000000,desc:'Gemma 4 E2B · 2,6 GB · antwortet sehr flott'},e4b:{n:'Stark',size:3654000000,desc:'Gemma 4 E4B · 3,7 GB · klüger, etwas langsamer'}};
-const AI={info:null,loaded:null,loading:false,msgs:[],streaming:false,buf:'',rec:false,dirty:true,poll:null,voice:false};
-const aiSet = () => S.settings.ai;
-const gb = b => (b/1e9).toFixed(1).replace('.',',')+' GB';
-const SPARK='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c.4 3.9 1.7 6 5.6 7.2l1.9.5-1.9.5c-3.9 1.2-5.2 3.3-5.6 7.2-.4-3.9-1.7-6-5.6-7.2l-1.9-.5 1.9-.5c3.9-1.2 5.2-3.3 5.6-7.2zM19 15.5c.2 1.6.8 2.4 2.4 2.8-1.6.4-2.2 1.2-2.4 2.8-.2-1.6-.8-2.4-2.4-2.8 1.6-.4 2.2-1.2 2.4-2.8z"/></svg>';
-const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
-const SEND='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
-const STOPI='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>';
-function aiInfo(){ try{ AI.info=JSON.parse(Android.aiInfo()); }catch(e){ AI.info=null; } return AI.info; }
-const aiModel = id => (AI.info&&AI.info.models||[]).find(m=>m.id===id)||{id,ready:false,downloading:false,bytes:0,size:AIM[id].size};
-
-/* --- Wissen für die KI: aktuelle Daten kompakt als Text --- */
-function aiContext(){
-  const t=today(), L=[];
-  const d2=d=>pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.';
-  L.push('KALENDER (zum Umrechnen von „morgen“, „Freitag“ usw.):');
-  for(let i=0;i<14;i++){ const d=addDays(t,i); L.push('- '+WDL[d.getDay()]+' '+ymdOf(d)+(i===0?' (heute)':i===1?' (morgen)':i===2?' (übermorgen)':'')); }
-  L.push('','TERMINE (nächste 60 Tage):');
-  const ev=evOccs(t,addDays(t,60)).slice(0,45);
-  if(!ev.length) L.push('- keine');
-  ev.forEach(o=>{ const e=o.ev; L.push('- '+WD[o.d.getDay()]+' '+d2(o.d)+' '+(e.allDay?'ganztägig':e.endTime?e.time+'–'+e.endTime:'ab '+e.time)+' '+e.title+(e.via==='phone'?' (telefonisch'+(e.phone?' '+e.phone:'')+')':e.via==='online'?' (online)':e.place?' ('+e.place+')':'')); });
-  const ym=ymOf(t), [a,b]=monthRange(ym), ML=monthList(ym), I=incOccs(a,b);
-  L.push('','ZAHLUNGEN '+MON[t.getMonth()].toUpperCase()+':');
-  ML.forEach(o=>L.push('- '+d2(o.due)+' '+o.c.name+' '+eur(o.amount)+' ('+modeStr(o.c)+') – '+(o.done?(o.st==='auto'?'abgebucht':'bezahlt'):o.st==='over'?'ÜBERFÄLLIG':'offen')));
-  if(!ML.length) L.push('- keine');
-  const nx=monthList(idxYm(ymIdx(ym)+1)).slice(0,20);
-  if(nx.length){ L.push('','ZAHLUNGEN NÄCHSTER MONAT:'); nx.forEach(o=>L.push('- '+d2(o.due)+' '+o.c.name+' '+eur(o.amount))); }
-  L.push('','EINNAHMEN '+MON[t.getMonth()].toUpperCase()+':');
-  I.forEach(o=>L.push('- '+d2(o.d)+' '+o.i.name+' '+eur(o.amount)+' ('+incKindShort(o.i)+')'));
-  if(!I.length) L.push('- keine');
-  const inc=I.reduce((s,o)=>s+o.amount,0), exp=ML.reduce((s,o)=>s+o.amount,0), open=ML.filter(o=>!o.done).reduce((s,o)=>s+o.amount,0);
-  L.push('','SUMMEN '+MON[t.getMonth()].toUpperCase()+': Einnahmen '+eur(inc)+', Fixkosten '+eur(exp)+', bleibt übrig '+eur(inc-exp)+', davon noch offen zu zahlen '+eur(open)+'.');
-  L.push('','SCHULDEN (offen):');
-  const D=S.debts.filter(d=>!dInfo(d).done);
-  D.forEach(d=>{ const i=dInfo(d); L.push('- '+(d.dir==='owe'?'Du schuldest '+d.person:d.person+' schuldet dir')+' '+eur(i.rest)+(d.title?' ('+d.title+')':'')+(i.due?', fällig '+d2(i.due)+(i.over?' – ÜBERFÄLLIG':''):'')); });
-  if(!D.length) L.push('- keine');
-  L.push('','PROJEKTE:');
-  S.projects.filter(p=>p.status!=='done').forEach(p=>{ const i=pInfo(p); L.push('- '+p.name+' ('+(p.status==='active'?'aktiv':'geplant')+(i.total?', '+i.done+'/'+i.total+' Aufgaben erledigt':'')+(p.due?', Ziel '+p.due:'')+')'+(i.open.length?': offen: '+i.open.slice(0,6).map(t=>t.t+(t.due?' (bis '+t.due+')':'')).join('; '):'')); });
-  if(!S.projects.some(p=>p.status!=='done')) L.push('- keine');
-  let s=L.join('\n'); if(s.length>7000) s=s.slice(0,7000)+'\n…';
-  return s;
-}
-function aiSystem(){
-  const n=new Date();
-  return 'Du bist der persönliche Assistent in der App „Organizer“. Antworte immer auf Deutsch, kurz, klar und freundlich (meist 1–4 Sätze). Keine Überschriften, keine Tabellen.\n'+
-  'Jetzt ist '+dateStr(n,true)+' '+n.getFullYear()+', '+pad(n.getHours())+':'+pad(n.getMinutes())+' Uhr.\n\n'+
-  'Das sind die aktuellen Daten des Nutzers. Beantworte Fragen nur mit diesen Daten und erfinde nichts. Wenn etwas nicht drinsteht, sag das ehrlich.\n\n'+aiContext()+'\n\n'+
-  'EINTRAGEN: Wenn der Nutzer etwas eintragen oder anlegen möchte, antworte mit einem kurzen Satz und schreibe danach in eine eigene, letzte Zeile genau „AKTION: “ gefolgt von einem JSON-Objekt in einer Zeile. Mögliche Formen:\n'+
-  'AKTION: {"typ":"termin","titel":"Zahnarzt","datum":"2026-12-24","von":"10:00","bis":null,"ganztaegig":false,"art":"persoenlich","ort":"","telefon":"","link":"","wiederholen":"nie"}\n'+
-  'AKTION: {"typ":"einnahme","name":"Trinkgeld","betrag":35,"datum":"2026-12-21","wie_oft":"einmalig"}\n'+
-  'AKTION: {"typ":"fixkosten","name":"Netflix","betrag":13.99,"tag":18,"intervall":"monat","zahlungsart":"abbuchung"}\n'+
-  'AKTION: {"typ":"rechnung","name":"Stromrechnung","betrag":120,"faellig":"2027-01-15"}\n'+
-  'AKTION: {"typ":"schulden","richtung":"schuldet_mir","person":"Markus","betrag":40,"wofuer":"Essen","faellig":null}\n'+
-  'Werte: art = persoenlich, telefon oder online. wiederholen = nie, woche, monat oder jahr. wie_oft = einmalig, woche, 2wochen oder monat. intervall = monat, quartal, halbjahr oder jahr. zahlungsart = abbuchung oder ueberweisung. richtung = schuldet_mir oder ich_schulde.\n'+
-  'INTERNET-SUCHE: Wenn der Nutzer Infos über eine Firma, ein Geschäft, eine Praxis, eine Behörde oder einen Ort braucht (Telefonnummer, Öffnungszeiten, Adresse), schreib nur eine einzige Zeile und sonst nichts: SUCHE: {"was":"Siemens","ort":"'+(aiSet().place||'Wien')+'"} – du bekommst dann das Ergebnis und antwortest danach. Ohne anderen Ort nimm „'+(aiSet().place||'Wien')+'“.\n'+
-  'Datum immer als JJJJ-MM-TT (nimm den KALENDER oben), Uhrzeit als HH:MM. Wenn eine wichtige Angabe fehlt (z. B. der Betrag), frag nach und schreib keine AKTION. Schreib AKTION nur, wenn der Nutzer wirklich etwas eintragen will. Du kannst nichts löschen oder ändern – sag dem Nutzer dann, wo er das in der App macht.';
-}
-
-/* --- AKTION aus der Antwort lesen --- */
-function aiSplit(txt){
-  const si=txt.search(/SUCHE\s*:/i);
-  if(si>=0){ const rest=txt.slice(si), a=rest.indexOf('{'), b=rest.indexOf('}'); let s=null; if(a>=0&&b>a){ try{ s=JSON.parse(rest.slice(a,b+1)); }catch(e){} } return {text:txt.slice(0,si).trim(), act:null, partial:true, search:s, searching:true}; }
-  const i=txt.search(/AKTION\s*:/i);
-  if(i<0) return {text:txt.trim(), act:null, partial:false};
-  const before=txt.slice(0,i).replace(/```(json)?\s*$/i,'').trim();
-  const rest=txt.slice(i);
-  const a=rest.indexOf('{'), b=rest.lastIndexOf('}');
-  let act=null; if(a>=0&&b>a){ try{ act=JSON.parse(rest.slice(a,b+1)); }catch(e){ act=null; } }
-  return {text:before, act, partial:true};
-}
-const isYmd = s => typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s);
-const isHm = s => typeof s==='string'&&/^\d{1,2}:\d{2}$/.test(s);
-const num = v => { const x=typeof v==='number'?v:parseAmt(v); return isFinite(x)&&x>0?Math.round(x*100)/100:NaN; };
-function aiToQ(a){
-  if(!a||typeof a!=='object') return null;
-  const typ=String(a.typ||'').toLowerCase(), t=today();
-  const q={type:'',d:{},rows:[],miss:[]};
-  if(typ==='termin'){
-    const date=isYmd(a.datum)?a.datum:ymdOf(t), von=isHm(a.von)?a.von.padStart(5,'0'):'', bis=isHm(a.bis)?a.bis.padStart(5,'0'):'';
-    const allDay=!!a.ganztaegig||!von;
-    const via={telefon:'phone',telefonisch:'phone',online:'online'}[String(a.art||'').toLowerCase()]||'person';
-    const rep={woche:'week',monat:'month',jahr:'year'}[String(a.wiederholen||'').toLowerCase()]||'none';
-    q.type='ev'; q.d={title:String(a.titel||'').trim()||'Termin',date,allDay,time:allDay?'':von,endTime:allDay||!bis||bis<=von?'':bis,via,phone:String(a.telefon||''),place:String(a.ort||''),link:String(a.link||''),repeat:rep,remind:allDay?0:60};
-    q.rows=[['Titel',esc(q.d.title)],['Datum',dateStr(parseYmd(date))],['Zeit',allDay?'Ganztägig':q.d.endTime?von+' – '+q.d.endTime:'ab '+von],via==='phone'?['Telefon',esc(q.d.phone||'–')]:via==='online'?['Online',esc(q.d.link||'–')]:q.d.place?['Ort',esc(q.d.place)]:null,rep!=='none'?['Wiederholen',repStr(q.d)]:null].filter(Boolean);
-  } else if(typ==='einnahme'){
-    const amount=num(a.betrag), date=isYmd(a.datum)?parseYmd(a.datum):t;
-    const kind={woche:'week','2wochen':'2week',monat:'month'}[String(a.wie_oft||'').toLowerCase()]||'once';
-    q.type='inc'; q.d={name:String(a.name||'').trim()||'Einnahme',amount,kind,date:kind==='once'?ymdOf(date):'',start:kind==='month'?ymOf(date):kind==='once'?'':ymdOf(date),day:date.getDate(),end:''};
-    q.rows=[['Wofür',esc(q.d.name)],['Betrag',isNaN(amount)?'–':'+'+eur(amount)],['Wie oft',kind==='once'?'einmalig am '+dateStr(date):kind==='month'?'monatlich am '+q.d.day+'.':incKindStr(q.d)]];
-    if(isNaN(amount)) q.miss.push('Betrag');
-  } else if(typ==='fixkosten'||typ==='rechnung'){
-    const amount=num(a.betrag), once=typ==='rechnung';
-    const due=once?(isYmd(a.faellig)?parseYmd(a.faellig):t):null;
-    const interval={quartal:3,halbjahr:6,jahr:12}[String(a.intervall||'').toLowerCase()]||1;
-    const day=once?due.getDate():Math.min(31,Math.max(1,parseInt(a.tag,10)||t.getDate()));
-    const name=String(a.name||'').trim()||(once?'Rechnung':'Fixkosten');
-    q.type=once?'bill':'cost';
-    q.d={name,amount,cat:guessCat(name.toLowerCase()),day,mode:once||String(a.zahlungsart||'').toLowerCase().startsWith('ue')||String(a.zahlungsart||'').toLowerCase().startsWith('über')?'manual':'auto',interval,start:ymOf(once?due:t),end:once?ymOf(due):''};
-    q.rows=[['Name',esc(name)],['Betrag',isNaN(amount)?'–':eur(amount)],[once?'Fällig':'Wie oft',once?dateStr(due):intStr(q.d)+' am '+day+'.'],['Kategorie',CAT[q.d.cat].n],['Zahlungsart',modeStr(q.d)]];
-    if(isNaN(amount)) q.miss.push('Betrag');
-  } else if(typ==='schulden'){
-    const amount=num(a.betrag), dir=String(a.richtung||'').toLowerCase().includes('ich')?'owe':'owed';
-    q.type='debt'; q.d={dir,person:capFirst(String(a.person||'').trim()),title:String(a.wofuer||'').trim(),amount,date:ymdOf(t),due:isYmd(a.faellig)?a.faellig:''};
-    q.rows=[[dir==='owe'?'Du schuldest':'Schuldet dir',esc(q.d.person||'–')],['Betrag',isNaN(amount)?'–':eur(amount)],q.d.title?['Wofür',esc(q.d.title)]:null,q.d.due?['Fällig',dateStr(parseYmd(q.d.due))]:null].filter(Boolean);
-    if(!q.d.person) q.miss.push('Name'); if(isNaN(amount)) q.miss.push('Betrag');
-  } else return null;
-  return q;
-}
-
-/* --- Einrichtung --- */
-function aiSetupSheet(){
-  if(!IS_APP){ openSheet({title:'KI-Assistent',left:'Schließen',body:'<div class="shero"><div class="aibig">'+SPARK+'</div><div class="sh-t">KI-Assistent</div><div class="sh-s" style="padding:0 16px">Die KI läuft komplett offline auf dem Handy – deshalb gibt es sie nur in der Android-App, nicht in dieser Vorschau.</div></div>'}); return; }
-  aiInfo(); try{ Android.aiTtsInit(); }catch(e){}
-  const body=()=>{
-    const A=aiSet(), m=aiModel(A.model), I=AI.info||{}, enough=(I.free||0)>m.size+300e6;
-    let b='<div class="shero"><div class="aibig">'+SPARK+'</div><div class="sh-t">KI-Assistent</div><div class="sh-s" style="padding:0 16px">Läuft komplett auf deinem Handy – nach dem Download offline und privat.</div></div>';
-    b+='<div class="sec" style="margin-top:22px"><div class="sh"><span>Modell</span></div><div class="segwrap">'+segHTML('aim',[{v:'e2b',n:'Schnell'},{v:'e4b',n:'Stark'}],A.model)+'</div><div class="sf">'+AIM[A.model].desc+'. Empfohlen: Schnell. „Stark“ braucht ein Handy mit 12 GB Arbeitsspeicher.</div></div>';
-    b+='<div class="sec"><div class="card">';
-    if(m.ready) b+='<div class="row"><div class="main"><div class="t">Heruntergeladen</div><div class="s">'+gb(m.bytes)+(I.loaded===A.model?' · geladen ('+esc(I.backend)+')':'')+'</div></div><span class="pill g" style="margin:0">Bereit</span></div>';
-    else if(m.downloading) b+='<div class="row" style="display:block"><div class="sumrow"><div class="t">Wird geladen …</div><div class="val" id="aiDlT">–</div></div><div class="mini2"><i id="aiDlB" style="width:0%"></i></div><div class="s" style="margin-top:8px;white-space:normal">Du kannst die App dabei schließen – der Download läuft im Hintergrund weiter (siehe Mitteilung).</div></div><button class="row tap" data-f="aicancel"><div class="main"><div class="t red">Download abbrechen</div></div></button>';
-    else b+='<div class="row"><div class="main"><div class="t">Noch nicht heruntergeladen</div><div class="s">'+gb(AIM[A.model].size)+' · am besten im WLAN</div></div></div>';
-    b+='</div>'+(!m.ready&&!m.downloading&&!enough?'<div class="sf red">Zu wenig Speicher frei ('+gb(I.free||0)+'). Bitte etwas Platz schaffen.</div>':'')+'</div>';
-    if(!m.ready&&!m.downloading) b+='<div class="btnrow"><button class="btn primary" data-f="aidl"'+(enough?'':' disabled style="opacity:.4"')+'>Herunterladen ('+gb(AIM[A.model].size)+')</button></div>';
-    if(m.ready) b+='<div class="btnrow"><button class="btn plain" data-f="aitest">KI testen</button><button class="btn primary" data-f="aiopen">KI öffnen</button></div>';
-    b+='<div class="sec"><div class="sh"><span>Internet-Suche</span></div><div class="card"><label class="row"><div class="main"><div class="t">Ort für Suchen</div></div><input id="aiPl" class="inp r" style="width:150px" maxlength="40" placeholder="Wien" value="'+esc(A.place||'')+'"></label></div><div class="sf">Sag z. B. „Such mir die Nummer von Siemens und mach mir morgen einen Anruf-Termin ab Öffnung“. Braucht Internet, gesucht wird über OpenStreetMap.</div></div>';
-    b+='<div class="sec"><div class="sh"><span>Beschleunigung</span></div><div class="segwrap">'+segHTML('aiacc',[{v:'auto',n:'Automatisch'},{v:'gpu',n:'Grafik (GPU)'},{v:'cpu',n:'Prozessor'}],A.accel)+'</div><div class="sf">Automatisch nutzt die Grafikeinheit, wenn das Handy es kann – sonst den Prozessor.</div></div>';
-    b+='<div class="sec"><div class="card"><button class="row" data-f="aispeak"><div class="main"><div class="t">Antworten vorlesen</div></div><span class="sw'+(A.speak?' on':'')+'"></span></button></div>'+
-      (I.tts===-1?'<div class="sf orange">Auf dem Handy ist keine deutsche Sprachausgabe eingerichtet. Installiere eine Sprachausgabe-App (z. B. RHVoice aus F-Droid) und wähle sie in den Android-Einstellungen unter „Sprachausgabe“.</div>':'<div class="sf">Nutzt die Sprachausgabe des Handys.</div>')+'</div>';
-    if(m.ready) b+='<div class="btnrow" style="margin-top:24px"><button class="btn danger" data-f="aidel">Modell löschen ('+gb(m.bytes)+')</button></div>';
-    return b;
-  };
-  const re=()=>{ aiInfo(); const st=shB.scrollTop; shB.innerHTML=body(); shB.scrollTop=st; bind(); };
-  const tick=()=>{
-    if(!sh.classList.contains('open')||!document.getElementById('aiDlB')){ return; }
-    try{
-      const s=JSON.parse(Android.aiDlState(aiSet().model));
-      const p=s.total?Math.min(100,s.bytes/s.total*100):0;
-      document.getElementById('aiDlB').style.width=p+'%';
-      document.getElementById('aiDlT').textContent=gb(s.bytes)+' von '+gb(s.total);
-      if(s.state==='done'){ toast('KI-Modell ist bereit'); re(); }
-      else if(s.state==='failed'||s.state==='none'){ toast('Download fehlgeschlagen – bitte erneut versuchen'); re(); }
-    }catch(e){}
-  };
-  const bind=()=>{
-    const pl=document.getElementById('aiPl'); if(pl) pl.addEventListener('change',()=>{ aiSet().place=pl.value.trim(); AI.dirty=true; save(); });
-    shB.querySelectorAll('[data-f]').forEach(btn=>btn.onclick=e=>{
-      e.preventDefault(); const a=btn.dataset.f, v=btn.dataset.v, A=aiSet();
-      if(a==='aim'){ A.model=v; save(); }
-      if(a==='aiacc'){ A.accel=v; save(); try{ Android.aiUnload(); }catch(err){} AI.loaded=null; }
-      if(a==='aispeak'){ A.speak=!A.speak; save(); }
-      if(a==='aidl'){ Android.aiDownload(A.model); toast('Download gestartet'); }
-      if(a==='aicancel'){ Android.aiCancelDownload(A.model); toast('Abgebrochen'); }
-      if(a==='aiopen'){ aiChat(); return; }
-      if(a==='aitest'){ AI.msgs=[]; AI.dirty=true; aiChat(); setTimeout(()=>{ const T=document.getElementById('aiT'); if(T){ T.value='Test: Antworte in einem kurzen Satz auf Deutsch, dass du funktionierst.'; aiSubmit(); } },500); return; }
-      if(a==='aidel'){ confirmSheet('KI-Modell löschen?','Es kann jederzeit wieder heruntergeladen werden.','Löschen',()=>{ Android.aiDelete(A.model); AI.loaded=null; toast('Gelöscht'); }); return; }
-      setTimeout(re,150);
-    });
-    tick();
-  };
-  clearInterval(AI.poll); AI.poll=setInterval(tick,1000);
-  openSheet({title:'',left:'Schließen',onLeft:()=>{ clearInterval(AI.poll); closeSheet(); render(); },body:body(),init:()=>{ sh.querySelector('.sheet').classList.add('tall'); bind(); }});
-}
-window.onAiInfo=()=>{ aiInfo(); };
-
-/* --- Chat --- */
-function aiChat(){
-  if(!IS_APP){ aiSetupSheet(); return; }
-  clearInterval(AI.poll);
-  aiInfo();
-  const A=aiSet(), m=aiModel(A.model);
-  if(!m.ready){ aiSetupSheet(); return; }
-  AI.msgs=AI.msgs.slice(-30);
-  const sugg=['Was habe ich morgen?','Was muss ich diesen Monat noch zahlen?','Wer schuldet mir Geld?','Such die Nummer von Siemens und trag mir morgen einen Anruf ab Öffnung ein'];
-  openSheet({title:'KI-Assistent',left:'Schließen',right:'Neu',onLeft:()=>{ aiStopAll(); closeSheet(); render(); },onRight:()=>{ aiStopAll(); AI.msgs=[]; AI.dirty=true; aiDraw(); },
-    body:'<div id="aiMsgs" class="aimsgs"></div><div class="aibar"><div class="aiin"><textarea id="aiT" rows="1" placeholder="Frag mich etwas …" maxlength="600"></textarea><button id="aiMic" class="aimic" aria-label="Sprechen">'+MIC+'</button></div><button id="aiGo" class="aigo" aria-label="Senden">'+SEND+'</button></div>',
-    init:()=>{
-      sh.querySelector('.sheet').classList.add('tall');
-      AI.sugg=sugg; aiDraw();
-      const T=document.getElementById('aiT');
-      T.addEventListener('input',()=>{ T.style.height='auto'; T.style.height=Math.min(120,T.scrollHeight)+'px'; aiBtns(); });
-      T.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); aiSubmit(); } });
-      document.getElementById('aiGo').onclick=()=>{ if(AI.streaming){ try{ Android.aiStop(); }catch(e){} } else aiSubmit(); };
-      document.getElementById('aiMic').onclick=aiMicTap;
-      aiBtns();
-      aiEnsure();
-    }});
-}
-function aiStopAll(){ try{ if(AI.rec){ Android.aiRecStop(false,''); AI.rec=false; } if(AI.streaming) Android.aiStop(); Android.aiStopSpeak(); }catch(e){} sh.querySelector('.sheet').classList.remove('tall'); }
-function aiEnsure(){
-  const A=aiSet();
-  if(AI.loaded===A.model&&!AI.loading) return true;
-  if(!AI.loading){ AI.loading=true; aiDraw(); Android.aiLoad(A.model,A.accel); }
-  return false;
-}
-window.onAiLoaded=(ok,backend,err)=>{
-  AI.loading=false;
-  if(V.open) vSet(V.state);
-  if(ok){ AI.loaded=aiSet().model; AI.backend=backend; AI.dirty=true; AI.msgs.push({r:'sys',t:'KI bereit ('+AIM[aiSet().model].n+', '+(backend==='GPU'?'Grafikeinheit':'Prozessor')+')'}); if(AI.pending){ const p=AI.pending; AI.pending=null; aiSendNow(p.text,p.voice); } }
-  else { AI.loaded=null; const t='Die KI konnte nicht geladen werden: '+err+(aiSet().model==='e4b'?' – versuch das Modell „Schnell“.':' – versuch unter Mehr → KI-Assistent die Beschleunigung „Prozessor“.'); AI.msgs.push({r:'sys',t}); AI.pending=null; if(V.open){ try{ Android.aiRecStop(false,''); }catch(e){} AI.rec=false; V.answer=t; vDraw(); vSet('idle'); } }
-  aiDraw();
-};
-function aiBtns(){
-  const go=document.getElementById('aiGo'), T=document.getElementById('aiT'), mic=document.getElementById('aiMic'); if(!go) return;
-  go.innerHTML=AI.streaming?STOPI:SEND;
-  go.classList.toggle('stop',AI.streaming);
-  go.disabled=!AI.streaming&&!T.value.trim();
-  mic.classList.toggle('on',AI.rec);
-  mic.style.display=T.value.trim()?'none':'flex';
-}
-function aiDraw(){
-  const box=document.getElementById('aiMsgs'); if(!box) return;
-  let h='';
-  if(!AI.msgs.length&&!AI.loading) h+='<div class="aiempty"><div class="aibig">'+SPARK+'</div><div class="sh-t" style="font-size:20px">Wie kann ich helfen?</div><div class="sh-s">Frag nach Terminen, Zahlungen oder Schulden – oder lass mich etwas eintragen. Tippe aufs Mikrofon zum Sprechen.</div><div class="qex" style="justify-content:center;padding-top:16px">'+(AI.sugg||[]).map(x=>'<button data-sg="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div></div>';
-  AI.msgs.forEach((m,i)=>{
-    if(m.r==='u') h+='<div class="aiu">'+(m.voice?'<span class="aiv">'+MIC+'</span>':'')+esc(m.t)+'</div>';
-    else if(m.r==='sys') h+='<div class="aisys">'+esc(m.t)+'</div>';
-    else if(m.r==='web') h+=webCard(m.res)||'<div class="aisys">'+esc(m.res&&m.res.ok?'Nichts gefunden':'Suche fehlgeschlagen: '+((m.res&&m.res.fehler)||''))+'</div>';
-    else {
-      h+='<div class="aia">'+(m.t?esc(m.t).replace(/\n/g,'<br>'):'')+(m.live?'<span class="aicur"></span>':'')+'</div>';
-      if(m.q){
-        const q=m.q, [n,c,ic]=QTYPES[q.type];
-        h+='<div class="card aicard"><div class="row ind"><span class="cicon" style="background:'+c+'">'+IC[ic]+'</span><div class="main"><div class="t" style="font-weight:600">'+n+'</div><div class="s">'+(m.doneMsg?'<span class="green">'+m.doneMsg+'</span>':q.miss.length?'<span class="orange">Fehlt: '+q.miss.join(', ')+'</span>':'Bitte kurz prüfen')+'</div></div></div>'+
-          q.rows.map(r=>'<div class="row"><div class="main"><div class="t subc" style="font-size:15px">'+r[0]+'</div></div><div class="val" style="color:var(--text);max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+r[1]+'</div></div>').join('')+
-          (m.doneMsg?'':'<div class="aiacts"><button class="btn plain" data-ae="'+i+'">Bearbeiten</button><button class="btn primary" data-ag="'+i+'"'+(q.miss.length?' disabled style="opacity:.4"':'')+'>Eintragen</button></div>')+'</div>';
-      }
-    }
-  });
-  if(AI.loading) h+='<div class="aisys"><span class="aispin"></span>KI wird geladen … (beim ersten Mal bis zu 20 Sekunden)</div>';
-  if(AI.rec) h+='<div class="aisys"><span class="ailvl" id="aiLvl"></span>Ich höre zu … tippe nochmal aufs Mikrofon zum Senden</div>';
-  box.innerHTML=h;
-  box.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>{ document.getElementById('aiT').value=b.dataset.sg; aiSubmit(); });
-  box.querySelectorAll('[data-ag]').forEach(b=>b.onclick=()=>{ const m=AI.msgs[+b.dataset.ag]; if(!m||!m.q||m.q.miss.length) return; m.doneMsg=quickCreate(m.q); save(); vib(); AI.dirty=true; aiDraw(); render(); });
-  box.querySelectorAll('[data-ae]').forEach(b=>b.onclick=()=>{ const m=AI.msgs[+b.dataset.ae]; if(m&&m.q){ aiStopAll(); quickEdit(m.q); } });
-  aiBtns();
-  requestAnimationFrame(()=>{ shB.scrollTop=shB.scrollHeight; });
-}
-function aiSubmit(){
-  const T=document.getElementById('aiT'); const text=T.value.trim(); if(!text||AI.streaming) return;
-  T.value=''; T.style.height='auto';
-  AI.msgs.push({r:'u',t:text});
-  aiSendNow(text,false);
-}
-function aiSendNow(text,voice){
-  if(!aiEnsure()){ AI.pending={text,voice}; aiDraw(); return; }
-  if(AI.dirty){ Android.aiNewChat(aiSystem()); AI.dirty=false; }
-  AI.streaming=true; AI.buf=''; AI.voice=voice;
-  AI.msgs.push({r:'a',t:'',live:true});
-  aiDraw();
-  try{ Android.aiStopSpeak(); }catch(e){}
-  if(voice) Android.aiRecStop(true,'Das war eine Sprachnachricht des Nutzers. Schreib in die erste Zeile genau „DU: “ und dahinter wörtlich, was der Nutzer gesagt hat. Antworte danach darauf wie auf eine normale Nachricht.');
-  else Android.aiSend(text);
-}
-function aiLive(){ return AI.msgs.length&&AI.msgs[AI.msgs.length-1].r==='a'?AI.msgs[AI.msgs.length-1]:null; }
-function aiShown(raw){
-  let t=raw;
-  if(AI.voice){ const m=t.match(/^\s*DU\s*:\s*(.*)(\n|$)/i); if(m){ t=t.slice(m[0].length); const u=AI.msgs[AI.msgs.length-2]; if(u&&u.r==='u'&&u.voice) u.t=m[1].trim()||u.t; } else if(/^\s*D(U\s*:?)?\s*$/i.test(t)) t=''; }
-  return aiSplit(t);
-}
-let aiRaf=0;
-window.onAiChunk=s=>{
-  AI.buf+=s; const m=aiLive(); if(!m) return;
-  m.t=aiShown(AI.buf).text; vOnChunk();
-  if(!aiRaf) aiRaf=requestAnimationFrame(()=>{ aiRaf=0; const box=document.getElementById('aiMsgs'); if(!box) return; const el=box.querySelector('.aia:last-of-type'); const all=box.querySelectorAll('.aia'); const last=all[all.length-1]; if(last){ last.innerHTML=esc(m.t).replace(/\n/g,'<br>')+'<span class="aicur"></span>'; shB.scrollTop=shB.scrollHeight; } });
-};
-window.onAiDone=()=>{
-  const m=aiLive(); AI.streaming=false;
-  if(m){ const r0=aiShown(AI.buf);
-    if(r0.search&&r0.search.was&&!AI.followUp){
-      m.live=false; m.t=''; AI.msgs.pop();
-      const w=String(r0.search.was), o=String(r0.search.ort||aiSet().place||'');
-      AI.msgs.push({r:'sys',t:'Suche im Internet nach „'+w+(o?' '+o:'')+'“ …'});
-      if(V.open){ V.answer=''; V.user=V.user||''; vDraw(); vSet('think'); const st=vEl('vSt'); if(st) st.textContent='Suche im Internet …'; }
-      aiDraw(); try{ Android.webSearch(w,o); }catch(e){ window.onWebResult(JSON.stringify({ok:false,fehler:'Suche nicht verfügbar'})); }
-      return;
-    }
-  }
-  AI.followUp=false;
-  if(m){
-    const r=aiShown(AI.buf); m.live=false; m.t=r.text||(r.act?'':'(keine Antwort)');
-    if(r.act){ const q=aiToQ(r.act); if(q){ m.q=q; if(!m.t) m.t='Soll ich das so eintragen?'; } }
-    else if(r.partial&&!m.t) m.t='Das habe ich nicht ganz verstanden – formulier es bitte etwas anders.';
-    if(aiSet().speak&&m.t&&!V.open) try{ Android.aiSpeak(m.t); }catch(e){}
-  }
-  aiDraw(); vOnDone();
-};
-window.onAiError=msg=>{
-  AI.streaming=false; const m=aiLive(); if(m&&m.live&&!m.t) AI.msgs.pop(); else if(m) m.live=false;
-  const long=/token|context|kontext|too long|exceed/i.test(msg||'');
-  AI.msgs.push({r:'sys',t:long?'Das Gespräch ist zu lang geworden – ich starte frisch. Bitte frag nochmal.':'Fehler: '+msg});
-  AI.dirty=true; aiDraw(); vOnError();
-};
-/* --- Sprechen --- */
-function aiMicTap(){
-  if(AI.streaming) return;
-  if(AI.rec){ AI.rec=false; AI.msgs.push({r:'u',t:'Sprachnachricht …',voice:true}); aiSendNow('',true); return; }
-  try{ if(!Android.aiMicGranted()){ Android.aiMicRequest(); return; } }catch(e){ return; }
-  aiRecBegin();
-}
-function aiRecBegin(){
-  if(!aiEnsure()) toast('KI lädt noch – du kannst trotzdem schon sprechen');
-  try{ Android.aiStopSpeak(); }catch(e){}
-  if(Android.aiRecStart()){ AI.rec=true; vib(); aiDraw(); } else toast('Mikrofon nicht verfügbar');
-}
-window.onAiMicPerm=ok=>{ if(V.open){ if(ok) vListen(); else toast('Ohne Mikrofon-Erlaubnis geht Sprechen nicht'); return; } if(ok) aiRecBegin(); else toast('Ohne Mikrofon-Erlaubnis geht Sprechen nicht'); };
-window.onAiLevel=v=>{ vOnLevel(v); const e=document.getElementById('aiLvl'); if(e) e.style.transform='scale('+(1+v*1.6)+')'; const mic=document.getElementById('aiMic'); if(mic) mic.style.boxShadow='0 0 0 '+Math.round(v*10)+'px rgba(255,59,48,.25)'; };
-
-/* --- Internet-Suche: Öffnungszeiten lesen (OpenStreetMap-Format) --- */
-const OHD={Su:0,Mo:1,Tu:2,We:3,Th:4,Fr:5,Sa:6};
-function ohDay(oh, d){
-  if(!oh) return null; oh=String(oh).trim();
-  if(/24\s*\/\s*7/.test(oh)) return [['00:00','24:00']];
-  const wd=d.getDay(); let res=null, known=false;
-  oh.split(/\s*;\s*/).forEach(rule=>{
-    if(!rule) return;
-    const m=rule.match(/^((?:(?:Mo|Tu|We|Th|Fr|Sa|Su|PH)(?:\s*-\s*(?:Mo|Tu|We|Th|Fr|Sa|Su))?\s*,?\s*)+)(.*)$/);
-    const dp=m?m[1]:'Mo-Su', rest=m?m[2]:rule;
-    let hit=false;
-    dp.split(',').forEach(p=>{ const r=p.trim().match(/^(Mo|Tu|We|Th|Fr|Sa|Su)(?:\s*-\s*(Mo|Tu|We|Th|Fr|Sa|Su))?$/); if(!r) return; let a=OHD[r[1]], b=r[2]!=null?OHD[r[2]]:a; for(let k=0,x=a;k<7;k++,x=(x+1)%7){ if(x===wd) hit=true; if(x===b) break; } });
-    if(!hit) return;
-    known=true;
-    if(/\b(off|closed)\b/i.test(rest)){ res=[]; return; }
-    const t=[...rest.matchAll(/(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})/g)].map(x=>[x[1].padStart(5,'0'),x[2].padStart(5,'0')]);
-    if(t.length) res=t;
-  });
-  return known?(res||[]):null;
-}
-const ohStr = r => r==null?'unbekannt':r.length?r.map(x=>x[0]+'–'+x[1]).join(', '):'geschlossen';
-function webCtx(R){
-  const t=today(), d2=d=>WD[d.getDay()]+' '+pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.';
-  if(!R.ok) return 'SUCHERGEBNIS: Die Suche hat nicht geklappt ('+(R.fehler||'Fehler')+').';
-  if(!R.ergebnisse.length) return 'SUCHERGEBNIS: Nichts gefunden.';
-  return 'SUCHERGEBNIS:\n'+R.ergebnisse.map((r,i)=>{
-    const days=[0,1,2,3].map(n=>{ const d=addDays(t,n); return (n===0?'heute':n===1?'morgen':n===2?'übermorgen':'')+' ('+d2(d)+'): '+ohStr(ohDay(r.oeffnungszeiten,d)); });
-    return (i+1)+'. '+r.name+(r.adresse?' – '+r.adresse:'')+' – Telefon: '+(r.telefon||'nicht gefunden')+(r.oeffnungszeiten?' – Öffnungszeiten: '+days.join('; '):' – Öffnungszeiten: nicht bekannt')+(r.webseite?' – '+r.webseite:'');
-  }).join('\n');
-}
-function webCard(R){
-  if(!R||!R.ok||!R.ergebnisse.length) return '';
-  const t=today();
-  return '<div class="card aicard">'+R.ergebnisse.slice(0,3).map(r=>{
-    const tel=telClean(r.telefon), h=ohDay(r.oeffnungszeiten,t), m=ohDay(r.oeffnungszeiten,addDays(t,1));
-    return '<div class="row"><div class="main"><div class="t" style="font-weight:600">'+esc(r.name)+'</div><div class="s" style="white-space:normal">'+esc(r.adresse||'')+'</div>'+
-      (r.oeffnungszeiten?'<div class="s" style="white-space:normal">Heute '+ohStr(h)+' · Morgen '+ohStr(m)+'</div>':'')+(r.telefon?'<div class="s">'+esc(r.telefon)+'</div>':'<div class="s orange">Keine Nummer gefunden</div>')+'</div>'+
-      (tel?'<a class="callb" href="tel:'+esc(tel)+'" aria-label="Anrufen">'+PHONE_SVG+'</a>':'')+'</div>';
-  }).join('')+'<div class="sf" style="padding:4px 16px 10px;background:var(--card)">Quelle: OpenStreetMap</div></div>';
-}
-window.onWebResult=json=>{
-  let R; try{ R=JSON.parse(json); }catch(e){ R={ok:false,fehler:'Fehler'}; }
-  AI.msgs.push({r:'web',res:R});
-  aiDraw(); if(V.open){ V.web=R; vDraw(); }
-  AI.followUp=true;
-  aiSendNow(webCtx(R)+'\n\nBeantworte jetzt die Bitte des Nutzers mit diesen Ergebnissen. Wenn er einen Termin zum Anrufen will: nimm die Telefonnummer, als Datum den gewünschten Tag und als Uhrzeit („von“) den Beginn der Öffnungszeit an diesem Tag, art „telefon“, und schreib eine AKTION. Wenn keine Nummer gefunden wurde, sag das ehrlich.', false);
-};
-
-/* ================= Sprachmodus (wie Siri) ================= */
-const V={open:false,state:'idle',heard:false,t0:0,lastLoud:0,loudN:0,timer:null,answer:'',user:'',noTts:false};
-function vEl(id){ return document.getElementById(id); }
-function voiceOpen(){
-  if(!IS_APP){ aiSetupSheet(); return; }
-  aiInfo();
-  if(!aiModel(aiSet().model).ready){ aiSetupSheet(); return; }
-  try{ Android.aiTtsInit(); Android.keepAwake(true); }catch(e){}
-  V.open=true; V.state='idle'; V.answer=''; V.user=''; V.q=null;
-  const el=vEl('voice'); el.classList.add('on');
-  requestAnimationFrame(()=>el.classList.add('show'));
-  vDraw();
-  aiEnsure();
-  setTimeout(()=>{ if(V.open&&V.state==='idle') vListen(); },450);
-}
-function voiceClose(){
-  V.open=false; clearTimeout(V.timer);
-  try{ if(V.state==='listen') Android.aiRecStop(false,''); if(AI.streaming) Android.aiStop(); Android.aiStopSpeak(); Android.keepAwake(false); }catch(e){}
-  AI.rec=false; V.state='idle';
-  const el=vEl('voice'); el.classList.remove('show'); setTimeout(()=>{ if(!V.open) el.classList.remove('on'); },350);
-  document.documentElement.style.setProperty('--lvl','0');
-  render();
-}
-const VSTATUS={idle:'Tippe auf das Mikrofon und sprich',listen:'Ich höre zu … (tippen zum Senden)',think:'Einen Moment …',speak:'',load:'KI wird geladen …'};
-function vSet(s){ V.state=s; clearTimeout(V.dog); if(s==='think') V.dog=setTimeout(()=>{ if(V.open&&V.state==='think'){ try{ Android.aiStop(); }catch(e){} AI.streaming=false; V.answer='Die KI hat nicht geantwortet. Bitte nochmal versuchen – oder unter Mehr → KI-Assistent „KI testen“.'; vDraw(); vSet('idle'); } },75000); const el=vEl('voice'); if(!el) return; el.dataset.st=s; const st=vEl('vSt'); if(st) st.textContent=AI.loading&&s!=='listen'?VSTATUS.load:VSTATUS[s]; }
-function vDraw(){
-  const box=vEl('vTxt'); if(!box) return;
-  let h='';
-  if(V.user) h+='<div class="vuser">'+esc(V.user)+'</div>';
-  if(V.answer) h+='<div class="vans">'+esc(V.answer).replace(/\n/g,'<br>')+'</div>';
-  else if(!V.user) h+='<div class="vhello">Wie kann ich helfen?</div><div class="vhint">Frag z. B. „Was habe ich morgen?“ oder sag „Trag Freitag 10 Uhr Zahnarzt ein“.</div>';
-  if(V.web&&!V.q) h+=webCard(V.web);
-  if(V.q){ const q=V.q, [n,c,ic]=QTYPES[q.type];
-    h+='<div class="card vcard"><div class="row ind"><span class="cicon" style="background:'+c+'">'+IC[ic]+'</span><div class="main"><div class="t" style="font-weight:600">'+n+'</div><div class="s">'+(V.qDone?'<span class="green">'+V.qDone+'</span>':q.miss.length?'<span class="orange">Fehlt: '+q.miss.join(', ')+'</span>':'Bitte kurz prüfen')+'</div></div></div>'+
-      q.rows.map(r=>'<div class="row"><div class="main"><div class="t subc" style="font-size:15px">'+r[0]+'</div></div><div class="val" style="color:var(--text);max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+r[1]+'</div></div>').join('')+
-      (V.qDone?'':'<div class="aiacts"><button class="btn plain" id="vQe">Bearbeiten</button><button class="btn primary" id="vQg"'+(q.miss.length?' disabled style="opacity:.4"':'')+'>Eintragen</button></div>')+'</div>'; }
-  box.innerHTML=h;
-  const g=vEl('vQg'), e=vEl('vQe');
-  if(g) g.onclick=()=>{ V.qDone=quickCreate(V.q); save(); vib(); AI.dirty=true; vDraw(); };
-  if(e) e.onclick=()=>{ const q=V.q; voiceClose(); setTimeout(()=>quickEdit(q),360); };
-  box.scrollTop=box.scrollHeight;
-}
-function vListen(){
-  if(!V.open) return;
-  try{ if(!Android.aiMicGranted()){ V.wantMic=true; Android.aiMicRequest(); return; } }catch(e){ return; }
-  try{ Android.aiStopSpeak(); }catch(e){}
-  if(!Android.aiRecStart()){ toast('Mikrofon nicht verfügbar'); return; }
-  AI.rec=true; V.heard=false; V.loudN=0; V.t0=Date.now(); V.lastLoud=Date.now(); V.floor=null; V.cal=[]; V.peak=0;
-  vSet('listen'); vib();
-  clearTimeout(V.timer); V.timer=setTimeout(vCheck,200);
-}
-function vCheck(){
-  if(!V.open||V.state!=='listen') return;
-  const now=Date.now();
-  if(!V.heard&&now-V.t0>10000){ vCancel('Ich habe nichts gehört. Tippe aufs Mikrofon und sprich etwas näher am Handy.'); return; }
-  if(V.heard&&now-V.lastLoud>1400){ vSend(); return; }        // Pause nach dem Sprechen
-  if(now-V.t0>45000){ vSend(); return; }                      // höchstens 45 s
-  V.timer=setTimeout(vCheck,150);
-}
-function vCancel(msg){ clearTimeout(V.timer); try{ Android.aiRecStop(false,''); }catch(e){} AI.rec=false; vSet('idle'); document.documentElement.style.setProperty('--lvl','0'); if(msg){ const st=vEl('vSt'); if(st) st.textContent=msg; } }
-function vSend(){
-  clearTimeout(V.timer); AI.rec=false;
-  document.documentElement.style.setProperty('--lvl','0');
-  V.user='…'; V.answer=''; V.q=null; V.qDone=null; V.web=null; vDraw(); vSet('think');
-  AI.msgs.push({r:'u',t:'Sprachnachricht …',voice:true});
-  aiSendNow('',true);
-}
-function vTap(){
-  if(V.state==='idle') vListen();
-  else if(V.state==='listen'){ if(Date.now()-V.t0>800) vSend(); else vCancel(); }
-  else if(V.state==='think'){ try{ Android.aiStop(); }catch(e){} }
-  else if(V.state==='speak'){ try{ Android.aiStopSpeak(); }catch(e){} V.noAuto=true; vListen(); }
-}
-// Rückmeldungen der KI für den Sprachmodus
-function vOnLevel(v){
-  if(!V.open||V.state!=='listen') return;
-  const now=Date.now();
-  // erste halbe Sekunde: Umgebungsgeräusch messen
-  if(V.floor==null){ V.cal.push(v); if(now-V.t0>450&&V.cal.length>=3){ const s=V.cal.slice().sort((a,b)=>a-b); V.floor=Math.min(0.62,s[Math.floor(s.length/2)]); } }
-  const f=V.floor==null?0.3:V.floor;
-  document.documentElement.style.setProperty('--lvl',Math.max(0,Math.min(1,(v-f)*2.6)).toFixed(3));
-  if(V.floor==null) return;
-  if(v>f+0.13||v>0.72){ if(++V.loudN>=2) V.heard=true; V.lastLoud=now; }
-  else if(v<f+0.07) V.loudN=0;
-  else if(V.heard) V.lastLoud=now;   // noch leise am Sprechen
-}
-function vOnChunk(){ if(!V.open) return; const m=aiLive(); if(m){ V.answer=m.t; const u=AI.msgs[AI.msgs.length-2]; if(u&&u.voice&&u.t!=='Sprachnachricht …') V.user=u.t; vDraw(); } }
-function vOnDone(){
-  if(!V.open) return;
-  const m=AI.msgs[AI.msgs.length-1]; const u=AI.msgs[AI.msgs.length-2];
-  if(u&&u.r==='u') V.user=u.t==='Sprachnachricht …'?'':u.t;
-  if(m&&m.r==='a'){ V.answer=m.t; V.q=m.q||null; }
-  vDraw();
-  if(!V.answer){ vSet('idle'); return; }
-  aiInfo(); const ttsOk=AI.info&&AI.info.tts===1;
-  if(ttsOk){ vSet('speak'); V.speakT=Date.now(); V.noAuto=false; try{ Android.aiSpeak(V.answer); }catch(e){ vAfter(); } }
-  else { vSet('speak'); clearTimeout(V.timer); V.timer=setTimeout(vAfter,Math.min(6000,900+V.answer.length*35)); }
-}
-function vAfter(){
-  if(!V.open||V.state!=='speak') return;
-  document.documentElement.style.setProperty('--lvl','0');
-  if(V.q&&!V.qDone){ vSet('idle'); return; }   // erst bestätigen lassen
-  vListen();                                   // Gespräch geht weiter
-}
-function vOnError(){ if(V.open){ const m=AI.msgs[AI.msgs.length-1]; V.answer=m&&m.r==='sys'?m.t:'Da ist etwas schiefgegangen.'; vDraw(); vSet('idle'); } }
-window.onAiSpeakStart=()=>{ if(V.open) vSet('speak'); };
-window.onAiSpeakDone=(stopped)=>{ if(!V.open) return; if(stopped&&V.noAuto) return; setTimeout(vAfter,250); };
-// beim Sprechen pulsiert der Rand sanft
-setInterval(()=>{ if(V.open&&V.state==='speak'){ const t=Date.now()/1000; document.documentElement.style.setProperty('--lvl',(0.35+0.25*Math.sin(t*5.3)+0.15*Math.sin(t*8.1)).toFixed(3)); } },90);
 
 /* --- Auswahl „Neu“ --- */
 function chooser(which){
-  const opts=[['ev','Termin','Mit Erinnerung','#007AFF'],['proj','Projekt','Woran du arbeitest oder was du vorhast','#AF52DE'],['inc','Einnahme','Einmalig oder regelmäßig','#34C759'],['cost','Fixkosten','Miete, Strom, Abos …','#FF9500'],['debt','Schulden','Wer wem was schuldet','#5856D6']]
+  const opts=[['ev','Termin','Mit Erinnerung','#007AFF'],['proj','Projekt','Woran du arbeitest oder was du vorhast','#AF52DE'],['order','Bestellung','Paket oder Rücksendung','#A2845E'],['inc','Einnahme','Einmalig oder regelmäßig','#34C759'],['cost','Fixkosten','Miete, Strom, Abos …','#FF9500'],['debt','Schulden','Wer wem was schuldet','#5856D6']]
     .filter(o=>which==='all'||(which==='money'&&(o[0]==='inc'||o[0]==='cost')));
   let q=null, forced=null;
   const preview=()=>{
@@ -1743,10 +1426,10 @@ function chooser(which){
     if(!q){ box.innerHTML='<div class="qex">'+QEX.map(x=>'<button data-qex="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div>'; box.querySelectorAll('[data-qex]').forEach(b=>b.onclick=()=>{ const i=document.getElementById('qI'); i.value=b.dataset.qex; forced=null; preview(); i.focus(); }); return; }
     if(forced&&forced!==q.type){ q=retype(txt,forced); }
     const [n,c,ic]=QTYPES[q.type];
-    box.innerHTML='<div class="segwrap" style="margin-top:12px">'+segHTML('qt',[{v:'ev',n:'Termin'},{v:'inc',n:'Einnahme'},{v:(q.type==='bill'?'bill':'cost'),n:q.type==='bill'?'Rechnung':'Fixkosten'},{v:'debt',n:'Schulden'}],q.type)+'</div>'+
+    box.innerHTML='<div class="segwrap seg5" style="margin-top:12px">'+segHTML('qt',[{v:'ev',n:'Termin'},{v:'inc',n:'Einnahme'},{v:(q.type==='bill'?'bill':'cost'),n:q.type==='bill'?'Rechnung':'Fixkosten'},{v:'debt',n:'Schulden'},{v:'order',n:'Paket'}],q.type)+'</div>'+
       '<div class="card" style="margin-top:10px"><div class="row ind"><span class="cicon" style="background:'+c+'">'+IC[ic]+'</span><div class="main"><div class="t" style="font-weight:600">'+n+'</div><div class="s">'+(q.miss.length?'<span class="orange">Fehlt: '+q.miss.join(', ')+'</span>':'Erkannt – bitte kurz prüfen')+'</div></div></div>'+
       q.rows.map(r=>'<div class="row"><div class="main"><div class="t subc" style="font-size:15px">'+r[0]+'</div></div><div class="val" style="color:var(--text);max-width:64%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+r[1]+'</div></div>').join('')+'</div>'+
-      '<div class="btnrow"><button class="btn plain" id="qE">Genauer bearbeiten</button><button class="btn primary" id="qG"'+(q.miss.length?' disabled style="opacity:.4"':'')+'>Eintragen</button></div>';
+      '<div class="btnrow"><button class="btn plain" id="qE">Bearbeiten</button><button class="btn primary" id="qG"'+(q.miss.length?' disabled style="opacity:.4"':'')+'>Eintragen</button></div>';
     box.querySelectorAll('[data-f=qt]').forEach(b=>b.onclick=e=>{ e.preventDefault(); forced=b.dataset.v; preview(); });
     document.getElementById('qE').onclick=()=>quickEdit(q);
     document.getElementById('qG').onclick=()=>{ if(q.miss.length) return; const msg=quickCreate(q); save(); vib(); closeSheet(); toast(msg); render(); };
@@ -1754,7 +1437,7 @@ function chooser(which){
   openSheet({title:'Neu',left:'Abbrechen',body:
     '<div class="sec" style="margin-top:10px"><div class="card"><div class="row qrow">'+SV('<path d="M12 3.5 13.6 9l5.4 1.6-5.4 1.6L12 17.5l-1.6-5.3L5 10.6 10.4 9z"/>').replace('<svg ','<svg class="qsp" ')+'<input id="qI" class="inp" placeholder="Einfach schreiben …" autocomplete="off" enterkeyhint="done" maxlength="200"></div></div>'+
     '<div id="qP"></div></div>'+
-    '<div class="sec"><div class="sh"><span>Oder auswählen</span></div><div class="card">'+opts.map(([w,n,s,c])=>'<button class="row ind tap" data-pick="'+w+'"><span class="cicon" style="background:'+c+'">'+IC[w]+'</span><div class="main"><div class="t">'+n+'</div><div class="s">'+s+'</div></div>'+CHEV+'</button>').join('')+'</div></div>',
+    '<div class="sec"><div class="sh"><span>Oder auswählen</span></div><div class="card">'+opts.map(([w,n,s,c])=>'<button class="row ind tap" data-pick="'+w+'"><span class="cicon" style="background:'+c+'">'+IC[w==='order'?'pkg':w]+'</span><div class="main"><div class="t">'+n+'</div><div class="s">'+s+'</div></div>'+CHEV+'</button>').join('')+'</div></div>',
     init:()=>{
       shB.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>newItem(b.dataset.pick));
       const i=document.getElementById('qI');
@@ -1766,12 +1449,12 @@ function chooser(which){
 }
 function retype(txt,type){
   // Art von Hand gewechselt: Text erneut mit Hinweiswort auswerten
-  const hint={ev:' termin',inc:' einnahme',cost:' monatlich',bill:' rechnung',debt:' schuldet mir'}[type];
+  const hint={ev:' termin',inc:' einnahme',cost:' monatlich',bill:' rechnung',debt:' schuldet mir',order:' paket'}[type];
   let q=parseQuick(type==='debt'&&!/schuld|geliehen/i.test(txt)?txt.replace(/^(\S+)/,'$1 schuldet mir'):txt+hint);
   if(q.type!==type){ q=parseQuick(txt); q.type=type; if(type==='ev'&&q.d&&!q.d.date){ q=parseQuick(txt+' heute'); } }
   return q;
 }
-function newItem(w){ /* manuell */  if(w==='proj') projSheet(null); else if(w==='ev') evSheet(null); else if(w==='inc') incSheet(null); else if(w==='cost') editSheet(null); else if(w==='debt') debtSheet(null); else chooser(w); }
+function newItem(w){ /* manuell */  if(w==='proj') projSheet(null); else if(w==='order') orderSheet(null); else if(w==='ev') evSheet(null); else if(w==='inc') incSheet(null); else if(w==='cost') editSheet(null); else if(w==='debt') debtSheet(null); else chooser(w); }
 
 /* --- Fixkosten --- */
 function findOcc(k){ const [id,ym]=k.split('|'); const c=S.costs.find(x=>x.id===id); return c?occ(c,ym):null; }
@@ -2093,13 +1776,13 @@ function partSheet(id){
 async function copyText(t){ try{ if(IS_APP&&Android.copy){ Android.copy(t); return true; } await navigator.clipboard.writeText(t); return true; }catch(e){ return false; } }
 
 /* ================= Ereignisse ================= */
-document.getElementById('tabbar').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; if(b.id==='orbTab'){ voiceOpen(); return; } UI.tab=b.dataset.tab; if(UI.tab==='kalender'||UI.tab==='geld'){ /* Monat bleibt */ } scrollTo(0,0); render(); });
+document.getElementById('tabbar').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; UI.tab=b.dataset.tab; scrollTo(0,0); render(); });
 app.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]'); if(!b) return;
   const a=b.dataset.act;
   if(a==='prevm'||a==='nextm'){ UI.ym=idxYm(ymIdx(UI.ym)+(a==='prevm'?-1:1)); UI.sel=UI.ym===ymOf(today())?today().getDate():1; render(); }
   else if(a==='thism'){ UI.ym=ymOf(today()); UI.sel=today().getDate(); render(); }
-  else if(a==='tab'){ UI.tab=b.dataset.t; if(UI.tab==='schulden'){ UI.tab='geld'; UI.geld='debt'; } if(UI.tab==='geld') UI.geld='monat'; UI.ym=ymOf(today()); UI.sel=today().getDate(); scrollTo(0,0); render(); }
+  else if(a==='tab'){ UI.tab=b.dataset.t; if(UI.tab==='geld') UI.geld='monat'; UI.ym=ymOf(today()); UI.sel=today().getDate(); scrollTo(0,0); render(); }
   else if(a==='toggle') toggle(b.dataset.k);
   else if(a==='occ') occSheet(b.dataset.k);
   else if(a==='incocc') incOccSheet(b.dataset.k);
@@ -2110,10 +1793,12 @@ app.addEventListener('click',async e=>{
   else if(a==='edit') editSheet(b.dataset.id);
   else if(a==='homeset') homeSheet();
   else if(a==='proj') projDetail(b.dataset.id);
+  else if(a==='copynr') copyNr(b.dataset.nr);
+  else if(a==='order') orderDetail(b.dataset.id);
+  else if(a==='oseg'){ UI.oseg=b.dataset.v; render(); }
+  else if(a==='pkgrem'){ S.settings.pkgRemind=!S.settings.pkgRemind; save(); render(); }
   else if(a==='pseg'){ UI.pseg=b.dataset.v; render(); }
   else if(a==='tdone'){ const p=S.projects.find(x=>x.id===b.dataset.p), t=p&&(p.tasks||[]).find(x=>x.id===b.dataset.t); if(t){ t.done=true; t.doneAt=ymdOf(today()); save(); vib(); toast('Erledigt: '+t.t); render(); } }
-  else if(a==='ai') aiChat();
-  else if(a==='aisetup') aiSetupSheet();
   else if(a==='selday'){ UI.sel=+b.dataset.d; render(); }
   else if(a==='geldseg'){ UI.geld=b.dataset.v; render(); }
   else if(a==='dseg'){ UI.dseg=b.dataset.v; render(); }
@@ -2127,8 +1812,8 @@ app.addEventListener('click',async e=>{
   }
   else if(a==='testnotif'){ try{ Android.testNotif(); toast('Kommt in 5 Sekunden'); }catch(err){} }
   else if(a==='update'){ toast('Suche nach Updates …'); Android.checkUpdate(true); }
-  else if(a==='clearsample') confirmSheet('Beispieldaten entfernen?','Danach kannst du deine eigenen Termine, Einnahmen, Fixkosten und Schulden eintragen.','Entfernen',()=>{ S=migrate({v:2,costs:[],pays:{},incomes:[],incPays:{},events:[],debts:[],settings:S.settings,sample:false}); save(); toast('Beispieldaten entfernt'); render(); });
-  else if(a==='wipe') confirmSheet('Alle Daten löschen?','Alle Termine, Einnahmen, Fixkosten und Schulden werden unwiderruflich gelöscht.','Alles löschen',()=>{ S=migrate({v:2,costs:[],pays:{},incomes:[],incPays:{},events:[],debts:[],settings:S.settings,sample:false}); save(); toast('Alles gelöscht'); render(); });
+  else if(a==='clearsample') confirmSheet('Beispieldaten entfernen?',SKEYS.some(k=>S[k].some(x=>x.smp))?'Was du selbst eingetragen hast, bleibt erhalten.':'Achtung: Dabei werden alle Einträge entfernt, auch selbst eingetragene.','Entfernen',()=>{ dropSample(); save(); toast('Beispieldaten entfernt'); render(); });
+  else if(a==='wipe') confirmSheet('Alle Daten löschen?','Alle Termine, Projekte, Bestellungen, Einnahmen, Fixkosten und Schulden werden unwiderruflich gelöscht.','Alles löschen',()=>{ S=migrate({v:2,costs:[],pays:{},incomes:[],incPays:{},events:[],debts:[],settings:S.settings,sample:false}); save(); toast('Alles gelöscht'); render(); });
   else if(a==='export'){ const ok=await copyText(JSON.stringify(S)); toast(ok?'Sicherung kopiert':'Kopieren nicht möglich'); }
   else if(a==='import'){
     openSheet({title:'Sicherung einfügen',right:'Laden',body:'<div class="sec" style="margin-top:12px"><div class="card"><textarea id="imp" class="ta" style="min-height:180px;font-size:14px" placeholder="Hier den kopierten Sicherungstext einfügen"></textarea></div><div class="sf">Ersetzt alle aktuellen Daten.</div></div>',onRight:()=>{
@@ -2148,7 +1833,7 @@ window.onResume=()=>{
   if(!sh.classList.contains('open')) render();
   scheduleSoon();
 };
-window.appBack=()=>{ if(V.open){ voiceClose(); return true; } if(sh.classList.contains('open')){ if(sh.querySelector('.sheet.tall')) aiStopAll(); clearInterval(AI.poll); closeSheet(); return true; } if(UI.tab!=='heute'){ UI.tab='heute'; scrollTo(0,0); render(); return true; } return false; };
+window.appBack=()=>{ if(sh.classList.contains('open')){ dismiss(); return true; } if(UI.tab!=='heute'){ UI.tab='heute'; scrollTo(0,0); render(); return true; } return false; };
 
 /* ================= In-App-Update ================= */
 function appVersion(){ try{ return 'Version '+Android.version(); }catch(e){ return ''; } }
@@ -2167,7 +1852,6 @@ window.onUpdateInstalling=()=>{ const s=document.getElementById('uSt'); if(s) s.
 window.onUpdateNeedsPermission=()=>{ const s=document.getElementById('uSt'); if(s) s.textContent='Erlaube „Unbekannte Apps installieren“ und tippe dann erneut.'; const b=document.getElementById('uGo'); if(b){ b.disabled=false; b.textContent='Jetzt aktualisieren'; } };
 window.onUpdateError=m=>{ toast(m||'Update fehlgeschlagen'); const b=document.getElementById('uGo'); if(b){ b.disabled=false; b.textContent='Erneut versuchen'; } };
 
-vEl('vOrb').onclick=vTap; vEl('vX').onclick=voiceClose; vEl('vK').onclick=()=>{ voiceClose(); setTimeout(aiChat,380); };
 render();
 scheduleSoon();
 if(IS_APP) setTimeout(()=>{ try{ Android.checkUpdate(false); }catch(e){} },1500);

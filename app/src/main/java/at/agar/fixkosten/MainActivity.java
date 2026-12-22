@@ -1,6 +1,7 @@
 package at.agar.fixkosten;
 
 import android.app.Activity;
+import android.app.DownloadManager;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.ActivityNotFoundException;
@@ -8,6 +9,7 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
@@ -53,8 +55,6 @@ public class MainActivity extends Activity {
     private static MainActivity instance;
     private volatile boolean downloading = false;
     private static final int REQ_NOTIF = 5150;
-    private static final int REQ_MIC = 5151;
-    private AiAssistant ai;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -81,7 +81,7 @@ public class MainActivity extends Activity {
         s.setSupportZoom(false);
         s.setBuiltInZoomControls(false);
 
-        ai = new AiAssistant(this, this::js);
+        removeOldAi();
         web.addJavascriptInterface(new Bridge(), "Android");
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -100,6 +100,40 @@ public class MainActivity extends Activity {
             }
         });
         web.loadUrl("file:///android_asset/index.html");
+    }
+
+    /** Räumt das früher heruntergeladene KI-Modell (mehrere GB) samt laufendem Download einmalig weg. */
+    private void removeOldAi() {
+        final SharedPreferences done = getSharedPreferences("cleanup", MODE_PRIVATE);
+        if (done.getBoolean("ai_removed", false)) return;
+        final Context app = getApplicationContext();
+        new Thread(() -> {
+            try {
+                SharedPreferences old = app.getSharedPreferences("ai", MODE_PRIVATE);
+                DownloadManager dm = (DownloadManager) app.getSystemService(Context.DOWNLOAD_SERVICE);
+                for (String k : new String[]{"dl_e2b", "dl_e4b"}) {
+                    long id = old.getLong(k, -1);
+                    if (id >= 0 && dm != null) dm.remove(id);
+                }
+                old.edit().clear().apply();
+                boolean ok = deleteModels(app.getExternalFilesDir("models"));
+                ok &= deleteModels(new File(app.getFilesDir(), "models"));
+                File[] cache = app.getCacheDir().listFiles();
+                if (cache != null) for (File f : cache) {
+                    if (f.isFile() && f.getName().contains("litertlm")) f.delete();
+                }
+                if (ok) done.edit().putBoolean("ai_removed", true).apply();
+            } catch (Exception ignored) {
+                // beim nächsten Start wird es noch einmal versucht
+            }
+        }).start();
+    }
+
+    private static boolean deleteModels(File dir) {
+        if (dir == null || !dir.exists()) return true;
+        File[] files = dir.listFiles();
+        if (files != null) for (File f : files) f.delete();
+        return dir.delete();
     }
 
     /* ---------- Darstellung ---------- */
@@ -229,7 +263,6 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        if (ai != null) ai.shutdown();
         if (instance == this) instance = null;
         super.onDestroy();
     }
@@ -260,10 +293,6 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == REQ_MIC) {
-            boolean ok = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
-            js("window.onAiMicPerm&&window.onAiMicPerm(" + ok + ")");
-        }
         if (requestCode == REQ_NOTIF) {
             boolean ok = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
             js("window.onNotifPerm&&window.onNotifPerm(" + ok + ")");
@@ -537,71 +566,6 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void openNotifSettings() { runOnUiThread(() -> showNotifSettings()); }
-
-        /* ---- KI ---- */
-        @JavascriptInterface
-        public String aiInfo() { return ai.info(); }
-
-        @JavascriptInterface
-        public void aiDownload(String id) { ai.download(id); }
-
-        @JavascriptInterface
-        public String aiDlState(String id) { return ai.downloadState(id); }
-
-        @JavascriptInterface
-        public void aiCancelDownload(String id) { ai.cancelDownload(id); }
-
-        @JavascriptInterface
-        public void aiDelete(String id) { ai.delete(id); }
-
-        @JavascriptInterface
-        public void aiLoad(String id, String pref) { ai.load(id, pref); }
-
-        @JavascriptInterface
-        public void aiUnload() { ai.unload(); }
-
-        @JavascriptInterface
-        public void aiNewChat(String system) { ai.newChat(system); }
-
-        @JavascriptInterface
-        public void aiSend(String text) { ai.send(text); }
-
-        @JavascriptInterface
-        public void aiStop() { ai.stop(); }
-
-        @JavascriptInterface
-        public boolean aiMicGranted() { return checkSelfPermission("android.permission.RECORD_AUDIO") == PackageManager.PERMISSION_GRANTED; }
-
-        @JavascriptInterface
-        public void aiMicRequest() {
-            runOnUiThread(() -> requestPermissions(new String[]{"android.permission.RECORD_AUDIO"}, REQ_MIC));
-        }
-
-        @JavascriptInterface
-        public boolean aiRecStart() { return ai.recStart(); }
-
-        @JavascriptInterface
-        public void aiRecStop(boolean send, String instruction) { ai.recStop(send, instruction); }
-
-        @JavascriptInterface
-        public void aiTtsInit() { ai.ttsInit(); }
-
-        @JavascriptInterface
-        public void aiSpeak(String text) { ai.speak(text); }
-
-        @JavascriptInterface
-        public void aiStopSpeak() { ai.stopSpeak(); }
-
-        @JavascriptInterface
-        public void webSearch(String what, String place) { ai.webSearch(what, place); }
-
-        @JavascriptInterface
-        public void keepAwake(final boolean on) {
-            runOnUiThread(() -> {
-                if (on) getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                else getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-            });
-        }
 
         @JavascriptInterface
         public void testNotif() {

@@ -3,6 +3,9 @@
 Android-App (APK) als Organizer fürs Leben: Termine mit Erinnerung, Einnahmen, Fixkosten und Schulden.
 
 - **Heute:** nächste Termine, fällige Zahlungen, Geld im Monat, Schulden auf einen Blick
+- **Bestellungen:** was unterwegs ist, angekommen ist und zurückgeht – mit Bestell- und Sendungsnummern, Rückgabefrist und „Geld zurück“
+- **Projekte:** woran man dran ist und was man vorhat, mit Aufgaben zum Abhaken
+- **Schnell-Eingabe:** einfach schreiben, z. B. „Morgen Termin 16 Uhr“ (offline, ohne KI-Modell)
 - **Termine:** ganztägig oder mit Uhrzeit, wiederholend, Erinnerung als Mitteilung (auch nach Neustart)
 - **Einnahmen:** einmalig, wöchentlich, alle 2 Wochen oder monatlich – Betrag pro Termin anpassbar
 - **Schulden:** wer wem was schuldet, Fälligkeit, Teilzahlungen, beglichen
