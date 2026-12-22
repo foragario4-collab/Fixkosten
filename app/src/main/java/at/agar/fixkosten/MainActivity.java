@@ -55,6 +55,12 @@ public class MainActivity extends Activity {
     private static MainActivity instance;
     private volatile boolean downloading = false;
     private static final int REQ_NOTIF = 5150;
+    private static final int REQ_FOLDER = 5161;
+    private static final int REQ_SAVE = 5162;
+    private static final int REQ_OPEN = 5163;
+    private AppLock lock;
+    private int curBg;
+    private boolean curDark;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -70,6 +76,10 @@ public class MainActivity extends Activity {
         root.addView(web, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         setContentView(root);
+        curDark = isDark();
+        curBg = bgColor();
+        lock = new AppLock(this, root);
+        lock.onCreate(curBg, curDark);
 
         setupEdgeToEdge();
 
@@ -215,6 +225,8 @@ public class MainActivity extends Activity {
     @SuppressWarnings("deprecation")
     private void setBars(boolean dark) {
         int bg = dark ? Color.BLACK : Color.rgb(0xF2, 0xF2, 0xF7);
+        curBg = bg;
+        curDark = dark;
         root.setBackgroundColor(bg);
         web.setBackgroundColor(bg);
         getWindow().getDecorView().setBackgroundColor(bg);
@@ -256,8 +268,23 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onStart() {
+        super.onStart();
+        lock.onStart(curBg, curDark);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        lock.onStop();
+        final Context app = getApplicationContext();
+        new Thread(() -> { if (Backup.folder(app) != null) Backup.run(app, readData(), false); }).start();
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
+        lock.onResume();
         if (pageReady && web != null) web.evaluateJavascript("window.onResume&&window.onResume()", null);
     }
 
@@ -316,6 +343,7 @@ public class MainActivity extends Activity {
     @SuppressWarnings("deprecation")
     @Override
     public void onBackPressed() {
+        if (lock.locked()) { moveTaskToBack(true); return; }
         if (web == null || !pageReady) { super.onBackPressed(); return; }
         web.evaluateJavascript("(window.appBack&&window.appBack())?'1':'0'", value -> {
             if (value == null || !value.contains("1")) finish();
@@ -518,6 +546,41 @@ public class MainActivity extends Activity {
         }
     }
 
+    /* ---------- Sicherung ---------- */
+
+    private void pick(Intent i, int req) {
+        try {
+            lock.expectReturn();
+            startActivityForResult(i, req);
+        } catch (Exception e) {
+            Toast.makeText(this, "Dateiauswahl nicht verfügbar", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int req, int code, Intent data) {
+        super.onActivityResult(req, code, data);
+        if (req == AppLock.REQ) { lock.onResult(code); return; }
+        final Uri u = data == null ? null : data.getData();
+        if (code != RESULT_OK || u == null) return;
+        new Thread(() -> {
+            try {
+                if (req == REQ_FOLDER) {
+                    Backup.setFolder(this, u);
+                    String[] f = Backup.newest(this);
+                    js("window.onBackupFolder&&window.onBackupFolder(" + (f == null ? "'',''" : JSONObject.quote(f[0]) + "," + JSONObject.quote(f[1])) + ")");
+                } else if (req == REQ_SAVE) {
+                    Backup.write(this, u, readData());
+                    js("window.onBackupMsg&&window.onBackupMsg('Sicherung gespeichert')");
+                } else if (req == REQ_OPEN) {
+                    js("window.onBackupFile&&window.onBackupFile(" + JSONObject.quote(Backup.read(this, u)) + ")");
+                }
+            } catch (Exception e) {
+                js("window.onBackupMsg&&window.onBackupMsg('Das hat nicht geklappt. Bitte einen anderen Ort wählen.')");
+            }
+        }).start();
+    }
+
     /* ---------- Brücke zu JavaScript ---------- */
 
     private class Bridge {
@@ -566,6 +629,50 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void openNotifSettings() { runOnUiThread(() -> showNotifSettings()); }
+
+        @JavascriptInterface
+        public String backupInfo() { return Backup.info(MainActivity.this); }
+
+        @JavascriptInterface
+        public void backupPick() {
+            runOnUiThread(() -> pick(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), REQ_FOLDER));
+        }
+
+        @JavascriptInterface
+        public void backupOff() { Backup.setFolder(MainActivity.this, null); }
+
+        @JavascriptInterface
+        public void backupNow() {
+            new Thread(() -> {
+                String r = Backup.run(MainActivity.this, readData(), true);
+                js("window.onBackupMsg&&window.onBackupMsg(" + JSONObject.quote(r.isEmpty() ? "Gesichert" : r) + ")");
+            }).start();
+        }
+
+        @JavascriptInterface
+        public void backupSaveFile() {
+            runOnUiThread(() -> pick(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType(Backup.MIME).putExtra(Intent.EXTRA_TITLE, Backup.fileName()), REQ_SAVE));
+        }
+
+        @JavascriptInterface
+        public void backupOpenFile() {
+            runOnUiThread(() -> pick(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType("*/*"), REQ_OPEN));
+        }
+
+        @JavascriptInterface
+        public String lockInfo() {
+            return "{\"on\":" + lock.on() + ",\"secure\":" + lock.secure() + ",\"grace\":" + lock.grace() + "}";
+        }
+
+        @JavascriptInterface
+        public void lockSet(final boolean on) {
+            runOnUiThread(() -> lock.set(on, ok -> js("window.onLock&&window.onLock(" + ok + ")")));
+        }
+
+        @JavascriptInterface
+        public void lockGrace(int seconds) { lock.setGrace(seconds); }
 
         @JavascriptInterface
         public void testNotif() {

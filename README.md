@@ -4,6 +4,11 @@ Android-App (APK) als Organizer fürs Leben: Termine mit Erinnerung, Einnahmen, 
 
 - **Heute:** nächste Termine, fällige Zahlungen, Geld im Monat, Schulden auf einen Blick
 - **Bestellungen:** was unterwegs ist, angekommen ist und zurückgeht – mit Bestell- und Sendungsnummern, Rückgabefrist und „Geld zurück“
+- **Ausgaben:** was man nebenbei ausgibt, nach Kategorien – „Bleibt übrig“ rechnet sie mit ein
+- **Verträge & Fristen:** Kündigung, Garantie, Ausweis, Pickerl – mit Erinnerung vorher
+- **Listen & Notizen:** Einkaufsliste, eigene Listen, Merkzettel
+- **App-Sperre** mit Fingerabdruck oder Handy-PIN
+- **Automatische Sicherung:** einmal am Tag in einen selbst gewählten Ordner
 - **Projekte:** woran man dran ist und was man vorhat, mit Aufgaben zum Abhaken
 - **Schnell-Eingabe:** einfach schreiben, z. B. „Morgen Termin 16 Uhr“ (offline, ohne KI-Modell)
 - **Termine:** ganztägig oder mit Uhrzeit, wiederholend, Erinnerung als Mitteilung (auch nach Neustart)
