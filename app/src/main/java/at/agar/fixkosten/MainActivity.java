@@ -271,11 +271,13 @@ public class MainActivity extends Activity {
     protected void onStart() {
         super.onStart();
         lock.onStart(curBg, curDark);
+        Track.appVisible = true;
     }
 
     @Override
     protected void onStop() {
         super.onStop();
+        Track.appVisible = false;
         lock.onStop();
         final Context app = getApplicationContext();
         new Thread(() -> { if (Backup.folder(app) != null) Backup.run(app, readData(), false); }).start();
@@ -292,6 +294,12 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         if (instance == this) instance = null;
         super.onDestroy();
+    }
+
+    /** Neue Paketdaten: die offene Oberfläche zeigt sie gleich an. */
+    static void trackChanged() {
+        MainActivity a = instance;
+        if (a != null) a.js("window.onTrack&&window.onTrack()");
     }
 
     private void js(final String code) {
@@ -645,6 +653,21 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void openNotifSettings() { runOnUiThread(() -> showNotifSettings()); }
+
+        @JavascriptInterface
+        public void trackSet(String json) { Track.setList(getApplicationContext(), json); }
+
+        @JavascriptInterface
+        public String trackInfo() { return Track.info(getApplicationContext()); }
+
+        @JavascriptInterface
+        public boolean trackKeys(String json) { return Track.setKeys(getApplicationContext(), json); }
+
+        /** minutes: nur prüfen, was so alt ist; id: nur diese Bestellung (leer = alle). */
+        @JavascriptInterface
+        public void trackCheck(int minutes, String id) {
+            Track.check(getApplicationContext(), minutes * 60000L, id, MainActivity::trackChanged);
+        }
 
         @JavascriptInterface
         public String backupInfo() { return Backup.info(MainActivity.this); }
