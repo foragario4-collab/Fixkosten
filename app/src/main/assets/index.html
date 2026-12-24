@@ -261,6 +261,7 @@ html.dark #toast{background:rgba(60,60,64,.92)}
 .row.wopen .val{color:var(--blue)}
 .wheel.w2{display:flex}.wheel.w2 .wl{flex:1}.wheel.w2 #hN div{text-align:right;padding-right:14px}.wheel.w2 #hU div{text-align:left;padding-left:14px}
 .dsec{margin-top:44px}.dsec.first{margin-top:18px}.dl .row .right .s.red,.dl .row .s.red{color:var(--red)}
+.hmoreb{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin-top:6px;padding:10px 0;color:var(--sub);font-size:14px;font-weight:500}.hmoreb+.dsec{margin-top:calc(78px + var(--sb))}.hmoreb[style*=none]+.dsec{margin-top:44px}
 .hbtn{position:relative}.hbtn svg{width:25px;height:25px}.hbtn i{position:absolute;top:3px;left:25px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--green);color:#fff;font:600 11px/18px "InterApp",sans-serif;text-align:center;box-shadow:0 0 0 2px var(--bg)}
 .dh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 20px 8px}
 .dh b{font-size:20px;font-weight:700;letter-spacing:-.02em}
@@ -743,14 +744,15 @@ function vHeute(){
   const ls=H.list!==false?S.lists.map(l=>({l,o:l.items.filter(x=>!x.done)})).filter(x=>x.o.length&&/einkauf/i.test(x.l.name)):[];
   h+='<div class="dsec first"><div class="card dl">'+late+(n0?dayBody(x0):late?'':emptyRow(HD?'Für heute alles erledigt':'Heute steht nichts an'))+ls.map(({l,o})=>'<button class="row ind tap" data-act="list" data-id="'+l.id+'"><span class="cicon" style="background:'+l.color+'">'+IC.list+'</span><div class="main"><div class="t">'+esc(l.name)+'</div><div class="s">'+esc(o.map(x=>x.t).join(', '))+'</div></div><div class="val">'+o.length+'</div>'+CHEV+'</button>').join('')+'</div>'+((n0||late)&&!S.settings.held?'<div class="sf">Tipp: Eintrag gedrückt halten, um ihn zu erledigen oder zu verschieben.</div>':'')+'</div>';
   let shown=0;
+  h+='<div id="hgap"></div>';
   for(let n=1;n<DAYS;n++){
     const d=addDays(t,n), x=dayItems(d,true), c=dayCount(x);
     if(!c && n>1) continue;
-    h+='<div class="dsec"><div class="dh"><b>'+dayLabel(n,d)+'</b><span>'+(n>31?farRel(n):dateStr(d))+'</span></div><div class="card dl">'+(c?dayBody(x):emptyRow('Nichts geplant'))+'</div></div>';
+    if(shown===0&&n>1) h+='<button class="hmoreb" id="hmoreb" data-act="hdown">Weitere Tage<svg width="14" height="9" viewBox="0 0 14 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m1.5 1.5 5.5 5.5 5.5-5.5"/></svg></button>';
+    h+='<div class="dsec day"><div class="dh"><b>'+dayLabel(n,d)+'</b><span>'+(n>31?farRel(n):dateStr(d))+'</span></div><div class="card dl">'+(c?dayBody(x):emptyRow('Nichts geplant'))+'</div></div>';
     if(n>1) shown++;
   }
   mlCache=null;
-  if(!shown) h+='<div class="sf" style="text-align:center;padding-top:28px">Danach ist nichts geplant</div>';
   return h;
 }
 
@@ -1602,12 +1604,28 @@ function vEinstellungen(){
 }
 
 /* ================= Rendern ================= */
+/* Startseite: Heute steht oben, alles Spätere sitzt unten. Passt alles auf den Bildschirm, rückt es
+   gemeinsam nach unten; sonst nur Morgen, die weiteren Tage kommen beim Scrollen. Ist Heute zu lang, schließt es normal an. */
+function layoutHome(){
+  const gap=document.getElementById('hgap'); if(!gap) return;
+  const D=[...app.querySelectorAll('.dsec.day')], more=document.getElementById('hmoreb'), scr=app.querySelector('.screen'); if(!D.length) return;
+  gap.style.height='0'; scr.style.marginBottom=''; if(more) more.style.display='none';
+  const end=document.getElementById('tabbar').offsetTop-22, bot=e=>e.getBoundingClientRect().bottom+scrollY;
+  let rest=end-bot(D[D.length-1]);
+  if(rest>=0){ gap.style.height=rest+'px'; const x=document.documentElement.scrollHeight-innerHeight; if(x>0) scr.style.marginBottom=-x+'px'; return; }
+  if(!more) return;
+  more.style.display=''; rest=end+10-bot(more);
+  if(rest>=0) gap.style.height=rest+'px'; else more.style.display='none';
+}
+addEventListener('resize',()=>layoutHome());
+try{ new ResizeObserver(()=>layoutHome()).observe(document.getElementById('tabbar')); document.fonts.ready.then(()=>layoutHome()); }catch(e){}
 function render(){
   applyTheme();
   if(UI.tab==='schulden'){ UI.tab='geld'; UI.geld='debt'; }
   const v={heute:vHeute,kalender:vKalender,geld:vGeld,pakete:vPakete,projekte:vProjekte,listen:vListen,verlauf:vVerlauf,fristen:vFristen,einstellungen:vEinstellungen}[UI.tab]||vHeute;
   app.innerHTML='<div class="screen wrap">'+v()+'<div style="height:24px"></div></div>';
   document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===(UI.tab==='verlauf'?UI.hfrom||'einstellungen':UI.tab==='listen'||UI.tab==='fristen'?'einstellungen':UI.tab)));
+  layoutHome();
   onScroll();
   const rt=document.getElementById('remT');
   if(rt) rt.addEventListener('change',()=>{ if(rt.value){ S.settings.remindTime=rt.value; save(); render(); } });
@@ -2289,6 +2307,7 @@ app.addEventListener('click',async e=>{
   else if(a==='debt') debtDetail(b.dataset.id);
   else if(a==='new') newItem(b.dataset.w);
   else if(a==='edit') editSheet(b.dataset.id);
+  else if(a==='hdown'){ const n=b.nextElementSibling; if(n) scrollTo({top:n.getBoundingClientRect().top+scrollY-64,behavior:'smooth'}); }
   else if(a==='homeset') homeSheet();
   else if(a==='proj') projDetail(b.dataset.id);
   else if(a==='exp') expSheet(b.dataset.id);
