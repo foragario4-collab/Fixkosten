@@ -262,6 +262,7 @@ html.dark #toast{background:rgba(60,60,64,.92)}
 .wheel.w2{display:flex}.wheel.w2 .wl{flex:1}.wheel.w2 #hN div{text-align:right;padding-right:14px}.wheel.w2 #hU div{text-align:left;padding-left:14px}
 .dsec{margin-top:44px}.dsec.first{margin-top:18px}.dl .row .right .s.red,.dl .row .s.red{color:var(--red)}
 .hmoreb{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin-top:6px;padding:10px 0;color:var(--sub);font-size:14px;font-weight:500}.hmoreb+.dsec{margin-top:calc(78px + var(--sb))}.hmoreb[style*=none]+.dsec{margin-top:44px}
+.cal .d.ho .n{color:var(--red);font-weight:700}.cal .d.ho.td .n,.cal .d.ho.sel .n{color:#fff}
 .hbtn{position:relative}.hbtn svg{width:25px;height:25px}.hbtn i{position:absolute;top:3px;left:25px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--green);color:#fff;font:600 11px/18px "InterApp",sans-serif;text-align:center;box-shadow:0 0 0 2px var(--bg)}
 .dh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 20px 8px}
 .dh b{font-size:20px;font-weight:700;letter-spacing:-.02em}
@@ -370,6 +371,7 @@ const IC = {
   cost: SV('<path d="M9 7h11M9 12h11M9 17h11"/><circle cx="4.5" cy="7" r=".9" fill="currentColor"/><circle cx="4.5" cy="12" r=".9" fill="currentColor"/><circle cx="4.5" cy="17" r=".9" fill="currentColor"/>'),
   proj: SV('<path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>'),
   pkg: SV('<path d="M12 3.2 20 7.3v9.4l-8 4.1-8-4.1V7.3z"/><path d="M4.2 7.4 12 11.5l7.8-4.1M12 11.5v9.2M8 5.3l8 4.2"/>'),
+  hol: SV('<path d="M6 21V4"/><path d="M6 4.5c4-2.4 8 2 12.5 0v9c-4.5 2-8.5-2.4-12.5 0"/>'),
   done: SV('<circle cx="12" cy="12" r="8.5"/><path d="m8.2 12.3 2.6 2.6 5-5.6"/>'),
   exp: SV('<path d="M4 7.5h14.5a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 7.5a2 2 0 0 1 2-2h11M16 13.5h.5"/>'),
   con: SV('<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4.2l2.6 1.6M9.5 2.8h5"/>'),
@@ -448,7 +450,7 @@ function sampleRaw(){
       {id:uid(),dir:'owed',person:'Markus',title:'Konzertkarte',amount:65,date:ymdOf(addDays(t,-12)),due:ymdOf(addDays(t,3)),note:'',payments:[],done:false},
       {id:uid(),dir:'owe',person:'Sandra',title:'Umzug geliehen',amount:300,date:ymdOf(addDays(t,-40)),due:'',note:'',payments:[{id:uid(),date:ymdOf(addDays(t,-10)),amount:100}],done:false}
     ],
-    settings:{autoPaid:true,theme:'auto',notif:false,payRemind:'1',remindTime:'09:00',debtRemind:true,pkgRemind:true,conRemind:true,track:true,home:{n:6,u:'w',ev:true,pay:true,inc:true,debt:true,task:true,pkg:true,con:true,list:true}}};
+    settings:{autoPaid:true,theme:'auto',notif:false,payRemind:'1',remindTime:'09:00',debtRemind:true,pkgRemind:true,conRemind:true,track:true,country:'AT',land:'',holRemind:true,home:{n:6,u:'w',ev:true,pay:true,inc:true,debt:true,task:true,pkg:true,con:true,list:true,hol:true}}};
   out.costs.forEach(c=>{ for(let k=ymIdx(c.start);k<ci;k++){ const ym=idxYm(k); if(occursIn(c,ym)) pays[c.id+'|'+ym]={s:'paid',d:ym+'-'+pad(Math.min(c.day,28))}; } });
   SKEYS.forEach(k=>out[k].forEach(x=>x.smp=1));
   return out;
@@ -465,9 +467,9 @@ const OSTATES=['way','here','toreturn','returned','refunded'];
 function migrate(d){
   ['expenses','contracts','notes'].forEach(k=>{ if(!Array.isArray(d[k])) d[k]=[]; }); if(!Array.isArray(d.lists)) d.lists=[{id:uid(),name:'Einkauf',color:'#34C759',items:[]}];
   d.evSt=d.evSt&&typeof d.evSt==='object'?d.evSt:{}; d.pays=d.pays||{}; d.incPays=d.incPays||{}; d.projects=Array.isArray(d.projects)?d.projects:[]; d.orders=Array.isArray(d.orders)?d.orders.filter(o=>o&&OSTATES.includes(o.status)):[]; d.costs=d.costs||[]; d.events=d.events||[]; d.debts=d.debts||[];
-  d.settings=Object.assign({autoPaid:true,theme:'auto',notif:false,payRemind:'1',remindTime:'09:00',debtRemind:true,pkgRemind:true,conRemind:true,track:true}, d.settings||{});
+  d.settings=Object.assign({autoPaid:true,theme:'auto',notif:false,payRemind:'1',remindTime:'09:00',debtRemind:true,pkgRemind:true,conRemind:true,track:true,country:'AT',land:'',holRemind:true}, d.settings||{});
   delete d.settings.ai;
-  d.settings.home=Object.assign({n:6,u:'w',ev:true,pay:true,inc:true,debt:true,task:true,pkg:true,con:true,list:true}, d.settings.home||{});
+  d.settings.home=Object.assign({n:6,u:'w',ev:true,pay:true,inc:true,debt:true,task:true,pkg:true,con:true,list:true,hol:true}, d.settings.home||{});
   if(d.settings.home.range!=null){ const m={7:[1,'w'],14:[2,'w'],21:[3,'w'],42:[6,'w'],31:[1,'m'],61:[2,'m'],92:[3,'m'],183:[6,'m'],366:[1,'y'],731:[2,'y'],1096:[3,'y']}[d.settings.home.range]||[6,'w']; d.settings.home.n=m[0]; d.settings.home.u=m[1]; delete d.settings.home.range; }
   if(!Array.isArray(d.incomes)){
     d.incomes=[];
@@ -622,6 +624,11 @@ function buildReminders(){
     const i=dInfo(d); if(i.done||!i.due) return;
     push('d|'+d.id+'|'+d.due, at(i.due,hh,mm), d.title||'Schulden', d.dir==='owe'?'Du schuldest '+d.person+' noch '+eur(i.rest)+' – heute fällig':d.person+' schuldet dir noch '+eur(i.rest)+' – heute fällig');
   });
+  if(S.settings.holRemind&&(S.settings.country==='AT'||S.settings.country==='DE')) for(let n=0;n<44;n++){
+    const d=addDays(today(),n), m=addDays(d,1); if(shopZu(d)||!shopZu(m)) continue; const nx=shopNext(d), F=[]; for(let q=m;q<nx;q=addDays(q,1)){ const f=holOn(q); if(f&&!f.soft) F.push(f); }
+    if(!F.length) continue; const x=holOn(d), st=x?shopInfo(x):null;
+    push('hol|'+ymdOf(d),at(d,9,0),F.map(f=>f.n).join(' und ')+': Geschäfte haben zu',(st&&st.st==='kurz'?'Heute: '+st.t+'. ':'Heute noch einkaufen. ')+'Wieder offen ab '+dateStr(nx)+'.');
+  }
   if(S.settings.conRemind) S.contracts.forEach(c=>{
     if(c.cancelled) return; const i=cInfo(c), far=(k,d,x)=>{ const w=at(d,hh,mm); if(w>now&&w<now+400*864e5) out.push({id:hash(k+'|'+c.id+'|'+ymdOf(i.dl)),at:w,title:c.name,text:x}); };
     if(i.gone||i.over) return;
@@ -719,7 +726,7 @@ let mlCache=null;
 function dayItems(d, filt){
   const H=filt?S.settings.home:{ev:1,pay:1,inc:1,debt:1}, ym=ymOf(d);
   let ml; if(mlCache){ ml=mlCache[ym]||(mlCache[ym]=monthList(ym)); } else ml=monthList(ym);
-  return {E:H.ev?evOccs(d,d).filter(o=>!filt||!o.st):[], P:H.pay?ml.filter(o=>o.day===d.getDate()&&(!filt||o.st!=='paid')):[], I:H.inc?incOccs(d,d):[], D:H.debt?S.debts.filter(x=>{ const i=dInfo(x); return !i.done&&i.due&&diffDays(i.due,d)===0; }):[], T:H.task!==false?taskOccs(d):[], K:H.pkg!==false?orderOn(d):[], C:H.con!==false?conOn(d):[]};
+  return {E:H.ev?evOccs(d,d).filter(o=>!filt||!o.st):[], P:H.pay?ml.filter(o=>o.day===d.getDate()&&(!filt||o.st!=='paid')):[], I:H.inc?incOccs(d,d):[], D:H.debt?S.debts.filter(x=>{ const i=dInfo(x); return !i.done&&i.due&&diffDays(i.due,d)===0; }):[], T:H.task!==false?taskOccs(d):[], K:H.pkg!==false?orderOn(d):[], C:H.con!==false?conOn(d):[], F:filt?(H.hol!==false&&diffDays(today(),d)<=14&&holOn(d)?[holOn(d)]:[]):[]};
 }
 function dayLabel(n,d){
   if(n===0) return 'Heute'; if(n===1) return 'Morgen'; if(n===2) return 'Übermorgen';
@@ -729,9 +736,9 @@ function dayLabel(n,d){
 }
 function farRel(n){ const m=Math.round(n/30.44); if(m<12) return 'in '+(m<=1?'einem Monat':m+' Monaten'); const y=Math.floor(m/12), r=m%12; return 'in '+(y===1?'einem Jahr':y+' Jahren')+(r?' und '+(r===1?'einem Monat':r+' Monaten'):''); }
 function dayBody(x){
-  return x.E.map(o=>evRow(o,false)).join('')+(x.T||[]).map(taskRow).join('')+x.C.map(cRow).join('')+x.K.map(orderRow).join('')+x.P.map(o=>occRow(o,false)).join('')+x.I.map(o=>incRow(o,false)).join('')+x.D.map(debtRow).join('');
+  return x.F.map(f=>holRow(f)).join('')+x.E.map(o=>evRow(o,false)).join('')+(x.T||[]).map(taskRow).join('')+x.C.map(cRow).join('')+x.K.map(orderRow).join('')+x.P.map(o=>occRow(o,false)).join('')+x.I.map(o=>incRow(o,false)).join('')+x.D.map(debtRow).join('');
 }
-const dayCount = x => x.E.length+x.P.length+x.I.length+x.D.length+(x.T||[]).length+x.K.length+x.C.length;
+const dayCount = x => x.E.length+x.P.length+x.I.length+x.D.length+(x.T||[]).length+x.K.length+x.C.length+x.F.length;
 function vHeute(){
   const t=today(), H=S.settings.home, DAYS=rangeDays()+1; mlCache={};
   const HD=histAll().filter(x=>x.date===ymdOf(t)&&!x.skip).length;
@@ -742,7 +749,7 @@ function vHeute(){
   const late=ot.map(taskRow).join('')+oc.map(cRow).join('')+ok.map(orderRow).join('')+over.map(o=>occRow(o)).join('')+od.map(debtRow).join('');
   const x0=dayItems(t,true), n0=dayCount(x0);
   const ls=H.list!==false?S.lists.map(l=>({l,o:l.items.filter(x=>!x.done)})).filter(x=>x.o.length&&/einkauf/i.test(x.l.name)):[];
-  h+='<div class="dsec first"><div class="card dl">'+late+(n0?dayBody(x0):late?'':emptyRow(HD?'Für heute alles erledigt':'Heute steht nichts an'))+ls.map(({l,o})=>'<button class="row ind tap" data-act="list" data-id="'+l.id+'"><span class="cicon" style="background:'+l.color+'">'+IC.list+'</span><div class="main"><div class="t">'+esc(l.name)+'</div><div class="s">'+esc(o.map(x=>x.t).join(', '))+'</div></div><div class="val">'+o.length+'</div>'+CHEV+'</button>').join('')+'</div>'+((n0||late)&&!S.settings.held?'<div class="sf">Tipp: Eintrag gedrückt halten, um ihn zu erledigen oder zu verschieben.</div>':'')+'</div>';
+  h+='<div class="dsec first"><div class="card dl">'+late+(n0?dayBody(x0):late?'':emptyRow(HD?'Für heute alles erledigt':'Heute steht nichts an'))+ls.map(({l,o})=>'<button class="row ind tap" data-act="list" data-id="'+l.id+'"><span class="cicon" style="background:'+l.color+'">'+IC.list+'</span><div class="main"><div class="t">'+esc(l.name)+'</div><div class="s">'+esc(o.map(x=>x.t).join(', '))+'</div></div><div class="val">'+o.length+'</div>'+CHEV+'</button>').join('')+'</div>'+((n0>x0.F.length||late)&&!S.settings.held?'<div class="sf">Tipp: Eintrag gedrückt halten, um ihn zu erledigen oder zu verschieben.</div>':'')+'</div>';
   let shown=0;
   h+='<div id="hgap"></div>';
   for(let n=1;n<DAYS;n++){
@@ -777,15 +784,16 @@ function vKalender(){
   for(let i=0;i<first;i++) h+='<div class="d x"></div>';
   for(let d=1;d<=n;d++){
     const wd=(first+d-1)%7, cs=by[d]||[];
-    h+='<button class="d'+(wd>4?' we':'')+(isCur&&d===t.getDate()?' td':'')+(d===UI.sel?' sel':'')+'" data-act="selday" data-d="'+d+'" aria-label="'+d+'. '+MON[m-1]+(cs.length?', '+cs.length+' Einträge':'')+'"><span class="n">'+d+'</span><span class="ds">'+cs.slice(0,4).map(c=>'<i style="background:'+c+'"></i>').join('')+'</span></button>';
+    const hd=holOn(new Date(y,m-1,d));
+    h+='<button class="d'+(hd&&!hd.soft?' ho':'')+(wd>4?' we':'')+(isCur&&d===t.getDate()?' td':'')+(d===UI.sel?' sel':'')+'" data-act="selday" data-d="'+d+'" aria-label="'+d+'. '+MON[m-1]+(hd?', '+hd.n:'')+(cs.length?', '+cs.length+' Einträge':'')+'"><span class="n">'+d+'</span><span class="ds">'+cs.slice(0,4).map(c=>'<i style="background:'+c+'"></i>').join('')+'</span></button>';
   }
   h+='</div></div>';
-  h+='<div class="legend" style="padding:0 20px;margin-top:12px"><span><i style="background:var(--blue)"></i>Termin</span><span><i style="background:var(--orange)"></i>Zahlung</span><span><i style="background:var(--green)"></i>Einnahme</span><span><i style="background:#AF52DE"></i>Schulden</span><span><i style="background:'+OCOL+'"></i>Paket</span><span><i style="background:#FF2D55"></i>Frist</span></div>';
+  h+='<div class="legend" style="padding:0 20px;margin-top:12px"><span><i style="background:var(--blue)"></i>Termin</span><span><i style="background:var(--orange)"></i>Zahlung</span><span><i style="background:var(--green)"></i>Einnahme</span><span><i style="background:#AF52DE"></i>Schulden</span><span><i style="background:'+OCOL+'"></i>Paket</span><span><i style="background:#FF2D55"></i>Frist</span>'+(S.settings.country?'<span><b style="color:var(--red);font-weight:700;margin-right:5px">1</b>Feiertag</span>':'')+'</div>';
   const sd=new Date(y,m-1,UI.sel);
-  const dE=E.filter(o=>o.d.getDate()===UI.sel), dP=P.filter(o=>o.day===UI.sel), dI=I.filter(o=>o.d.getDate()===UI.sel), dD=D.filter(d=>dInfo(d).due.getDate()===UI.sel), dK=K.filter(o=>oInfo(o).date.getDate()===UI.sel), dC=CC.filter(x=>x.i.dl.getDate()===UI.sel);
-  const any=dE.length+dP.length+dI.length+dD.length+dK.length+dC.length;
+  const dE=E.filter(o=>o.d.getDate()===UI.sel), dP=P.filter(o=>o.day===UI.sel), dI=I.filter(o=>o.d.getDate()===UI.sel), dD=D.filter(d=>dInfo(d).due.getDate()===UI.sel), dK=K.filter(o=>oInfo(o).date.getDate()===UI.sel), dC=CC.filter(x=>x.i.dl.getDate()===UI.sel), dF=holOn(sd);
+  const any=dE.length+dP.length+dI.length+dD.length+dK.length+dC.length+(dF?1:0);
   h+='<div class="sec"><div class="sh"><span>'+dateStr(sd,true)+'</span><button class="link" data-act="new" data-w="ev">+ Termin</button></div><div class="card">'+
-    (any? dE.map(o=>evRow(o,false)).join('')+dC.map(x=>cRow(x.c)).join('')+dK.map(orderRow).join('')+dP.map(o=>occRow(o,false)).join('')+dI.map(o=>incRow(o,false)).join('')+dD.map(debtRow).join('') : emptyRow('Nichts geplant'))+'</div></div>';
+    (any? (dF?holRow(dF):'')+dE.map(o=>evRow(o,false)).join('')+dC.map(x=>cRow(x.c)).join('')+dK.map(orderRow).join('')+dP.map(o=>occRow(o,false)).join('')+dI.map(o=>incRow(o,false)).join('')+dD.map(debtRow).join('') : emptyRow('Nichts geplant'))+'</div></div>';
   const up=evOccs(addDays(t,1),addDays(t,120)).filter(o=>!(o.d.getFullYear()===y&&o.d.getMonth()===m-1&&o.d.getDate()===UI.sel)&&!o.st).slice(0,6);
   if(up.length) h+=sec('Demnächst', up.map(o=>evRow(o)).join(''));
   return h;
@@ -1567,12 +1575,84 @@ function vTrackSet(){
   return '<div class="sec"><div class="sh"><span>Paketverfolgung</span></div><div class="card"><button class="row" data-act="trkon"><div class="main"><div class="t">Stand automatisch prüfen</div></div><span class="sw'+(on?' on':'')+'"></span></button>'+(on&&IS_APP?'<div class="row"><div class="main"><div class="t">Österreichische Post</div></div><div class="val">Bereit</div></div>'+k('dhl','DHL-Schlüssel',TR.dhl)+k('ups','UPS-Zugang',TR.ups):'')+'</div><div class="sf">An den Paketdienst geht nur die Sendungsnummer. Geprüft wird beim Öffnen und alle paar Stunden im Hintergrund.</div></div>';
 }
 
+/* ================= Feiertage & Öffnungszeiten ================= */
+const LANDS=[['AT','Österreich'],['DE','Deutschland'],['CH','Schweiz'],['HR','Kroatien'],['SI','Slowenien'],['IT','Italien'],['HU','Ungarn'],['RS','Serbien'],['','Keine Feiertage']];
+const LAENDER=[['','Nur bundesweite'],['BW','Baden-Württemberg'],['BY','Bayern'],['BE','Berlin'],['BB','Brandenburg'],['HB','Bremen'],['HH','Hamburg'],['HE','Hessen'],['MV','Mecklenburg-Vorpommern'],['NI','Niedersachsen'],['NW','Nordrhein-Westfalen'],['RP','Rheinland-Pfalz'],['SL','Saarland'],['SN','Sachsen'],['ST','Sachsen-Anhalt'],['SH','Schleswig-Holstein'],['TH','Thüringen']];
+function easter(y){ const a=y%19,b=y/100|0,c=y%100,d=b>>2,e=b%4,g=(8*b+13)/25|0,h=(19*a+b-d-g+15)%30,i=c>>2,k=c%4,l=(32+2*e+2*i-h-k)%7,m=(a+11*h+22*l)/451|0,n=h+l-7*m+114; return new Date(y,(n/31|0)-1,n%31+1); }
+function easterO(y){ const a=y%4,b=y%7,c=y%19,d=(19*c+15)%30,e=(2*a+4*b-d+34)%7,n=d+e+114; return new Date(y,(n/31|0)-1,n%31+1+13); }
+const holC={};
+/* Alle Feiertage eines Jahres: {'2026-12-25': {n: Name, note, soft}}; soft = kein gesetzlicher Feiertag, aber andere Öffnungszeiten */
+function holYear(y,c,l){
+  const key=y+c+l; if(holC[key]) return holC[key];
+  const R={}, put=(d,n,x)=>{ const k=ymdOf(d); if(R[k]&&!R[k].soft) R[k].n+=' / '+n; else R[k]=Object.assign({n},x); }, f=(m,d,n,x)=>put(new Date(y,m-1,d),n,x), E=easter(y), e=(o,n,x)=>put(addDays(E,o),n,x), is=s=>s.split(' ').includes(l);
+  if(c==='AT'){
+    f(1,1,'Neujahr'); f(1,6,'Heilige Drei Könige'); e(-2,'Karfreitag',{soft:1}); e(1,'Ostermontag'); f(5,1,'Staatsfeiertag'); e(39,'Christi Himmelfahrt'); e(50,'Pfingstmontag'); e(60,'Fronleichnam'); f(8,15,'Mariä Himmelfahrt'); f(10,26,'Nationalfeiertag'); f(11,1,'Allerheiligen'); f(12,8,'Mariä Empfängnis'); f(12,24,'Heiliger Abend',{soft:1}); f(12,25,'Christtag'); f(12,26,'Stefanitag'); f(12,31,'Silvester',{soft:1});
+  } else if(c==='DE'){
+    f(1,1,'Neujahr'); if(is('BW BY ST')) f(1,6,'Heilige Drei Könige'); if(is('BE MV')) f(3,8,'Frauentag'); if(l==='BE'&&y===2028) f(6,17,'75 Jahre Volksaufstand'); e(-2,'Karfreitag'); if(l==='BB') e(0,'Ostersonntag'); e(1,'Ostermontag'); f(5,1,'Tag der Arbeit'); e(39,'Christi Himmelfahrt'); if(l==='BB') e(49,'Pfingstsonntag'); e(50,'Pfingstmontag'); if(is('BW BY HE NW RP SL')) e(60,'Fronleichnam');
+    if(l==='SL') f(8,15,'Mariä Himmelfahrt'); if(l==='BY') f(8,15,'Mariä Himmelfahrt',{note:'Gilt nur in Gemeinden mit überwiegend katholischer Bevölkerung.'}); if(l==='TH') f(9,20,'Weltkindertag'); f(10,3,'Tag der Deutschen Einheit'); if(is('BB HB HH MV NI SN ST SH TH')) f(10,31,'Reformationstag'); if(is('BW BY NW RP SL')) f(11,1,'Allerheiligen');
+    if(l==='SN'){ const x=new Date(y,10,22); put(addDays(x,-((x.getDay()+4)%7)),'Buß- und Bettag'); }
+    f(12,24,'Heiligabend',{soft:1}); f(12,25,'1. Weihnachtstag'); f(12,26,'2. Weihnachtstag'); f(12,31,'Silvester',{soft:1});
+  } else if(c==='CH'){
+    const m={note:'Gilt in den meisten Kantonen, nicht in allen.'}; f(1,1,'Neujahr'); e(-2,'Karfreitag',m); e(1,'Ostermontag',m); e(39,'Auffahrt'); e(50,'Pfingstmontag',m); f(8,1,'Bundesfeier'); f(12,25,'Weihnachten'); f(12,26,'Stephanstag',m);
+  } else if(c==='HR'){
+    f(1,1,'Neujahr'); f(1,6,'Heilige Drei Könige'); e(0,'Ostersonntag'); e(1,'Ostermontag'); f(5,1,'Tag der Arbeit'); f(5,30,'Staatsfeiertag'); e(60,'Fronleichnam'); f(6,22,'Tag des antifaschistischen Kampfes'); f(8,5,'Tag des Sieges'); f(8,15,'Mariä Himmelfahrt'); f(11,1,'Allerheiligen'); f(11,18,'Gedenktag für die Opfer des Krieges'); f(12,25,'Weihnachten'); f(12,26,'Stefanitag');
+  } else if(c==='SI'){
+    f(1,1,'Neujahr'); f(1,2,'Neujahr, 2. Tag'); f(2,8,'Prešeren-Tag'); e(0,'Ostersonntag'); e(1,'Ostermontag'); f(4,27,'Tag des Widerstands'); f(5,1,'Tag der Arbeit'); f(5,2,'Tag der Arbeit, 2. Tag'); e(49,'Pfingstsonntag'); f(6,25,'Staatsfeiertag'); f(8,15,'Mariä Himmelfahrt'); f(10,31,'Reformationstag'); f(11,1,'Allerheiligen'); f(12,25,'Weihnachten'); f(12,26,'Tag der Unabhängigkeit');
+  } else if(c==='IT'){
+    f(1,1,'Neujahr'); f(1,6,'Heilige Drei Könige'); e(0,'Ostersonntag'); e(1,'Ostermontag'); f(4,25,'Tag der Befreiung'); f(5,1,'Tag der Arbeit'); f(6,2,'Tag der Republik'); f(8,15,'Ferragosto'); if(y>=2026) f(10,4,'Heiliger Franziskus'); f(11,1,'Allerheiligen'); f(12,8,'Mariä Empfängnis'); f(12,25,'Weihnachten'); f(12,26,'Stefanitag');
+  } else if(c==='HU'){
+    f(1,1,'Neujahr'); f(3,15,'Nationalfeiertag'); e(-2,'Karfreitag'); e(0,'Ostersonntag'); e(1,'Ostermontag'); f(5,1,'Tag der Arbeit'); e(49,'Pfingstsonntag'); e(50,'Pfingstmontag'); f(8,20,'Staatsgründungstag'); f(10,23,'Nationalfeiertag'); f(11,1,'Allerheiligen'); f(12,24,'Heiliger Abend'); f(12,25,'Weihnachten'); f(12,26,'2. Weihnachtstag');
+  } else if(c==='RS'){
+    const O=easterO(y), o=(n,x)=>put(addDays(O,n),x); f(1,7,'Orthodoxe Weihnachten'); o(-2,'Orthodoxer Karfreitag'); o(-1,'Orthodoxer Karsamstag'); o(0,'Orthodoxer Ostersonntag'); o(1,'Orthodoxer Ostermontag');
+    [[1,1,'Neujahr',2],[2,15,'Staatsfeiertag',2],[5,1,'Tag der Arbeit',2],[11,11,'Tag des Waffenstillstands',1]].forEach(([m,d,n,k])=>{ let so=false; for(let i=0;i<k;i++){ const x=new Date(y,m-1,d+i); put(x,n); if(x.getDay()===0) so=true; } if(so){ let x=new Date(y,m-1,d+k); while(R[ymdOf(x)]) x=addDays(x,1); put(x,n+' (Ersatztag)'); } });
+  }
+  return holC[key]=R;
+}
+const holOn=d=>{ const c=S.settings.country; if(!c) return null; const r=holYear(d.getFullYear(),c,c==='DE'?S.settings.land||'':'')[ymdOf(d)]; return r?Object.assign({d,c},r):null; };
+/* Haben Geschäfte an diesem Tag zu? Nur für Österreich und Deutschland hinterlegt. */
+function shopZu(d){ const x=holOn(d), so=d.getDay()===0; if(so) return true; if(!x||x.soft) return false; return !(x.c==='AT'&&d.getMonth()===11&&d.getDate()===8); }
+function shopNext(d){ let x=addDays(d,1), n=0; while(shopZu(x)&&n++<10) x=addDays(x,1); return x; }
+/* st: zu | kurz | offen | '' (unbekannt), t = Kurztext, rows = Einzelheiten */
+function shopInfo(x){
+  const d=x.d, so=d.getDay()===0, md=(d.getMonth()+1)*100+d.getDate(), at=x.c==='AT', de=x.c==='DE', wer='Supermärkte', rest='Andere Geschäfte';
+  if(!at&&!de) return {st:'',t:'Viele Geschäfte haben zu oder kürzer offen',rows:[]};
+  const immer=[['Bahnhof, Flughafen, Tankstelle','Teils offen'],['Apotheken','Notdienst']];
+  const zu={st:'zu',t:'Geschäfte zu, wieder offen '+(WD[shopNext(d).getDay()]+', '+dNear(shopNext(d))).replace(/ /g,'\u00a0'),rows:[[wer,'Geschlossen'],['Drogerien',"Geschlossen"],[rest,'Geschlossen']].concat(immer)};
+  if(md===1224&&!so) return at?{st:'kurz',t:'Geschäfte bis 14 Uhr, Supermärkte meist bis 13',rows:[[wer,'Meist bis 13 Uhr'],[rest,'Bis 14 Uhr'],['Süßwaren und Blumen','Bis 18 Uhr'],['Christbäume','Bis 20 Uhr']]}:{st:'kurz',t:'Geschäfte bis 14 Uhr',rows:[[wer,'Bis 14 Uhr'],[rest,'Bis 14 Uhr'],immer[0]]};
+  if(md===1231&&!so) return at?{st:'kurz',t:'Lebensmittel bis 18 Uhr, sonst bis 17',rows:[['Lebensmittel','Bis 18 Uhr'],[rest,'Bis 17 Uhr'],['Süßwaren, Blumen, Silvesterartikel','Bis 20 Uhr']],foot:'Viele Supermärkte sperren schon zwischen 15 und 17 Uhr zu.'}:{st:'kurz',t:'Viele Geschäfte schließen früher',rows:[[wer,'Oft kürzer offen'],[rest,'Oft kürzer offen']],foot:'In einigen Bundesländern ist um 14 Uhr Schluss.'};
+  if(at&&md===1208&&!so) return {st:'kurz',t:'Geschäfte dürfen 10 bis 18 Uhr offen haben',rows:[[wer,'10 bis 18 Uhr möglich'],[rest,'10 bis 18 Uhr möglich'],immer[1]],foot:'Nicht jedes Geschäft macht auf.'};
+  if(x.soft&&!so) return {st:'offen',t:'Kein gesetzlicher Feiertag, Geschäfte offen',rows:[[wer,'Normal offen'],[rest,'Normal offen']]};
+  return zu;
+}
+const holCol=s=>s==='zu'?'red':s==='kurz'?'orange':s==='offen'?'green':'subc';
+const holRow=(x,date)=>{ const s=shopInfo(x); return '<button class="row ind tap" data-act="hol" data-d="'+ymdOf(x.d)+'"><span class="cicon" style="background:'+(x.soft?'#8E8E93':'#FF3B30')+'">'+IC.hol+'</span><div class="main"><div class="t">'+esc(x.n)+'</div><div class="s" style="white-space:normal">'+(date?dateStr(x.d)+' · ':'')+(date&&s.st==='zu'?'Geschäfte zu':s.t)+'</div></div>'+CHEV+'</button>'; };
+function holSheet(ds){
+  const x=holOn(parseYmd(ds)); if(!x) return; const s=shopInfo(x), n=diffDays(today(),x.d), land=(LANDS.find(l=>l[0]===x.c)||[])[1]+(x.c==='DE'&&S.settings.land?', '+(LAENDER.find(l=>l[0]===S.settings.land)||[])[1]:'');
+  const nx=shopNext(x.d);
+  openSheet({title:'',left:'Schließen',body:'<div class="shero" style="padding-top:6px"><span class="picon big" style="background:'+(x.soft?'#8E8E93':'#FF3B30')+'"><span class="cbig">'+IC.hol+'</span></span><div class="sh-t">'+esc(x.n)+'</div><div class="sh-s">'+dateStr(x.d,true)+(n===0?' · heute':n===1?' · morgen':n>1?' · in '+n+' Tagen':'')+'</div><span class="pill '+({zu:'r',kurz:'o',offen:'g'}[s.st]||'b')+'">'+({zu:'Geschäfte zu',kurz:'Kürzer offen',offen:'Normal offen'}[s.st]||'Je nach Ort')+'</span></div>'+
+    (s.rows.length?sec('Geschäfte',s.rows.map(([a,b])=>'<div class="row"><div class="main"><div class="t" style="white-space:normal">'+a+'</div></div><div class="val '+(b==='Geschlossen'?'red':'')+'" style="white-space:normal;text-align:right;max-width:52%">'+b+'</div></div>').join('')):sec('Geschäfte',emptyRow(s.t+'. Am besten vor Ort nachsehen.')))+
+    (s.st&&shopZu(addDays(x.d,1))||s.st==='zu'?'<div class="sec"><div class="card"><div class="row"><div class="main"><div class="t">Nächster Einkaufstag</div></div><div class="val" style="color:var(--text);font-weight:600">'+dateStr(nx)+'</div></div></div></div>':'')+
+    '<div class="sf" style="padding-top:12px">'+[x.note,s.foot,x.soft?'Kein gesetzlicher Feiertag.':'',s.rows.length?'Das sind die allgemeinen Regeln für '+land+'. Einzelne Geschäfte können abweichen.':''].filter(Boolean).join(' ')+'</div>',init:()=>{}});
+}
+function holList(from,months){ const L=[], end=addMon(from,months); for(let y=from.getFullYear();y<=end.getFullYear();y++){ const c=S.settings.country; if(!c) break; Object.keys(holYear(y,c,c==='DE'?S.settings.land||'':'')).forEach(k=>{ const d=parseYmd(k); if(d>=from&&d<=end) L.push(holOn(d)); }); } return L.sort((a,b)=>a.d-b.d); }
+function pickList(title,L,cur,fn){ openSheet({title,left:'Abbrechen',body:'<div class="sec" style="margin-top:10px"><div class="card">'+L.map(([v,n])=>'<button class="row tap" data-pk="'+v+'"><div class="main"><div class="t">'+n+'</div></div>'+(v===cur?'<span style="color:var(--blue);width:20px;height:20px;display:block">'+ICK+'</span>':'')+'</button>').join('')+'</div></div>',init:()=>{ shB.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{ closeSheet(); fn(b.dataset.pk); save(); render(); }); }}); }
+function vFeiertage(){
+  const s=S.settings, c=s.country, name=(LANDS.find(l=>l[0]===c)||LANDS[0])[1];
+  let h=backNav('Feiertage','')+'<div class="lt">Feiertage</div>';
+  h+='<div class="card" style="margin-top:16px"><button class="row tap" data-act="holland"><div class="main"><div class="t">Land</div></div><div class="val">'+name+'</div>'+CHEV+'</button>'+(c==='DE'?'<button class="row tap" data-act="holbl"><div class="main"><div class="t">Bundesland</div></div><div class="val">'+(LAENDER.find(l=>l[0]===(s.land||''))||LAENDER[0])[1]+'</div>'+CHEV+'</button>':'')+(c==='AT'||c==='DE'?'<button class="row" data-act="holrem"><div class="main"><div class="t">Ans Einkaufen erinnern</div></div><span class="sw'+(s.holRemind?' on':'')+'"></span></button>':'')+'</div>';
+  if(!c) return h+'<div class="sf">Wähle ein Land, dann stehen die Feiertage auf der Startseite und im Kalender.</div>';
+  if(s.holRemind&&!s.notif&&IS_APP&&(c==='AT'||c==='DE')) h+='<div class="sf orange">Mitteilungen sind noch aus. Einschalten unter „Mehr“.</div>';
+  else if(c!=='AT'&&c!=='DE') h+='<div class="sf">Genaue Angaben zu den Geschäften gibt es für Österreich und Deutschland.</div>';
+  const L=holList(today(),14); [...new Set(L.map(x=>x.d.getFullYear()))].forEach(y=>{ h+=sec(String(y),L.filter(x=>x.d.getFullYear()===y).map(x=>holRow(x,true)).join('')); });
+  return h;
+}
+
 /* ================= Bildschirm: Einstellungen ================= */
 function vEinstellungen(){
   const s=S.settings;
   let h=nav('Mehr')+'<div class="lt">Mehr</div>';
   const go=(t,n,c,ic,sub)=>'<button class="row ind tap" data-act="tab" data-t="'+t+'"><span class="cicon" style="background:'+c+'">'+IC[ic]+'</span><div class="main"><div class="t">'+n+'</div><div class="s">'+sub+'</div></div>'+CHEV+'</button>';
-  h+='<div class="card" style="margin-top:16px">'+go('listen','Listen & Notizen','#30B0C7','list','Einkauf, Ideen, Merkzettel')+go('fristen','Verträge & Fristen','#FF2D55','con',(()=>{ const n=conSoon(); return n?n+(n===1?' Frist':' Fristen')+' bald fällig':'Kündigung, Garantie, Pickerl'; })())+go('verlauf','Verlauf','#34C759','done','Was du schon erledigt hast')+'</div>';
+  h+='<div class="card" style="margin-top:16px">'+go('listen','Listen & Notizen','#30B0C7','list','Einkauf, Ideen, Merkzettel')+go('fristen','Verträge & Fristen','#FF2D55','con',(()=>{ const n=conSoon(); return n?n+(n===1?' Frist':' Fristen')+' bald fällig':'Kündigung, Garantie, Pickerl'; })())+go('feiertage','Feiertage','#FF3B30','hol',(()=>{ const n=holList(today(),12).find(x=>!x.soft); return n?'Als Nächstes: '+n.n:'Land auswählen'; })())+go('verlauf','Verlauf','#34C759','done','Was du schon erledigt hast')+'</div>';
   if(IS_APP){
     h+='<div class="sec"><div class="sh"><span>Erinnerungen</span></div><div class="card"><button class="row" data-act="notif"><div class="main"><div class="t">Mitteilungen</div></div><span class="sw'+(s.notif?' on':'')+'"></span></button>';
     if(s.notif){
@@ -1622,9 +1702,9 @@ try{ new ResizeObserver(()=>layoutHome()).observe(document.getElementById('tabba
 function render(){
   applyTheme();
   if(UI.tab==='schulden'){ UI.tab='geld'; UI.geld='debt'; }
-  const v={heute:vHeute,kalender:vKalender,geld:vGeld,pakete:vPakete,projekte:vProjekte,listen:vListen,verlauf:vVerlauf,fristen:vFristen,einstellungen:vEinstellungen}[UI.tab]||vHeute;
+  const v={heute:vHeute,kalender:vKalender,geld:vGeld,pakete:vPakete,projekte:vProjekte,listen:vListen,verlauf:vVerlauf,fristen:vFristen,feiertage:vFeiertage,einstellungen:vEinstellungen}[UI.tab]||vHeute;
   app.innerHTML='<div class="screen wrap">'+v()+'<div style="height:24px"></div></div>';
-  document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===(UI.tab==='verlauf'?UI.hfrom||'einstellungen':UI.tab==='listen'||UI.tab==='fristen'?'einstellungen':UI.tab)));
+  document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab===(UI.tab==='verlauf'?UI.hfrom||'einstellungen':UI.tab==='listen'||UI.tab==='fristen'||UI.tab==='feiertage'?'einstellungen':UI.tab)));
   layoutHome();
   onScroll();
   const rt=document.getElementById('remT');
@@ -1717,7 +1797,7 @@ function rangeDays(){ const H=S.settings.home, n=H.n, t=today();
   const months=H.u==='m'?n:n*12; return diffDays(t,new Date(t.getFullYear(),t.getMonth()+months,t.getDate())); }
 const unitName = (u,n) => { const x=UNITS.find(k=>k.u===u)||UNITS[1]; return n===1?x.one:x.many; };
 const rangeName = () => S.settings.home.n+' '+unitName(S.settings.home.u,S.settings.home.n);
-const HOMEK=[['ev','Termine','#007AFF'],['task','Aufgaben','#AF52DE'],['pkg','Pakete','#A2845E'],['con','Fristen','#FF2D55'],['list','Einkaufsliste','#30B0C7'],['pay','Zahlungen','#FF9500'],['inc','Einnahmen','#34C759'],['debt','Schulden','#5856D6']];
+const HOMEK=[['ev','Termine','#007AFF'],['task','Aufgaben','#AF52DE'],['pkg','Pakete','#A2845E'],['con','Fristen','#FF2D55'],['list','Einkaufsliste','#30B0C7'],['hol','Feiertage','#FF3B30'],['pay','Zahlungen','#FF9500'],['inc','Einnahmen','#34C759'],['debt','Schulden','#5856D6']];
 function homeSheet(){
   const H=S.settings.home;
   const nums=Array.from({length:30},(_,i)=>String(i+1));
@@ -2294,6 +2374,10 @@ app.addEventListener('click',async e=>{
   else if(a==='thism'){ UI.ym=ymOf(today()); UI.sel=today().getDate(); render(); }
   else if(a==='trkon'){ S.settings.track=!S.settings.track; save(); render(); }
   else if(a==='trkey') keySheet(b.dataset.v);
+  else if(a==='hol') holSheet(b.dataset.d);
+  else if(a==='holland') pickList('Land',LANDS,S.settings.country,v=>{ S.settings.country=v; });
+  else if(a==='holbl') pickList('Bundesland',LAENDER,S.settings.land||'',v=>{ S.settings.land=v; });
+  else if(a==='holrem'){ S.settings.holRemind=!S.settings.holRemind; save(); render(); }
   else if(a==='hist') histMenu(b.dataset.k);
   else if(a==='verlauf'){ UI.hfrom='heute'; UI.hseg='all'; UI.hmax=60; UI.tab='verlauf'; scrollTo(0,0); render(); }
   else if(a==='hseg'){ UI.hseg=b.dataset.v; UI.hmax=60; render(); }
@@ -2363,7 +2447,7 @@ window.onResume=()=>{
   trMerge(); if(!sh.classList.contains('open')) render(); else odRefresh();
   scheduleSoon(); trSync(30);
 };
-window.appBack=()=>{ if(sh.classList.contains('open')){ dismiss(); return true; } if(UI.tab!=='heute'){ UI.tab=UI.tab==='verlauf'?UI.hfrom||'einstellungen':UI.tab==='listen'||UI.tab==='fristen'?'einstellungen':'heute'; scrollTo(0,0); render(); return true; } return false; };
+window.appBack=()=>{ if(sh.classList.contains('open')){ dismiss(); return true; } if(UI.tab!=='heute'){ UI.tab=UI.tab==='verlauf'?UI.hfrom||'einstellungen':UI.tab==='listen'||UI.tab==='fristen'||UI.tab==='feiertage'?'einstellungen':'heute'; scrollTo(0,0); render(); return true; } return false; };
 
 /* ================= In-App-Update ================= */
 function appVersion(){ try{ return 'Version '+Android.version(); }catch(e){ return ''; } }
