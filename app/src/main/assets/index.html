@@ -260,7 +260,8 @@ html.dark #toast{background:rgba(60,60,64,.92)}
 .wheel+.row::before{content:"";position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--sep)}
 .row.wopen .val{color:var(--blue)}
 .wheel.w2{display:flex}.wheel.w2 .wl{flex:1}.wheel.w2 #hN div{text-align:right;padding-right:14px}.wheel.w2 #hU div{text-align:left;padding-left:14px}
-.dsec{margin-top:26px}
+.dsec{margin-top:44px}.dsec.first{margin-top:18px}.dl .row .right .s.red,.dl .row .s.red{color:var(--red)}
+.hbtn{position:relative}.hbtn svg{width:25px;height:25px}.hbtn i{position:absolute;top:3px;left:25px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--green);color:#fff;font:600 11px/18px "InterApp",sans-serif;text-align:center;box-shadow:0 0 0 2px var(--bg)}
 .dh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 20px 8px}
 .dh b{font-size:20px;font-weight:700;letter-spacing:-.02em}
 .dh span{font-size:15px;color:var(--sub);font-variant-numeric:tabular-nums}
@@ -732,16 +733,15 @@ function dayBody(x){
 const dayCount = x => x.E.length+x.P.length+x.I.length+x.D.length+(x.T||[]).length+x.K.length+x.C.length;
 function vHeute(){
   const t=today(), H=S.settings.home, DAYS=rangeDays()+1; mlCache={};
-  let h=nav('Heute','all')+'<div class="lt">Heute</div><div class="lsub">'+dateStr(t,true)+'</div>';
+  const HD=histAll().filter(x=>x.date===ymdOf(t)&&!x.skip).length;
+  let h=nav('Heute','all','<button class="act hbtn" data-act="verlauf" aria-label="Verlauf'+(HD?', heute '+HD+' erledigt':'')+'">'+SV('<path d="M4.6 8.6A8.5 8.5 0 1 1 3.5 12"/><path d="M4 4v5h5"/><path d="M12 7.5v4.8l3.2 1.9"/>')+(HD?'<i>'+HD+'</i>':'')+'</button>')+'<div class="lt">Heute</div><div class="lsub">'+dateStr(t,true)+'</div>';
   if(S.sample) h+='<div class="sample"><span>Das sind Beispieldaten zum Ausprobieren.</span><button data-act="clearsample">Entfernen</button></div>';
   const over=H.pay?payWindow().filter(o=>o.st==='over'):[], od=H.debt?S.debts.filter(d=>dInfo(d).over):[], ot=H.task!==false?overdueTasks():[], ok=H.pkg!==false?overdueOrders():[], oc=H.con!==false?conOver():[];
-  if(over.length||od.length||ot.length||ok.length||oc.length) h+='<div class="dsec"><div class="dh red"><b>Überfällig</b><span>'+(over.length?eur(over.reduce((s,o)=>s+o.amount,0)):'')+'</span></div><div class="card dl">'+ot.map(taskRow).join('')+oc.map(cRow).join('')+ok.map(orderRow).join('')+over.map(o=>occRow(o)).join('')+od.map(debtRow).join('')+'</div></div>';
-  // Heute: ohne Kopfzeile, steht einfach da
-  const x0=dayItems(t,true), HD=histAll().filter(x=>x.date===ymdOf(t));
-  h+='<div class="dsec" style="margin-top:'+(over.length||od.length||ot.length||ok.length||oc.length||S.sample?'26px':'16px')+'"><div class="card dl">'+(dayCount(x0)?dayBody(x0):emptyRow(HD.length?'Für heute alles erledigt':'Heute steht nichts an'))+'</div>'+(dayCount(x0)&&!S.settings.held?'<div class="sf">Tipp: Eintrag gedrückt halten, um ihn zu erledigen oder zu verschieben.</div>':'')+'</div>';
+  // Heute ist ein Block: zuerst Überfälliges (rot), dann der Tag, zuletzt die Einkaufsliste
+  const late=ot.map(taskRow).join('')+oc.map(cRow).join('')+ok.map(orderRow).join('')+over.map(o=>occRow(o)).join('')+od.map(debtRow).join('');
+  const x0=dayItems(t,true), n0=dayCount(x0);
   const ls=H.list!==false?S.lists.map(l=>({l,o:l.items.filter(x=>!x.done)})).filter(x=>x.o.length&&/einkauf/i.test(x.l.name)):[];
-  if(ls.length) h+='<div class="card dl" style="margin-top:12px">'+ls.map(({l,o})=>'<button class="row ind tap" data-act="list" data-id="'+l.id+'"><span class="cicon" style="background:'+l.color+'">'+IC.list+'</span><div class="main"><div class="t">'+esc(l.name)+'</div><div class="s">'+esc(o.map(x=>x.t).join(', '))+'</div></div><div class="val">'+o.length+'</div>'+CHEV+'</button>').join('')+'</div>';
-  if(HD.length) h+='<div class="dsec"><div class="dh"><b>Erledigt</b><button class="dhl" data-act="verlauf">Verlauf</button></div><div class="card dl">'+HD.slice(0,4).map(histRow).join('')+(HD.length>4?'<button class="row tap" data-act="verlauf"><div class="main"><div class="t blue" style="text-align:center">Alle '+HD.length+' anzeigen</div></div></button>':'')+'</div></div>';
+  h+='<div class="dsec first"><div class="card dl">'+late+(n0?dayBody(x0):late?'':emptyRow(HD?'Für heute alles erledigt':'Heute steht nichts an'))+ls.map(({l,o})=>'<button class="row ind tap" data-act="list" data-id="'+l.id+'"><span class="cicon" style="background:'+l.color+'">'+IC.list+'</span><div class="main"><div class="t">'+esc(l.name)+'</div><div class="s">'+esc(o.map(x=>x.t).join(', '))+'</div></div><div class="val">'+o.length+'</div>'+CHEV+'</button>').join('')+'</div>'+((n0||late)&&!S.settings.held?'<div class="sf">Tipp: Eintrag gedrückt halten, um ihn zu erledigen oder zu verschieben.</div>':'')+'</div>';
   let shown=0;
   for(let n=1;n<DAYS;n++){
     const d=addDays(t,n), x=dayItems(d,true), c=dayCount(x);
@@ -750,9 +750,7 @@ function vHeute(){
     if(n>1) shown++;
   }
   mlCache=null;
-  const offs=HOMEK.filter(k=>!H[k[0]]).map(k=>k[1]);
-  h+='<div class="sf" style="text-align:center;padding-top:18px">'+(shown?'Vorschau: '+rangeName():(S.settings.home.n===1?'Bis in '+({d:'einem Tag',w:'einer Woche',m:'einem Monat',y:'einem Jahr'})[S.settings.home.u]:'In den nächsten '+S.settings.home.n+' '+({d:'Tagen',w:'Wochen',m:'Monaten',y:'Jahren'})[S.settings.home.u])+' ist sonst nichts geplant')+(offs.length?' · ausgeblendet: '+offs.join(', '):'')+'</div>'+
-     '<div class="btnrow" style="margin-top:14px"><button class="btn plain" data-act="homeset">Startseite anpassen</button></div>'+(HD.length?'':'<div class="btnrow"><button class="btn plain" data-act="verlauf">Verlauf ansehen</button></div>');
+  if(!shown) h+='<div class="sf" style="text-align:center;padding-top:28px">Danach ist nichts geplant</div>';
   return h;
 }
 
@@ -1456,7 +1454,7 @@ function vVerlauf(){
   const mon=ymdOf(addDays(t,-((t.getDay()+6)%7))), wk=A.filter(x=>x.date>=mon&&!x.skip).length;
   let h=backNav('Verlauf','')+'<div class="lt">Verlauf</div>'+(A.length?'<div class="lsub">'+(wk?wk+(wk===1?' Sache':' Sachen')+' diese Woche erledigt':'Diese Woche noch nichts erledigt')+'</div>':'');
   if(home) h=h.replace('data-t="einstellungen"','data-t="heute"').replace('</svg>Mehr<','</svg>Heute<');
-  if(!A.length) return h+'<div class="empty"><b>Noch nichts erledigt</b>Halte auf der Startseite einen Eintrag gedrückt und tippe auf „Erledigt“. Hier siehst du dann alles, was du geschafft hast.</div>';
+  if(!A.length) return h+'<div class="empty"><b>Noch nichts erledigt</b>Halte einen Eintrag gedrückt und tippe auf „Erledigt“. Hier siehst du dann alles, was du geschafft hast.</div>';
   h+='<div class="segtop segauto"><div class="segc">'+HSEG.map(([v,n])=>'<button data-act="hseg" data-v="'+v+'" class="'+(g===v?'on':'')+'">'+n+'</button>').join('')+'</div></div>';
   if(!L.length) return h+'<div class="empty" style="padding-top:40px"><b>Nichts dabei</b>Hier gibt es noch keinen Eintrag.</div>';
   const max=UI.hmax||60, V=L.slice(0,max);
