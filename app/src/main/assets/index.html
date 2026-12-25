@@ -1875,7 +1875,7 @@ function vEinstellungen(){
   h+=sec('Startseite','<button class="row tap" data-act="homeset"><div class="main"><div class="t">Vorschau & Anzeige</div><div class="s">'+rangeName()+' · '+(HOMEK.filter(k=>S.settings.home[k[0]]).map(k=>k[1]).join(', ')||'nichts')+'</div></div>'+CHEV+'</button>');
   h+='<div class="sec"><div class="sh"><span>Abbuchungen</span></div><div class="card"><button class="row" data-act="autopaid"><div class="main"><div class="t">Automatisch als erledigt</div></div><span class="sw'+(s.autoPaid?' on':'')+'"></span></button></div><div class="sf">Fixkosten mit Zahlungsart „Abbuchung“ werden am Fälligkeitstag abgehakt. Überweisungen hakst du selbst ab.</div></div>';
   h+='<div class="sec"><div class="sh"><span>Darstellung</span></div><div class="segwrap"><div class="segc">'+[['auto','Automatisch'],['light','Hell'],['dark','Dunkel']].map(([v,n])=>'<button data-act="theme" data-v="'+v+'" class="'+(s.theme===v?'on':'')+'">'+n+'</button>').join('')+'</div></div></div>';
-  h+='<div class="sec"><div class="sh"><span>Leiste</span></div><div class="segwrap"><div class="segc">'+[['left','Links'],['right','Rechts'],['bottom','Unten']].map(([v,n])=>'<button data-act="bar" data-v="'+v+'" class="'+(s.bar===v?'on':'')+'">'+n+'</button>').join('')+'</div></div>'+(barSide()?'<div class="card" style="margin-top:10px">'+durRow('bar','Ausblenden nach',s.barHide,BARO)+(s.order&&s.order.join()!==TABO.join()?'<button class="row tap" data-act="barreset"><div class="main"><div class="t blue">Reihenfolge zurücksetzen</div></div></button>':'')+'</div>':'')+'<div class="sf">'+(barSide()?'Tipp in der Leiste auf eine leere Stelle, dann siehst du die Namen. Mit den drei Strichen blendest du sie aus und mit allen Namen wieder ein. Gleite mit dem Finger über die Symbole und lass los, um dorthin zu springen. Der Finger darf dabei auch weit daneben sein, ganz oben losgelassen passiert nichts. Halte ein Symbol länger gedrückt, um es zu verschieben.':'Links oder rechts passen mehr Symbole hinein.')+'</div></div>';
+  h+='<div class="sec"><div class="sh"><span>Leiste</span></div><div class="segwrap"><div class="segc">'+[['left','Links'],['right','Rechts'],['bottom','Unten']].map(([v,n])=>'<button data-act="bar" data-v="'+v+'" class="'+(s.bar===v?'on':'')+'">'+n+'</button>').join('')+'</div></div>'+(barSide()?'<div class="card" style="margin-top:10px">'+durRow('bar','Nach Auswahl ausblenden',s.barHide,BARO)+(s.order&&s.order.join()!==TABO.join()?'<button class="row tap" data-act="barreset"><div class="main"><div class="t blue">Reihenfolge zurücksetzen</div></div></button>':'')+'</div>':'')+'<div class="sf">'+(barSide()?'Tippst oder scrollst du im Bereich, verschwindet die Leiste sofort. Tipp in der Leiste auf eine leere Stelle, dann siehst du die Namen. Mit den drei Strichen blendest du sie aus und mit allen Namen wieder ein. Gleite mit dem Finger über die Symbole und lass los, um dorthin zu springen. Der Finger darf dabei auch weit daneben sein, ganz oben losgelassen passiert nichts. Halte ein Symbol länger gedrückt, um es zu verschieben.':'Links oder rechts passen mehr Symbole hinein.')+'</div></div>';
   h+='<div class="sec"><div class="sh"><span>Daten</span></div><div class="card">'+
     (IS_APP?'<button class="row tap" data-act="bksave"><div class="main"><div class="t blue">Als Datei speichern</div></div></button><button class="row tap" data-act="bkopen"><div class="main"><div class="t blue">Aus Datei wiederherstellen</div></div></button>':'')+
     '<button class="row tap" data-act="export"><div class="main"><div class="t blue">Sicherung als Text kopieren</div></div></button>'+
@@ -1911,7 +1911,13 @@ function applyBar(){ const c=document.body.classList, s=barSide(); c.toggle('sid
 let barT=null, barU=0;
 function barHide(on){ const c=document.body.classList; clearTimeout(barT); if(!barSide()||c.contains('bh')===on) return; c.toggle('bh',on); c.remove('bx'); setTimeout(layoutHome,260); }
 ['touchmove','wheel'].forEach(n=>addEventListener(n,e=>{ if(!e.target.closest||!e.target.closest('#tabbar,#sheet,.wheel')) barU=Date.now(); },{passive:true}));
-addEventListener('scroll',()=>{ const p=durP(S.settings.barHide); if(!p||!barSide()||(Date.now()-barU>1500&&!barT)) return; clearTimeout(barT); barT=setTimeout(()=>{ barT=null; barHide(true); },p.n*1000); },{passive:true});
+/* Nach dem Auswählen läuft die eingestellte Zeit; ein Tipp in den Inhalt oder Scrollen blendet sofort aus.
+   Erst nach dem Loslassen bzw. wenn das Scrollen steht, damit nichts unter dem Finger wegrutscht. */
+const barAuto=()=>barSide()&&!!durP(S.settings.barHide);
+function barLater(){ clearTimeout(barT); barT=null; const p=durP(S.settings.barHide); if(p&&barSide()) barT=setTimeout(()=>{ barT=null; barHide(true); },p.n*1000); }
+let barS=null;
+addEventListener('scroll',()=>{ if(!barAuto()||document.body.classList.contains('bh')||(Date.now()-barU>1500&&!barS)) return; clearTimeout(barS); barS=setTimeout(()=>{ barS=null; if(!dk) barHide(true); },220); },{passive:true});
+app.addEventListener('pointerup',e=>{ if(!e.button&&barAuto()) setTimeout(()=>{ if(!dk&&barAuto()) barHide(true); },70); });
 document.getElementById('menub').addEventListener('click',()=>{ barT=null; const c=document.body.classList; if(c.contains('bh')){ barHide(false); c.add('bx'); } else barHide(true); });
 /* Ein Tipp neben die offene Leiste klappt sie zu und zählt trotzdem gleich als normaler Tipp */
 addEventListener('pointerdown',e=>{ if(document.body.classList.contains('bx')&&!e.target.closest('#tabbar,#menub')) document.body.classList.remove('bx'); },true);
@@ -1923,7 +1929,7 @@ function barOrder(){
   const now=[...barEl.children].map(b=>b.dataset.tab).filter(t=>t!=='einstellungen');
   if(now.join()!==L.join()) L.forEach(t=>barEl.insertBefore(barEl.querySelector('[data-tab='+t+']'),last));
 }
-function goTab(t){ wheelOpen={}; if(t==='verlauf'){ UI.hfrom='einstellungen'; UI.hseg='all'; UI.hmax=60; } UI.tab=t; scrollTo(0,0); render(); }
+function goTab(t){ wheelOpen={}; if(t==='verlauf'){ UI.hfrom='einstellungen'; UI.hseg='all'; UI.hmax=60; } UI.tab=t; scrollTo(0,0); render(); barLater(); }
 let dk=null, dkSkip=0;
 const buzz=n=>{ try{ navigator.vibrate&&navigator.vibrate(n); }catch(e){} };
 { const RANGE=2.6, GROW=.95;
