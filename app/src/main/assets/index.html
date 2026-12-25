@@ -242,6 +242,7 @@ html.dark .bigtile{background:var(--card2);box-shadow:none}
 .side.bh .tabbar{transform:translateX(-110%);pointer-events:none}.side-r.bh .tabbar{transform:translateX(110%)}
 .side.bh #app{padding-left:0;padding-right:0}.side.bh .nav{padding-left:48px}
 .side .tabbar{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.side.bx .tabbar button.hot{background:var(--blue);color:#fff}.side.bx .tabbar button.hot span{color:#fff}
 .tabbar.ghost button{opacity:0}.tabbar button.gone{opacity:0}.tabbar.sorting button:not(.gone) svg{animation:wig .32s ease-in-out infinite alternate}
 @keyframes wig{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
 .dock{position:fixed;inset:0;z-index:45;pointer-events:none}
@@ -1874,7 +1875,7 @@ function vEinstellungen(){
   h+=sec('Startseite','<button class="row tap" data-act="homeset"><div class="main"><div class="t">Vorschau & Anzeige</div><div class="s">'+rangeName()+' · '+(HOMEK.filter(k=>S.settings.home[k[0]]).map(k=>k[1]).join(', ')||'nichts')+'</div></div>'+CHEV+'</button>');
   h+='<div class="sec"><div class="sh"><span>Abbuchungen</span></div><div class="card"><button class="row" data-act="autopaid"><div class="main"><div class="t">Automatisch als erledigt</div></div><span class="sw'+(s.autoPaid?' on':'')+'"></span></button></div><div class="sf">Fixkosten mit Zahlungsart „Abbuchung“ werden am Fälligkeitstag abgehakt. Überweisungen hakst du selbst ab.</div></div>';
   h+='<div class="sec"><div class="sh"><span>Darstellung</span></div><div class="segwrap"><div class="segc">'+[['auto','Automatisch'],['light','Hell'],['dark','Dunkel']].map(([v,n])=>'<button data-act="theme" data-v="'+v+'" class="'+(s.theme===v?'on':'')+'">'+n+'</button>').join('')+'</div></div></div>';
-  h+='<div class="sec"><div class="sh"><span>Leiste</span></div><div class="segwrap"><div class="segc">'+[['left','Links'],['right','Rechts'],['bottom','Unten']].map(([v,n])=>'<button data-act="bar" data-v="'+v+'" class="'+(s.bar===v?'on':'')+'">'+n+'</button>').join('')+'</div></div>'+(barSide()?'<div class="card" style="margin-top:10px">'+durRow('bar','Ausblenden nach',s.barHide,BARO)+(s.order&&s.order.join()!==TABO.join()?'<button class="row tap" data-act="barreset"><div class="main"><div class="t blue">Reihenfolge zurücksetzen</div></div></button>':'')+'</div>':'')+'<div class="sf">'+(barSide()?'Tipp in der Leiste auf eine leere Stelle, dann siehst du die Namen. Mit den drei Strichen blendest du sie ein und aus. Gleite mit dem Finger über die Symbole und lass los, um dorthin zu springen. Halte ein Symbol länger gedrückt, um es zu verschieben.':'Links oder rechts passen mehr Symbole hinein.')+'</div></div>';
+  h+='<div class="sec"><div class="sh"><span>Leiste</span></div><div class="segwrap"><div class="segc">'+[['left','Links'],['right','Rechts'],['bottom','Unten']].map(([v,n])=>'<button data-act="bar" data-v="'+v+'" class="'+(s.bar===v?'on':'')+'">'+n+'</button>').join('')+'</div></div>'+(barSide()?'<div class="card" style="margin-top:10px">'+durRow('bar','Ausblenden nach',s.barHide,BARO)+(s.order&&s.order.join()!==TABO.join()?'<button class="row tap" data-act="barreset"><div class="main"><div class="t blue">Reihenfolge zurücksetzen</div></div></button>':'')+'</div>':'')+'<div class="sf">'+(barSide()?'Tipp in der Leiste auf eine leere Stelle, dann siehst du die Namen. Mit den drei Strichen blendest du sie aus und mit allen Namen wieder ein. Gleite mit dem Finger über die Symbole und lass los, um dorthin zu springen. Der Finger darf dabei auch weit daneben sein, ganz oben losgelassen passiert nichts. Halte ein Symbol länger gedrückt, um es zu verschieben.':'Links oder rechts passen mehr Symbole hinein.')+'</div></div>';
   h+='<div class="sec"><div class="sh"><span>Daten</span></div><div class="card">'+
     (IS_APP?'<button class="row tap" data-act="bksave"><div class="main"><div class="t blue">Als Datei speichern</div></div></button><button class="row tap" data-act="bkopen"><div class="main"><div class="t blue">Aus Datei wiederherstellen</div></div></button>':'')+
     '<button class="row tap" data-act="export"><div class="main"><div class="t blue">Sicherung als Text kopieren</div></div></button>'+
@@ -1911,7 +1912,7 @@ let barT=null, barU=0;
 function barHide(on){ const c=document.body.classList; clearTimeout(barT); if(!barSide()||c.contains('bh')===on) return; c.toggle('bh',on); c.remove('bx'); setTimeout(layoutHome,260); }
 ['touchmove','wheel'].forEach(n=>addEventListener(n,e=>{ if(!e.target.closest||!e.target.closest('#tabbar,#sheet,.wheel')) barU=Date.now(); },{passive:true}));
 addEventListener('scroll',()=>{ const p=durP(S.settings.barHide); if(!p||!barSide()||(Date.now()-barU>1500&&!barT)) return; clearTimeout(barT); barT=setTimeout(()=>{ barT=null; barHide(true); },p.n*1000); },{passive:true});
-document.getElementById('menub').addEventListener('click',()=>{ barT=null; barHide(!document.body.classList.contains('bh')); });
+document.getElementById('menub').addEventListener('click',()=>{ barT=null; const c=document.body.classList; if(c.contains('bh')){ barHide(false); c.add('bx'); } else barHide(true); });
 /* Ein Tipp neben die offene Leiste klappt sie zu und zählt trotzdem gleich als normaler Tipp */
 addEventListener('pointerdown',e=>{ if(document.body.classList.contains('bx')&&!e.target.closest('#tabbar,#menub')) document.body.classList.remove('bx'); },true);
 /* ================= Leiste: gleiten wie im Dock, halten zum Umsortieren ================= */
@@ -1940,13 +1941,14 @@ const buzz=n=>{ try{ navigator.vibrate&&navigator.vibrate(n); }catch(e){} };
   function frame(){
     const k=dk; if(!k||k.mode!=='scrub') return;
     k.p=Math.max(0,Math.min(1,k.p+(k.end?-.16:.14))); k.sy+=(k.y-k.sy)*.45;
+    { const fx=right()?innerWidth-k.x:k.x, to=fx>56&&fx<236?fx-56:0; k.px=(k.px||0)+(to-(k.px||0))*.3; }
     const box=barEl.getBoundingClientRect();
     if(!k.end&&barEl.scrollHeight>barEl.clientHeight+2){ if(k.y>box.bottom-60) barEl.scrollTop+=7; else if(k.y<box.top+90) barEl.scrollTop-=7; }
     const s=right()?-1:1, e=1-Math.pow(1-k.p,3), M=k.it.map(x=>mid(x.b)), H=50; let best=0;
     M.forEach((m,i)=>{ if(Math.abs(m-k.y)<Math.abs(M[best]-k.y)) best=i; });
     k.it.forEach((x,i)=>{ const u=(M[i]-k.sy)/H, z=1+g(u)*e, y=M[i]+G(u)*H*.19*e, far=k.off||k.end;
       x.e.style.transform='translate3d(0,'+(y-22)+'px,0)'; x.i.style.transform='translate3d('+s*(z-1)*17+'px,0,0) scale('+z+')';
-      const o=k.off?0:Math.max(0,Math.min(1,(Math.sqrt(g(u)/GROW)-.42)*2.2))*e; x.n.style.opacity=o<.04?0:o; x.n.style.transform='translate3d('+s*((z-1)*36)+'px,0,0) scale('+(.8+.2*g(u)/GROW)+')';
+      const o=k.off?0:Math.max(0,Math.min(1,(Math.sqrt(g(u)/GROW)-.42)*2.2))*e; x.n.style.opacity=o<.04?0:o; x.n.style.transform='translate3d('+s*Math.min((z-1)*36+k.px,innerWidth-64-(x.w||(x.w=x.n.offsetWidth)))+'px,0,0) scale('+(.8+.2*g(u)/GROW)+')';
       x.e.classList.toggle('f',i===best&&!far); x.e.classList.toggle('on',x.on); });
     if(best!==k.f&&!k.end){ if(k.f>=0) buzz(5); k.f=best; }
     if(k.end&&k.p<=0){ drop(k); return; }
@@ -1977,19 +1979,23 @@ const buzz=n=>{ try{ navigator.vibrate&&navigator.vibrate(n); }catch(e){} };
     if(!barSide()||e.button||dk) return; const b=e.target.closest('button'); clearTimeout(barT); barT=null; if(!b) return;
     dk={id:e.pointerId,b,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,mode:'wait',names:document.body.classList.contains('bx')};
     if(!dk.names) dk.tS=setTimeout(()=>{ if(dk&&dk.mode==='wait') scrub(); },170);
-    dk.tL=setTimeout(()=>{ if(dk&&!dk.moved&&(dk.mode==='wait'||dk.mode==='scrub')) sort(); },720);
+    dk.tL=setTimeout(()=>{ if(dk&&!dk.moved&&(dk.mode==='wait'||dk.mode==='scrub')) sort(); },900);
   });
   addEventListener('pointermove',e=>{
     const k=dk; if(!k||e.pointerId!==k.id) return; k.x=e.clientX; k.y=e.clientY;
     if(!k.moved&&Math.hypot(k.x-k.x0,k.y-k.y0)>9){ k.moved=true; if(k.mode!=='sort') clearTimeout(k.tL); }
-    if(k.mode==='wait'&&k.moved){ if(k.names){ clearTimeout(k.tL); dk=null; dkSkip=Date.now()+350; } else scrub(); }
-    if(k.mode==='scrub') k.off=(right()?innerWidth-k.x:k.x)>190;
+    if(k.mode==='wait'&&k.moved){ if(k.names){ k.mode='rows'; } else scrub(); }
+    if(k.mode==='scrub'||k.mode==='rows') k.off=k.y<document.getElementById('menub').getBoundingClientRect().bottom-4;
+    if(k.mode==='rows') rows();
     if(k.mode==='sort') sortMove();
   });
+  /* Leiste mit Namen offen: die Zeile unter dem Finger leuchtet */
+  function rows(){ const L=[...barEl.querySelectorAll('button')]; let t=null; if(!dk.off) L.forEach(b=>{ if(!t||Math.abs(mid(b)-dk.y)<Math.abs(mid(t)-dk.y)) t=b; }); if(t!==dk.hot){ L.forEach(b=>b.classList.toggle('hot',b===t)); if(dk.hot!==undefined) buzz(5); dk.hot=t; } }
   const up=e=>{
     const k=dk; if(!k||e.pointerId!==k.id) return; clearTimeout(k.tS); clearTimeout(k.tL);
     if(k.mode==='wait'){ dk=null; return; } dkSkip=Date.now()+350;
     if(k.mode==='scrub'){ const t=!k.off&&e.type==='pointerup'&&k.it[k.f]; k.end=true; if(t){ k.it.forEach(x=>x.on=x===t); goTab(t.b.dataset.tab); } }
+    else if(k.mode==='rows'){ dk=null; barEl.querySelectorAll('.hot').forEach(b=>b.classList.remove('hot')); if(k.hot&&e.type==='pointerup'){ document.body.classList.remove('bx'); goTab(k.hot.dataset.tab); } }
     else if(k.mode==='sort') sortEnd();
   };
   addEventListener('pointerup',up); addEventListener('pointercancel',up);
