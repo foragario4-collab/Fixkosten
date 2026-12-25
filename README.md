@@ -13,7 +13,8 @@ Android-App (APK) als Organizer fürs Leben: Termine mit Erinnerung, Einnahmen, 
 - **Automatische Sicherung:** einmal am Tag in einen selbst gewählten Ordner
 - **Paketverfolgung:** Stand von Post, DHL und UPS automatisch abfragen (DHL und UPS mit eigenem Schlüssel, der nur auf dem Handy bleibt)
 - **Abos:** Kosten pro Monat und Jahr, Verlängerung, Kündigungsfrist, Testphase – mit Erinnerung vorher
-- **Leiste:** links, rechts oder unten; an der Seite nur Symbole, beim Antippen mit Namen
+- **Leiste:** links, rechts oder unten; an der Seite blendet sie sich nach dem Scrollen aus, drei Striche holen sie zurück
+- **Zeiten frei einstellbar:** Kündigungsfrist, Verlängerung, Wiederholung und Erinnerung per Drehrad
 - **Feiertage:** Land auswählbar, mit Hinweis, ob und wie lange Geschäfte offen haben (genau für Österreich und Deutschland)
 - **Projekte:** woran man dran ist und was man vorhat, mit Aufgaben zum Abhaken
 - **Schnell-Eingabe:** einfach schreiben, z. B. „Morgen Termin 16 Uhr“ (offline, ohne KI-Modell)
